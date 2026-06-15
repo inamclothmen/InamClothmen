@@ -1,0 +1,82 @@
+import { shopifyFetch } from "../lib/shopifyClient";
+import { CREATE_CART, GET_CART, ADD_TO_CART, UPDATE_CART_LINE, REMOVE_CART_LINE } from "../lib/graphql";
+
+// Helper to transform Shopify Cart to Local Cart format
+export const transformShopifyCart = (shopifyCart) => {
+  if (!shopifyCart) return { id: null, lines: [], checkoutUrl: "", totalQuantity: 0, cost: {} };
+  return {
+    id: shopifyCart.id,
+    checkoutUrl: shopifyCart.checkoutUrl,
+    totalQuantity: shopifyCart.totalQuantity,
+    cost: shopifyCart.cost,
+    lines: shopifyCart.lines?.edges?.map(edge => {
+      const node = edge.node;
+      const merch = node.merchandise;
+      const product = merch.product;
+      const colorOption = merch.selectedOptions?.find(o => o.name.toLowerCase() === "color");
+      
+      return {
+        id: node.id,
+        quantity: node.quantity,
+        variantId: merch.id,
+        selectedColor: colorOption ? { name: colorOption.value, hex: "#000000" } : { name: "Default", hex: "#000000" },
+        product: {
+          id: product.id,
+          handle: product.handle,
+          name: product.title,
+          price: parseFloat(merch.price.amount),
+          image: merch.image?.url || ""
+        }
+      };
+    }) || []
+  };
+};
+
+export const createCart = async () => {
+  const data = await shopifyFetch({
+    query: CREATE_CART,
+    variables: { input: {} }
+  });
+  return transformShopifyCart(data?.cartCreate?.cart);
+};
+
+export const getCart = async (cartId) => {
+  const data = await shopifyFetch({
+    query: GET_CART,
+    variables: { cartId }
+  });
+  return transformShopifyCart(data?.cart);
+};
+
+export const addToCart = async (cartId, variantId, quantity) => {
+  const data = await shopifyFetch({
+    query: ADD_TO_CART,
+    variables: {
+      cartId,
+      lines: [{ merchandiseId: variantId, quantity }]
+    }
+  });
+  return transformShopifyCart(data?.cartLinesAdd?.cart);
+};
+
+export const updateCartLine = async (cartId, lineId, quantity) => {
+  const data = await shopifyFetch({
+    query: UPDATE_CART_LINE,
+    variables: {
+      cartId,
+      lines: [{ id: lineId, quantity }]
+    }
+  });
+  return transformShopifyCart(data?.cartLinesUpdate?.cart);
+};
+
+export const removeCartLine = async (cartId, lineId) => {
+  const data = await shopifyFetch({
+    query: REMOVE_CART_LINE,
+    variables: {
+      cartId,
+      lineIds: [lineId]
+    }
+  });
+  return transformShopifyCart(data?.cartLinesRemove?.cart);
+};

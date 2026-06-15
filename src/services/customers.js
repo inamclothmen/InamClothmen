@@ -1,0 +1,111 @@
+import { shopifyFetch } from "../lib/shopifyClient";
+import { 
+  CUSTOMER_ACCESS_TOKEN_CREATE, 
+  CUSTOMER_CREATE, 
+  GET_CUSTOMER, 
+  CUSTOMER_RECOVER,
+  CUSTOMER_UPDATE, 
+  CUSTOMER_ADDRESS_CREATE, 
+  CUSTOMER_ADDRESS_UPDATE, 
+  CUSTOMER_ADDRESS_DELETE 
+} from "../lib/graphql";
+
+export const loginCustomer = async (email, password) => {
+  const data = await shopifyFetch({
+    query: CUSTOMER_ACCESS_TOKEN_CREATE,
+    variables: {
+      input: { email, password }
+    }
+  });
+  
+  const tokenCreate = data?.customerAccessTokenCreate;
+  if (tokenCreate?.customerUserErrors?.length > 0) {
+    throw new Error(tokenCreate.customerUserErrors[0].message);
+  }
+  return tokenCreate?.customerAccessToken;
+};
+
+export const registerCustomer = async (firstName, lastName, email, password) => {
+  const data = await shopifyFetch({
+    query: CUSTOMER_CREATE,
+    variables: {
+      input: { firstName, lastName, email, password }
+    }
+  });
+
+  const custCreate = data?.customerCreate;
+  if (custCreate?.customerUserErrors?.length > 0) {
+    throw new Error(custCreate.customerUserErrors[0].message);
+  }
+  return custCreate?.customer;
+};
+
+export const getCustomer = async (customerAccessToken) => {
+  const data = await shopifyFetch({
+    query: GET_CUSTOMER,
+    variables: { customerAccessToken }
+  });
+  return data?.customer;
+};
+
+export const recoverCustomer = async (email) => {
+  const data = await shopifyFetch({
+    query: CUSTOMER_RECOVER,
+    variables: { email }
+  });
+  const recover = data?.customerRecover;
+  if (recover?.customerUserErrors?.length > 0) {
+    throw new Error(recover.customerUserErrors[0].message);
+  }
+  return true;
+};
+
+
+export const updateCustomer = async (token, input) => {
+  const { data, errors } = await shopifyFetch({
+    query: CUSTOMER_UPDATE,
+    variables: { customerAccessToken: token, customer: input }
+  });
+  if (errors) throw new Error(errors[0].message);
+  if (data?.customerUpdate?.customerUserErrors?.length > 0) {
+    throw new Error(data.customerUpdate.customerUserErrors[0].message);
+  }
+  return data?.customerUpdate?.customer;
+};
+
+export const addAddress = async (token, address) => {
+  const { data, errors } = await shopifyFetch({
+    query: CUSTOMER_ADDRESS_CREATE,
+    variables: { customerAccessToken: token, address }
+  });
+  if (errors) throw new Error(errors[0].message);
+  if (data?.customerAddressCreate?.customerUserErrors?.length > 0) {
+    throw new Error(data.customerAddressCreate.customerUserErrors[0].message);
+  }
+  return data?.customerAddressCreate?.customerAddress;
+};
+
+export const editAddress = async (token, id, address) => {
+  const { data, errors } = await shopifyFetch({
+    query: CUSTOMER_ADDRESS_UPDATE,
+    variables: { customerAccessToken: token, id, address }
+  });
+  if (errors) throw new Error(errors[0].message);
+  if (data?.customerAddressUpdate?.customerUserErrors?.length > 0) {
+    throw new Error(data.customerAddressUpdate.customerUserErrors[0].message);
+  }
+  return data?.customerAddressUpdate?.customerAddress;
+};
+
+export const deleteAddress = async (token, id) => {
+  const { data, errors } = await shopifyFetch({
+    query: CUSTOMER_ADDRESS_DELETE,
+    variables: { customerAccessToken: token, id }
+  });
+  if (errors) throw new Error(errors[0].message);
+  if (data?.customerAddressDelete?.customerUserErrors?.length > 0) {
+    throw new Error(data.customerAddressDelete.customerUserErrors[0].message);
+  }
+  return data?.customerAddressDelete?.deletedCustomerAddressId;
+};
+

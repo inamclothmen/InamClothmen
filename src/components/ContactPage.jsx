@@ -1,0 +1,243 @@
+import React, { useState } from "react";
+import { Mail, Phone, MapPin, Send, MessageSquare, Clock } from "lucide-react";
+import FAQSection from "./FAQSection";
+import { motion } from "motion/react";
+
+const FormInput = ({ label, type = "text", required = false, placeholder }) => {
+  const [isFocused, setIsFocused] = useState(false);
+  return (
+    <div className="flex flex-col gap-2 relative">
+      <label className="text-[10px] font-poppins font-bold tracking-wider uppercase text-stone-500">{label}</label>
+      <input
+        type={type}
+        required={required}
+        placeholder={placeholder}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
+        className="border-b border-stone-300 py-2 bg-transparent focus:outline-none font-sans text-sm transition-colors text-stone-900"
+      />
+      <motion.div
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: isFocused ? 1 : 0 }}
+        transition={{ duration: 0.25, ease: "easeOut" }}
+        className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#C5A880] origin-left"
+      />
+    </div>
+  );
+};
+
+const FormTextarea = ({ label, required = false, placeholder, rows = 4 }) => {
+  const [isFocused, setIsFocused] = useState(false);
+  return (
+    <div className="flex flex-col gap-2 relative">
+      <label className="text-[10px] font-poppins font-bold tracking-wider uppercase text-stone-500">{label}</label>
+      <textarea
+        required={required}
+        placeholder={placeholder}
+        rows={rows}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
+        className="border-b border-stone-300 py-2 bg-transparent focus:outline-none font-sans text-sm transition-colors resize-none text-stone-900"
+      />
+      <motion.div
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: isFocused ? 1 : 0 }}
+        transition={{ duration: 0.25, ease: "easeOut" }}
+        className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#C5A880] origin-left"
+      />
+    </div>
+  );
+};
+
+export default function ContactPage() {
+  const handleContactSubmit = (e) => {
+    e.preventDefault();
+    alert("Message sent successfully. Our team will contact you shortly.");
+  };
+
+  return (
+    <div className="w-full bg-[#FAF9F6] min-h-screen flex flex-col items-center pb-16">
+      
+      {/* 1. Hero Banner */}
+      <div className="relative w-full h-[320px] md:h-[400px] bg-[#1C1B19] overflow-hidden select-none flex items-center mb-16">
+        <div className="absolute inset-x-0 inset-y-0 z-0">
+          <img
+            src="/src/assets/images/narkins_hero_cotton_1781159750545.png"
+            alt="Contact Us"
+            className="w-full h-full object-cover object-center opacity-60 mix-blend-overlay"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/80"></div>
+        </div>
+
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 text-center text-white w-full flex flex-col items-center"
+        >
+          <span className="text-[10px] font-poppins tracking-[0.3em] text-[#C5A880] font-black uppercase mb-3 block">
+            Client Relations
+          </span>
+          <h1 className="font-poppins text-4xl md:text-5xl font-medium tracking-tight mb-5 text-white">
+            Contact Us
+          </h1>
+          <div className="w-16 h-[2px] bg-[#C5A880] mb-5"></div>
+          <p className="text-stone-300 text-sm font-sans font-light max-w-2xl mx-auto leading-relaxed">
+            Whether you need assistance with custom measurements, bulk orders, or tracking an existing delivery, our concierge team is ready to assist you.
+          </p>
+        </motion.div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 md:px-8 w-full flex flex-col gap-12">
+        
+        {/* 2. Contact Information Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 font-poppins">
+          {[
+            { icon: MessageSquare, title: "WhatsApp Chat", detail: "+92 330 627 5467", link: "https://wa.me/923306275467?text=Hello%20INAM%20Cloth%20Mens%2C%0AI%20would%20like%20to%20know%20more%20about%20your%20products." },
+            { icon: Phone, title: "Helpline", detail: "+92 21 111-627-546", link: "tel:+9221111627546" },
+            { icon: Mail, title: "Email", detail: "care@inamclothmens.com", link: "mailto:care@inamclothmens.com" },
+            { icon: MapPin, title: "Headquarters", detail: "Plot 18-A, S.I.T.E, Karachi", link: "#map" }
+          ].map((item, idx) => (
+            <motion.a 
+              key={idx} 
+              href={item.link}
+              target={item.title === "WhatsApp Chat" ? "_blank" : "_self"}
+              rel="noreferrer"
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4, delay: idx * 0.08 }}
+              whileHover={{ y: -5, boxShadow: "0 12px 30px -5px rgba(28,27,25,0.06)" }}
+              className="group bg-white p-6 rounded-2xl shadow-sm border border-[#F0EAE1] flex flex-col items-center text-center transition-all duration-300"
+            >
+              <div className="w-12 h-12 bg-[#FAF9F6] rounded-full flex items-center justify-center mb-4 group-hover:bg-[#1C1B19] transition-colors duration-300">
+                <item.icon size={20} className="text-[#1C1B19] group-hover:text-white transition-colors duration-300" />
+              </div>
+              <h3 className="font-poppins text-[11px] tracking-widest text-[#C5A880] font-bold uppercase mb-2">
+                {item.title}
+              </h3>
+              <p className="font-sans text-[13.5px] text-[#1C1B19] font-medium">
+                {item.detail}
+              </p>
+            </motion.a>
+          ))}
+        </div>
+
+        {/* 3. Contact Form */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-[#F0EAE1] max-w-3xl mx-auto w-full font-poppins"
+        >
+          <h2 className="font-poppins text-2xl text-[#1C1B19] mb-8 text-center">Send a Message</h2>
+          <form onSubmit={handleContactSubmit} className="flex flex-col gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormInput label="Full Name" required placeholder="John Doe" />
+              <FormInput label="Email Address" type="email" required placeholder="john@example.com" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormInput label="Phone Number" type="tel" placeholder="+92 3XX XXXXXXX" />
+              <FormInput label="Subject" required placeholder="Order Inquiry" />
+            </div>
+            <FormTextarea label="Your Message" required placeholder="How can we help you?" />
+            <button type="submit" className="mt-4 bg-[#1C1B19] hover:bg-[#C5A880] text-white py-4 px-8 rounded-full font-poppins text-xs font-bold tracking-widest uppercase transition-all duration-300 flex items-center justify-center gap-2 self-center shadow-lg hover:shadow-xl hover:scale-102 active:scale-98 outline-none cursor-pointer">
+              <Send size={14} />
+              Submit Inquiry
+            </button>
+          </form>
+        </motion.div>
+
+        {/* 4. Premium Business Information Section (Replacing Map & Business Hours) */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="w-full mt-12 mb-8"
+        >
+          <div className="text-center mb-10">
+            <span className="text-[10px] font-poppins tracking-[0.3em] text-[#C5A880] font-black uppercase mb-2 block">
+              Official Outposts & Channels
+            </span>
+            <h2 className="font-poppins text-2xl md:text-3xl text-[#1C1B19] font-medium tracking-tight">
+              Business Directory
+            </h2>
+            <div className="w-12 h-[2px] bg-[#C5A880] mt-3.5 mx-auto"></div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              {
+                title: "WhatsApp Support",
+                detail: "+92 330 627 5467",
+                desc: "Chat directly with our styling consultants for custom length selection.",
+                link: "https://wa.me/923306275467?text=Hello%20INAM%20Cloth%20Mens%2C%0AI%20would%20like%20to%20know%20more%20about%20your%20products.",
+                action: "Start Chat"
+              },
+              {
+                title: "Email Support",
+                detail: "care@inamclothmens.com",
+                desc: "Send us your custom measurements or bulk order queries.",
+                link: "mailto:care@inamclothmens.com",
+                action: "Send Email"
+              },
+              {
+                title: "Customer Care",
+                detail: "+92 21 111-627-546",
+                desc: "Call our flagship helpline for order changes or returns.",
+                link: "tel:+9221111627546",
+                action: "Call Now"
+              },
+              {
+                title: "Business Address",
+                detail: "Plot 18-A, S.I.T.E, Karachi",
+                desc: "Visit our flagship fabrics lounge & production house.",
+                link: "https://maps.google.com/?q=Plot%2018-A,%20S.I.T.E,%20Karachi",
+                action: "View Location"
+              }
+            ].map((card, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 15 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: index * 0.08 }}
+                whileHover={{ y: -6, boxShadow: "0 20px 40px -8px rgba(28,27,25,0.08)" }}
+                className="bg-white p-6 rounded-3xl border border-[#F0EAE1] flex flex-col justify-between text-left transition-all duration-300 shadow-xs"
+              >
+                <div>
+                  <h3 className="font-poppins text-xs font-bold tracking-widest text-[#C5A880] uppercase mb-2">
+                    {card.title}
+                  </h3>
+                  <p className="font-poppins text-[15px] font-semibold text-[#1C1B19] mb-1.5 break-words">
+                    {card.detail}
+                  </p>
+                  <p className="font-sans text-[11.5px] text-stone-500 font-light leading-relaxed mb-6">
+                    {card.desc}
+                  </p>
+                </div>
+                <a
+                  href={card.link}
+                  target={card.title === "WhatsApp Support" || card.title === "Business Address" ? "_blank" : "_self"}
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-poppins font-bold tracking-wider text-[#1C1B19] hover:text-[#C5A880] uppercase transition-colors"
+                >
+                  <span>{card.action}</span>
+                  <span>→</span>
+                </a>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+      </div>
+
+      {/* 6. FAQ Included at bottom */}
+      <div className="w-full mt-16 bg-white border-t border-[#F0EAE1]">
+        <FAQSection />
+      </div>
+
+    </div>
+  );
+}

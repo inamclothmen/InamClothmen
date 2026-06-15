@@ -1,0 +1,157 @@
+import React, { useState, useRef } from "react";
+import ProductCard from "../Cards/ProductCard";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
+import { useProducts } from "../../hooks/useProducts";
+
+export default function BestSellerSection({
+  wishlist,
+  onAddToCart,
+  onToggleWishlist,
+  onProductClick
+}) {
+  const { products } = useProducts();
+
+  const [activeTab, setActiveTab] = useState("All Season Fabrics");
+  const carouselRef = useRef(null);
+
+  // Maintain local selected colors overrides for each card swatch pick
+  const [colorOverrides, setColorOverrides] = useState({});
+
+  const TABS = ["All Season Fabrics", "Unstitched", "Ihrams"];
+
+  // Filter products by category tab
+  const filteredProducts = products.filter((product) => {
+    if (activeTab === "All Season Fabrics") {
+      return product.category === "all_season_fabrics" || product.category === "washwear";
+    }
+    if (activeTab === "Unstitched") {
+      return ["cotton", "bosky", "washwear"].includes(product.category);
+    }
+    if (activeTab === "Ihrams") {
+      return product.category === "ihrams" || product.category === "ihram" || product.name.toLowerCase().includes("ihram");
+    }
+    return false;
+  });
+
+  // Smooth scroll logic for the horizontal carousel
+  const scroll = (direction) => {
+    if (carouselRef.current) {
+      const cardWidth = 320; // estimate of a single card width + gap
+      const scrollAmount = direction === "left" ? -cardWidth * 2 : cardWidth * 2;
+      carouselRef.current.scrollBy({
+        left: scrollAmount,
+        behavior: "smooth"
+      });
+    }
+  };
+
+  return (
+    <section className="py-16 md:py-20 px-4 md:px-8 bg-[#FAF9F6]" id="homepage-bestsellers-area">
+      <div className="max-w-7xl mx-auto">
+        
+        {/* Section Heading Titles & Scroll buttons */}
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-8 pb-4 border-b border-stone-200">
+          <div>
+            <span className="text-[10px] font-poppins tracking-[0.3em] text-[#C5A880] uppercase font-bold mb-2 block">
+              PRESTIGE CROWN FAVORITES
+            </span>
+            <h2 className="font-poppins text-3xl md:text-3.5xl text-[#1C1B19] tracking-tight font-medium uppercase">
+              Best Sellers
+            </h2>
+          </div>
+
+          {/* Slider Navigation Buttons (Top-Right) */}
+          <div className="flex items-center gap-3 mt-4 sm:mt-0 select-none">
+            <button
+              onClick={() => scroll("left")}
+              className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-stone-200 hover:border-[#1C1B19] flex items-center justify-center text-stone-700 hover:text-[#1C1B19] bg-white shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-105 active:scale-95 cursor-pointer outline-none"
+              title="Scroll left"
+              id="slider-nav-left"
+            >
+              <ChevronLeft className="w-5 h-5 stroke-[1.8]" />
+            </button>
+            <button
+              onClick={() => scroll("right")}
+              className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-stone-200 hover:border-[#1C1B19] flex items-center justify-center text-stone-700 hover:text-[#1C1B19] bg-white shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-105 active:scale-95 cursor-pointer outline-none"
+              title="Scroll right"
+              id="slider-nav-right"
+            >
+              <ChevronRight className="w-5 h-5 stroke-[1.8]" />
+            </button>
+          </div>
+        </div>
+
+        {/* Category Tabs */}
+        <div className="flex items-center gap-2 md:gap-3 mb-10 overflow-x-auto no-scrollbar py-1" id="bestseller-category-tabs">
+          {TABS.map((tab) => {
+            const isActive = activeTab === tab;
+            return (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`px-5 py-2.5 rounded-full text-xs font-poppins font-bold tracking-[0.2em] uppercase transition-all duration-300 cursor-pointer outline-none select-none border ${
+                  isActive
+                    ? "bg-[#1C1B19] text-white border-transparent shadow-md"
+                    : "bg-transparent text-stone-600 hover:text-black border-stone-200 hover:border-black"
+                }`}
+              >
+                {tab}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Horizontal Product Carousel */}
+        <div className="relative w-full overflow-hidden" id="horizontal-carousel-wrapper">
+          <div
+            ref={carouselRef}
+            className="flex gap-6 overflow-x-auto scroll-smooth no-scrollbar select-none py-4 px-1"
+            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+          >
+            <AnimatePresence mode="popLayout">
+              {filteredProducts.map((product, idx) => {
+                const isWishlisted = wishlist.includes(product.id);
+                const activeColor = colorOverrides[product.id] || product.colors?.[0];
+
+                return (
+                  <motion.div
+                    key={`${activeTab}-${product.id}`}
+                    layout
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.4, delay: idx * 0.05 }}
+                    className="flex-shrink-0 w-[280px] sm:w-[320px]"
+                  >
+                    <ProductCard
+                      product={product}
+                      isWishlisted={isWishlisted}
+                      selectedColor={activeColor}
+                      onColorPick={(prodId, color) => {
+                        setColorOverrides((prev) => ({
+                          ...prev,
+                          [prodId]: color
+                        }));
+                      }}
+                      onProductClick={onProductClick}
+                      onAddToCart={onAddToCart}
+                      onToggleWishlist={onToggleWishlist}
+                    />
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+            
+            {filteredProducts.length === 0 && (
+              <div className="w-full text-center py-12 text-stone-500 font-sans">
+                No items are available in this collection at the moment.
+              </div>
+            )}
+          </div>
+        </div>
+
+      </div>
+    </section>
+  );
+}

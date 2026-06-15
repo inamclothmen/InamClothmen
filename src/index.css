@@ -1,0 +1,91 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@300;400;500&family=Poppins:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Poppins", sans-serif;
+  --font-serif: "Poppins", sans-serif;
+  --font-mono: "Poppins", sans-serif;
+  --font-poppins: "Poppins", sans-serif;
+}
+
+/* Custom scrollbar styling for a high-end luxury aesthetic */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f8f6f2; /* Warm sand off-white */
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c5a880; /* Muted gold / copper */
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #aa8e64;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #FAF9F6; /* Premium soft luxury ivory background */
+  color: #1C1B19; /* High-contrast charcoal text */
+}
+
+/* Luxury animation frames */
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(197, 168, 128, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(197, 168, 128, 0.7);
+  }
+}
+
+.pulse-glow {
+  animation: pulseGlow 2.5s infinite ease-in-out;
+}
+
+/* Hide scrollbars for the horizontal carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+}
+.no-scrollbar {
+  -ms-overflow-style: none !important;  /* IE and Edge */
+  scrollbar-width: none !important;  /* Firefox */
+}@keyframes heroProgress {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+
+.hero-progress-fill {
+  animation: heroProgress 5s linear forwards;
+}
+
+.hero-progress-paused {
+  animation-play-state: paused;
+}
+
+/* Hide floating widgets when mobile search is active */
+.mobile-search-active #inam-whatsapp-widget {
+  display: none !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+
+
+/* Make absolutely sure floating elements are hidden for search */
+.mobile-search-active #inam-whatsapp-widget {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
