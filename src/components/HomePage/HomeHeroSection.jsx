@@ -10,7 +10,7 @@ const wrap = (min, max, v) => {
 const banners = [
   {
     id: "col_white",
-    image: "src/assets/images/Banners/White_Collection_Home_result.webp",
+    image: "/images/banners/White_Collection_Home_result.webp",
     tagline: null,
     main: "WHITE",
     sub: "COLLECTION",
@@ -19,7 +19,7 @@ const banners = [
   },
   {
     id: "col_new",
-    image: "src/assets/images/Banners/New_Arrivals_result.webp",
+    image: "/images/banners/New_Arrivals_result.webp",
     tagline: null,
     main: "NEW ARRIVALS",
     sub: "PURE COTTON LUXURY",
@@ -28,7 +28,7 @@ const banners = [
   },
   {
     id: "all_season_fabrics",
-    image: "src/assets/images/Banners/All_Seasons_Fabrics_result.webp",
+    image: "/images/banners/All_Seasons_Fabrics_result.webp",
     tagline: "FINE COTTONS, WASH & WEAR AND TRADITIONAL FABRICS",
     main: "ALL SEASON FABRICS",
     sub: "COLLECTION",
@@ -37,7 +37,7 @@ const banners = [
   },
   {
     id: "ihrams",
-    image: "src/assets/images/Banners/Ihrams_Banner_result.webp",
+    image: "/images/banners/Ihrams_Banner_result.webp",
     tagline: null,
     main: "IHRAMS",
     sub: "COLLECTION",
@@ -100,6 +100,11 @@ export default function HomeHeroSection({ onSelectCategory }) {
   const [isHovered, setIsHovered] = useState(false);
 
   const bannerIndex = wrap(0, banners.length, page);
+
+  // Temporary logging for verification
+  useEffect(() => {
+    console.log('Hero Banner:', banners[bannerIndex].image);
+  }, [bannerIndex]);
 
   const paginate = (newDirection) => {
     setPage([page + newDirection, newDirection]);
