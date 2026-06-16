@@ -59,35 +59,24 @@ export default function ContactPage() {
   return (
     <div className="w-full bg-[#FAF9F6] min-h-screen flex flex-col items-center pb-16">
       
-      {/* 1. Hero Banner */}
-      <div className="relative w-full h-[320px] md:h-[400px] bg-[#1C1B19] overflow-hidden select-none flex items-center mb-16">
-        <div className="absolute inset-x-0 inset-y-0 z-0">
-          <img
-            src="/src/assets/images/narkins_hero_cotton_1781159750545.png"
-            alt="Contact Us"
-            className="w-full h-full object-cover object-center opacity-60 mix-blend-overlay"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/80"></div>
-        </div>
-
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 text-center text-white w-full flex flex-col items-center"
-        >
-          <span className="text-[10px] font-poppins tracking-[0.3em] text-[#C5A880] font-black uppercase mb-3 block">
-            Client Relations
-          </span>
-          <h1 className="font-poppins text-4xl md:text-5xl font-medium tracking-tight mb-5 text-white">
-            Contact Us
-          </h1>
-          <div className="w-16 h-[2px] bg-[#C5A880] mb-5"></div>
-          <p className="text-stone-300 text-sm font-sans font-light max-w-2xl mx-auto leading-relaxed">
-            Whether you need assistance with custom measurements, bulk orders, or tracking an existing delivery, our concierge team is ready to assist you.
-          </p>
-        </motion.div>
-      </div>
+      {/* 1. Page Header (No Image Banner) */}
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="max-w-7xl mx-auto px-6 md:px-12 text-center w-full flex flex-col items-center pt-8 pb-12"
+      >
+        <span className="text-[10px] font-poppins tracking-[0.3em] text-[#C5A880] font-black uppercase mb-3 block">
+          Client Relations
+        </span>
+        <h1 className="font-poppins text-4xl md:text-5xl font-medium tracking-tight mb-5 text-[#1C1B19]">
+          Contact Us
+        </h1>
+        <div className="w-16 h-[2px] bg-[#C5A880] mb-5"></div>
+        <p className="text-stone-600 text-sm font-sans font-light max-w-2xl mx-auto leading-relaxed">
+          Whether you need assistance with custom measurements, bulk orders, or tracking an existing delivery, our concierge team is ready to assist you.
+        </p>
+      </motion.div>
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 w-full flex flex-col gap-12">
         

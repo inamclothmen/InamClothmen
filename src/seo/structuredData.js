@@ -74,7 +74,7 @@ export function generateOrganizationSchema() {
     "@type": "Organization",
     "name": "INAM Cloth Mens",
     "url": window.location.origin,
-    "logo": `${window.location.origin}/src/assets/images/inam_brand_badge.webp`,
+    "logo": `${window.location.origin}/images/inam_brand_badge.webp`,
     "sameAs": [
       "https://www.facebook.com",
       "https://www.instagram.com"

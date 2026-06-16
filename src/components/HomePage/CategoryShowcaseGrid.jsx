@@ -50,14 +50,14 @@ export default function CategoryShowcaseGrid({ onSelectCategory }) {
       id: "unstitched",
       title: "Unstitched",
       subtitle: "Heritage Mulberry Silk & Cottons",
-      image: "/src/assets/images/narkins_luxury_fabric_1781159784701.png",
+      image: "/images/narkins_luxury_fabric_1781159784701.png",
       tag: "ORIGINAL DRAPE"
     },
     {
       id: "all-season-fabrics",
       title: "All Season Fabrics",
       subtitle: "Wrinkle-Free Year-Round Crepe",
-      image: "/src/assets/images/narkins_hero_cotton_1781159750545.png",
+      image: "/images/narkins_hero_cotton_1781159750545.png",
       tag: "PERFORMANCE WEAVE"
     },
     {

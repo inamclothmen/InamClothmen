@@ -12,7 +12,7 @@ export default function CategoryGrid({ onSelectCategory }: CategoryGridProps) {
       title: "Egyptian & Giza Cotton",
       subtitle: "REFINED SUMMER WEAVES",
       desc: "Crisp, starched elegance that keeps your poise pristine under intense climates.",
-      image: "/src/assets/images/narkins_luxury_fabric_1781159784701.png",
+      image: "/images/narkins_luxury_fabric_1781159784701.png",
       cols: "md:col-span-2 md:row-span-1"
     },
     {
@@ -36,7 +36,7 @@ export default function CategoryGrid({ onSelectCategory }: CategoryGridProps) {
       title: "Peshawari & sandals",
       subtitle: "ROYAL STRIDE",
       desc: "Hand-crafted in Peshawar using full-grain oil cowhide and sturdy structures.",
-      image: "/src/assets/images/narkins_peshawari_sandals_1781159767355.png",
+      image: "/images/narkins_peshawari_sandals_1781159767355.png",
       cols: "md:col-span-2 md:row-span-1"
     }
   ];

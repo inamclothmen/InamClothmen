@@ -145,7 +145,7 @@ export default function Catalog({
   const currentHero = {
     title: configHero?.title || collection?.title || "Collection",
     desc: configHero?.description || collection?.description || "Explore our premium menswear fabrics.",
-    image: configHero?.bannerImage || collection?.image || "/src/assets/images/narkins_hero_cotton_1781159750545.png"
+    image: configHero?.bannerImage || collection?.image || "/images/narkins_hero_cotton_1781159750545.png"
   };
 
   if (loading) {

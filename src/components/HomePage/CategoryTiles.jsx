@@ -25,7 +25,7 @@ export default function CategoryTiles({ onSelectCategory }) {
     {
       id: "cotton",
       categoryTarget: "plain-cotton",
-      image: "/src/assets/images/narkins_luxury_fabric_1781159784701.png",
+      image: "/images/narkins_luxury_fabric_1781159784701.png",
       title: "Summer Cotton Fabrics",
       count: "41",
       subtitle: "Where fine fabric meets timeless class",
@@ -43,7 +43,7 @@ export default function CategoryTiles({ onSelectCategory }) {
     {
       id: "sandals",
       categoryTarget: "sandals",
-      image: "/src/assets/images/narkins_peshawari_sandals_1781159767355.png",
+      image: "/images/narkins_peshawari_sandals_1781159767355.png",
       title: "Sandals",
       count: "27",
       subtitle: "Classics Redefined",
