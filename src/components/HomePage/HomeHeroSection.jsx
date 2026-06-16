@@ -197,7 +197,7 @@ export default function HomeHeroSection({ onSelectCategory }) {
                   variants={textVariants}
                   initial="hidden"
                   animate="show"
-                  className="hero-title-part font-poppins text-[15px] sm:text-lg md:text-2xl lg:text-3xl text-[#2B2B2B] uppercase tracking-[0.35em] font-semibold mt-1 md:mt-3"
+                  className={`hero-title-part font-poppins text-[15px] sm:text-lg md:text-2xl lg:text-3xl ${bannerIndex === 0 ? "text-[#2B2B2B]" : "text-white"} uppercase tracking-[0.35em] font-semibold mt-1 md:mt-3`}
                 >
                   {banners[bannerIndex].sub}
                 </motion.div>
