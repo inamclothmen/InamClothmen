@@ -1,0 +1,112 @@
+import React from 'react';
+import { motion, AnimatePresence } from "motion/react";
+import { ProductDetailSkeleton } from "../../components/Skeletons";
+import Footer from "../../components/Footer/Footer";
+import HomePage from "../../components/HomePage/HomePage";
+
+const ProductDetailPage = React.lazy(() => import("../../components/ProductDetailPage"));
+const ContactPage = React.lazy(() => import("../../components/ContactPage"));
+const Catalog = React.lazy(() => import("../../components/Catalog"));
+
+export default function MainContentRouter({
+  activeProductHandle,
+  productLoading,
+  activeProduct,
+  selectedCategory,
+  searchTerm,
+  setSearchTerm,
+  wishlist,
+  handleCloseProductDetail,
+  handleAddToCartWrapper,
+  handleToggleWishlistWrapper,
+  handleSelectProduct,
+  handleSelectCategory,
+  setIsConciergeOpen
+}) {
+  return (
+    <AnimatePresence mode="wait">
+      {activeProductHandle ? (
+        <motion.div
+          key="detail-page"
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -15 }}
+          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
+        >
+          {productLoading ? (
+            <ProductDetailSkeleton />
+          ) : activeProduct ? (
+            <React.Suspense fallback={<ProductDetailSkeleton />}>
+              <ProductDetailPage
+                product={activeProduct}
+                onClose={() => handleCloseProductDetail(selectedCategory)}
+                onAddToCart={handleAddToCartWrapper}
+                onToggleWishlist={handleToggleWishlistWrapper}
+                wishlist={wishlist}
+                onSelectProduct={handleSelectProduct}
+              />
+            </React.Suspense>
+          ) : (
+            <div className="py-20 text-center text-red-500">Product not found.</div>
+          )}
+        </motion.div>
+      ) : selectedCategory === "contact" ? (
+        <motion.div
+          key="contact-page"
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -15 }}
+          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
+        >
+          <React.Suspense fallback={<div className="min-h-screen"></div>}>
+            <ContactPage />
+          </React.Suspense>
+          <Footer onSelectCategory={handleSelectCategory} />
+        </motion.div>
+      ) : selectedCategory !== "all" ? (
+        <motion.div
+          key={`catalog-${selectedCategory}`}
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -15 }}
+          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
+        >
+          <React.Suspense fallback={<div className="min-h-screen"></div>}>
+            <Catalog 
+              selectedCategory={selectedCategory}
+              onSelectCategory={handleSelectCategory}
+              searchTerm={searchTerm}
+              onSearchChange={setSearchTerm}
+              wishlist={wishlist}
+              onProductClick={handleSelectProduct}
+              onAddToCart={handleAddToCartWrapper}
+              onToggleWishlist={handleToggleWishlistWrapper}
+            />
+          </React.Suspense>
+          <Footer onSelectCategory={handleSelectCategory} />
+        </motion.div>
+      ) : (
+        <motion.div
+          key="home-page"
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -15 }}
+          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
+        >
+          <HomePage
+            selectedCategory={selectedCategory}
+            onSelectCategory={handleSelectCategory}
+            searchTerm={searchTerm}
+            onSearchChange={setSearchTerm}
+            wishlist={wishlist}
+            onProductClick={handleSelectProduct}
+            onAddToCart={handleAddToCartWrapper}
+            onToggleWishlist={handleToggleWishlistWrapper}
+            onOpenWizard={() => setIsConciergeOpen(true)}
+          />
+          <Footer onSelectCategory={handleSelectCategory} />
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

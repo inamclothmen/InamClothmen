@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Mail, Phone, MapPin, Send, MessageSquare, Clock } from "lucide-react";
 import FAQSection from "./FAQSection";
 import { motion } from "motion/react";
+import toast from "react-hot-toast";
 
 const FormInput = ({ label, type = "text", required = false, placeholder }) => {
   const [isFocused, setIsFocused] = useState(false);
@@ -52,7 +53,7 @@ const FormTextarea = ({ label, required = false, placeholder, rows = 4 }) => {
 export default function ContactPage() {
   const handleContactSubmit = (e) => {
     e.preventDefault();
-    alert("Message sent successfully. Our team will contact you shortly.");
+    toast.success("Message sent successfully. Our team will contact you shortly.");
   };
 
   return (
@@ -93,8 +94,8 @@ export default function ContactPage() {
         {/* 2. Contact Information Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 font-poppins">
           {[
-            { icon: MessageSquare, title: "WhatsApp Chat", detail: "+92 330 627 5467", link: "https://wa.me/923306275467?text=Hello%20INAM%20Cloth%20Mens%2C%0AI%20would%20like%20to%20know%20more%20about%20your%20products." },
-            { icon: Phone, title: "Helpline", detail: "+92 21 111-627-546", link: "tel:+9221111627546" },
+            { icon: MessageSquare, title: "WhatsApp Chat", detail: "+91 98765 43210", link: "https://wa.me/919876543210?text=Hello%20INAM%20Cloth%20Mens%2C%0AI%20would%20like%20to%20know%20more%20about%20your%20products." },
+            { icon: Phone, title: "Helpline", detail: "+91 11 2345 6789", link: "tel:+911123456789" },
             { icon: Mail, title: "Email", detail: "care@inamclothmens.com", link: "mailto:care@inamclothmens.com" },
             { icon: MapPin, title: "Headquarters", detail: "Plot 18-A, S.I.T.E, Karachi", link: "#map" }
           ].map((item, idx) => (
@@ -138,7 +139,7 @@ export default function ContactPage() {
               <FormInput label="Email Address" type="email" required placeholder="john@example.com" />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormInput label="Phone Number" type="tel" placeholder="+92 3XX XXXXXXX" />
+              <FormInput label="Phone Number" type="tel" placeholder="+91 9XX XXXXXXX" />
               <FormInput label="Subject" required placeholder="Order Inquiry" />
             </div>
             <FormTextarea label="Your Message" required placeholder="How can we help you?" />
@@ -171,9 +172,9 @@ export default function ContactPage() {
             {[
               {
                 title: "WhatsApp Support",
-                detail: "+92 330 627 5467",
+                detail: "+91 98765 43210",
                 desc: "Chat directly with our styling consultants for custom length selection.",
-                link: "https://wa.me/923306275467?text=Hello%20INAM%20Cloth%20Mens%2C%0AI%20would%20like%20to%20know%20more%20about%20your%20products.",
+                link: "https://wa.me/913306275467?text=Hello%20INAM%20Cloth%20Mens%2C%0AI%20would%20like%20to%20know%20more%20about%20your%20products.",
                 action: "Start Chat"
               },
               {
@@ -185,14 +186,14 @@ export default function ContactPage() {
               },
               {
                 title: "Customer Care",
-                detail: "+92 21 111-627-546",
+                detail: "+91 21 111-627-546",
                 desc: "Call our flagship helpline for order changes or returns.",
-                link: "tel:+9221111627546",
+                link: "tel:+9121111627546",
                 action: "Call Now"
               },
               {
                 title: "Business Address",
-                detail: "Plot 18-A, S.I.T.E, Karachi",
+                detail: "Plot 18-A, S.I.T.E, India",
                 desc: "Visit our flagship fabrics lounge & production house.",
                 link: "https://maps.google.com/?q=Plot%2018-A,%20S.I.T.E,%20Karachi",
                 action: "View Location"

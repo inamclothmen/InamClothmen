@@ -793,7 +793,7 @@ export default function ProductDetailPage({
             {[
               {
                 q: "What is the nationwide delivery timeline for my order?",
-                a: "Nationwide shipping across Pakistan takes 2-3 working days. All packages are dispatched via premium courier services (TCS / Leopard) in secured INAM signature boxes."
+                a: "Nationwide shipping across India takes 2-3 working days. All packages are dispatched via premium courier services (TCS / Leopard) in secured INAM signature boxes."
               },
               {
                 q: "What is your return and exchange policy?",

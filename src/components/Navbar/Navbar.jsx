@@ -388,7 +388,7 @@ export default function Navbar({
             </MagneticSocial>
             <MagneticSocial>
               <a
-                href="https://wa.me/923306275467?text=Hello%20INAM%20Cloth%20Mens%2C%0AI%20would%20like%20to%20know%20more%20about%20your%20products."
+                href="https://wa.me/913306275467?text=Hello%20INAM%20Cloth%20Mens%2C%0AI%20would%20like%20to%20know%20more%20about%20your%20products."
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
@@ -1097,7 +1097,7 @@ export default function Navbar({
                     whileHover={{ scale: 1.12, color: "#C5A880" }}
                     whileTap={{ scale: 0.95 }}
                     transition={{ type: "spring", stiffness: 300, damping: 15 }}
-                    href="https://wa.me/923306275467?text=Hello%20INAM%20Cloth%20Mens%2C%0AI%20would%20like%20to%20know%20more%20about%20your%20products."
+                    href="https://wa.me/913306275467?text=Hello%20INAM%20Cloth%20Mens%2C%0AI%20would%20like%20to%20know%20more%20about%20your%20products."
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="WhatsApp"

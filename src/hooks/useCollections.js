@@ -21,7 +21,13 @@ export const useCollections = (categoryKey) => {
           });
         } else {
           const handle = getCollectionHandle(categoryKey);
+          console.log("Selected Collection Handle:", handle);
           const data = await getCollectionByHandle(handle);
+          console.log("Shopify Response:", data);
+          if (data) {
+            console.log("Collection ID:", data.id);
+            console.log("Products Count:", data.products?.length || 0);
+          }
           setCollection(data);
         }
       } catch (err) {

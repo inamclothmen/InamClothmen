@@ -9,7 +9,10 @@ export default function CartDrawer({
   onUpdateQuantity,
   onRemoveItem,
   onClearCart,
-  checkoutUrl
+  checkoutUrl,
+  cartId,
+  buyerIdentity,
+  customer
 }) {
   const [checkoutStep, setCheckoutStep] = useState("cart"); // 'cart' | 'form' | 'success'
   const [promoCode, setPromoCode] = useState("");
@@ -17,7 +20,48 @@ export default function CartDrawer({
 
   const handleProceedToCheckout = () => {
     if (checkoutUrl && checkoutUrl !== "https://checkout.shopify.com" && !checkoutUrl.includes("checkout.shopify.com")) {
-      window.location.href = checkoutUrl;
+      
+      // TASK 5: CHECKOUT DEBUGGING
+      console.log("--- SHOPIFY CHECKOUT DIAGNOSTICS ---", {
+        cartId,
+        checkoutUrl,
+        buyerIdentity,
+        customerEmail: customer?.email,
+        customerPhone: customer?.phone,
+        defaultAddress: customer?.defaultAddress
+      });
+
+      let finalCheckoutUrl = checkoutUrl;
+
+      // TASK 7: FALLBACK URL PREFILL IMPLEMENTATION
+      if (customer) {
+        const urlObj = new URL(checkoutUrl);
+        if (customer.email) {
+          urlObj.searchParams.append('checkout[email]', customer.email);
+        }
+        
+        const addr = customer.defaultAddress;
+        if (addr) {
+          if (addr.firstName) urlObj.searchParams.append('checkout[shipping_address][first_name]', addr.firstName);
+          if (addr.lastName) urlObj.searchParams.append('checkout[shipping_address][last_name]', addr.lastName);
+          if (addr.address1) urlObj.searchParams.append('checkout[shipping_address][address1]', addr.address1);
+          if (addr.address2) urlObj.searchParams.append('checkout[shipping_address][address2]', addr.address2);
+          if (addr.city) urlObj.searchParams.append('checkout[shipping_address][city]', addr.city);
+          if (addr.province) urlObj.searchParams.append('checkout[shipping_address][province]', addr.province);
+          if (addr.zip) urlObj.searchParams.append('checkout[shipping_address][zip]', addr.zip);
+          if (addr.country) urlObj.searchParams.append('checkout[shipping_address][country]', addr.country);
+          if (addr.phone) urlObj.searchParams.append('checkout[shipping_address][phone]', addr.phone);
+        } else if (customer.firstName || customer.lastName || customer.phone) {
+          if (customer.firstName) urlObj.searchParams.append('checkout[shipping_address][first_name]', customer.firstName);
+          if (customer.lastName) urlObj.searchParams.append('checkout[shipping_address][last_name]', customer.lastName);
+          if (customer.phone) urlObj.searchParams.append('checkout[shipping_address][phone]', customer.phone);
+        }
+        
+        finalCheckoutUrl = urlObj.toString();
+        console.log("Appended Fallback Prefill URL:", finalCheckoutUrl);
+      }
+
+      window.location.href = finalCheckoutUrl;
     } else {
       setCheckoutStep("form");
     }
@@ -37,7 +81,7 @@ export default function CartDrawer({
   // Managed gracefully inside Framer Motion AnimatePresence below
 
   const FREE_SHIPPING_LIMIT = 5000;
-  const subtotal = cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+  const subtotal = cart.reduce((acc, item) => acc + (item?.product?.price || 0) * (item?.quantity || 1), 0);
   const shippingFee = subtotal >= FREE_SHIPPING_LIMIT ? 0 : 250;
   const promoDiscount = promoApplied ? subtotal * 0.1 : 0; // 10% off
   const grandTotal = subtotal + shippingFee - promoDiscount;
@@ -148,7 +192,7 @@ export default function CartDrawer({
             <p className="text-[10px] text-[#8A847A] font-sans mt-1.5 flex items-center gap-1.5">
               <Truck className="w-3.5 h-3.5 text-[#C5A880]" />
               {shippingPercentage === 100
-                ? "Your order qualifies for FREE TCS express shipment across Pakistan!"
+                ? "Your order qualifies for FREE TCS express shipment across India!"
                 : "Add Rs. 5,000 or above to bypass standard Rs. 250 shipping fees."}
             </p>
           </div>
@@ -178,50 +222,50 @@ export default function CartDrawer({
                 <div className="flex flex-col gap-4">
                   {cart.map((item) => (
                     <div
-                      key={`${item.product.id}-${item.selectedColor.name}`}
+                      key={`${item?.product?.id}-${item?.selectedColor?.name || "default"}`}
                       className="flex items-start gap-4 p-3 bg-[#FAF9F6] border border-[#F0EAE1] rounded-none relative group hover:border-[#C5A880] transition-all"
                     >
                       <img
-                        src={item.product.image}
-                        alt={item.product.name}
+                        src={item?.product?.image}
+                        alt={item?.product?.name || "Product"}
                         className="w-16 h-20 object-cover rounded-none bg-[#FAF8F5] border"
                         referrerPolicy="no-referrer"
                       />
 
                       <div className="flex-1 min-w-0 text-left">
                         <span className="text-[9px] font-poppins text-[#C5A880] tracking-widest font-semibold block uppercase">
-                          {item.product.category.toUpperCase()} COLLECTION
+                          {(item?.product?.category || "Standard").toUpperCase()} COLLECTION
                         </span>
 
                         <h4 className="font-poppins text-sm font-medium text-[#1C1B19] leading-tight truncate pr-6 mt-0.5">
-                          {item.product.name}
+                          {item?.product?.name || "Premium Item"}
                         </h4>
 
                         <p className="text-[10px] text-[#8A847A] font-poppins mt-1 flex items-center gap-1">
                           <span
                             className="w-2.5 h-2.5 rounded-full inline-block border border-stone-300"
-                            style={{ backgroundColor: item.selectedColor.hex }}
+                            style={{ backgroundColor: item?.selectedColor?.hex || "#CCCCCC" }}
                           ></span>
-                          <span>Color: {item.selectedColor.name}</span>
+                          <span>Color: {item?.selectedColor?.name || "Default"}</span>
                         </p>
 
                         <p className="text-xs font-poppins font-bold text-[#1C1B19] mt-2">
-                          Rs. {item.product.price.toLocaleString()}
+                          Rs. {(item?.product?.price || 0).toLocaleString()}
                         </p>
 
                         <div className="flex items-center justify-between mt-3">
                           <div className="flex items-center border border-[#DDD2BE] rounded bg-white">
                             <button
-                              onClick={() => onUpdateQuantity(item.product.id, Math.max(1, item.quantity - 1), item.selectedColor.name)}
+                              onClick={() => onUpdateQuantity(item?.product?.id, Math.max(1, (item?.quantity || 1) - 1), item?.selectedColor?.name)}
                               className="px-2 py-1 text-[#8A847A] hover:text-[#1C1B19] font-poppins text-xs focus:outline-none cursor-pointer"
                             >
                               <Minus className="w-3 h-3" />
                             </button>
                             <span className="px-3 font-poppins text-xs font-semibold text-stone-900 leading-none">
-                              {item.quantity}
+                              {item?.quantity || 1}
                             </span>
                             <button
-                              onClick={() => onUpdateQuantity(item.product.id, item.quantity + 1, item.selectedColor.name)}
+                              onClick={() => onUpdateQuantity(item?.product?.id, (item?.quantity || 1) + 1, item?.selectedColor?.name)}
                               className="px-2 py-1 text-[#8A847A] hover:text-[#1C1B19] font-poppins text-xs focus:outline-none cursor-pointer"
                             >
                               <Plus className="w-3 h-3" />
@@ -229,13 +273,13 @@ export default function CartDrawer({
                           </div>
 
                           <div className="text-xs font-poppins text-stone-500">
-                            Sub: Rs. {(item.product.price * item.quantity).toLocaleString()}
+                            Sub: Rs. {((item?.product?.price || 0) * (item?.quantity || 1)).toLocaleString()}
                           </div>
                         </div>
                       </div>
 
                       <button
-                        onClick={() => onRemoveItem(item.product.id, item.selectedColor.name)}
+                        onClick={() => onRemoveItem(item?.product?.id, item?.selectedColor?.name)}
                         className="absolute top-3 right-3 text-[#8A847A] hover:text-red-600 transition-colors cursor-pointer"
                         title="Remove specimen"
                       >
@@ -284,7 +328,7 @@ export default function CartDrawer({
           {checkoutStep === "form" && (
             <form onSubmit={handleCheckoutSubmit} className="flex flex-col gap-4 text-left animate-fadeIn">
               <p className="text-xs text-stone-600 leading-relaxed font-sans font-light mb-1">
-                Please complete the authentic shipping parameters below to unlock the secure courier track. We'll dispatch your fabric length with secure TCS Express across Pakistan.
+                Please complete the authentic shipping parameters below to unlock the secure courier track. We'll dispatch your fabric length with secure TCS Express across India.
               </p>
 
               <div className="flex flex-col font-poppins">
@@ -441,7 +485,7 @@ export default function CartDrawer({
 
                 <div className="flex flex-col gap-1.5 text-xs font-sans font-light text-[#EBE6DD]">
                   <p><strong>RECIPIENT NAME:</strong> {name}</p>
-                  <p><strong>METRO REGION:</strong> {city}, Pakistan</p>
+                  <p><strong>METRO REGION:</strong> {city}, India</p>
                   <p><strong>REQUISITED LUGGAGE:</strong> {cart.reduce((acc, item) => acc + item.quantity, 0)} Premium Suit(s)</p>
                   <p><strong>TCS SECURE TRACKING:</strong> <span className="text-[#C5A880] font-poppins font-bold underline">{generatedTCS}</span></p>
                   <p><strong>TRANSACT AMOUNT:</strong> Rs. {grandTotal.toLocaleString()}</p>

@@ -1,0 +1,45 @@
+import { useState, useEffect } from "react";
+import { injectJSONLD, generateOrganizationSchema } from "../seo/structuredData";
+
+export const useAppRouting = () => {
+  const [selectedCategory, setSelectedCategory] = useState(() => {
+    return sessionStorage.getItem("inam_selected_category") || "all";
+  });
+  const [searchTerm, setSearchTerm] = useState("");
+  const [activeProductHandle, setActiveProductHandle] = useState(null);
+
+  useEffect(() => {
+    const handleLocationChange = () => {
+      const path = window.location.pathname;
+      if (path.startsWith("/product/")) {
+        const handle = path.replace("/product/", "");
+        setActiveProductHandle(handle);
+      } else if (path.startsWith("/collection/")) {
+        const cat = path.replace("/collection/", "");
+        setSelectedCategory(cat);
+        setActiveProductHandle(null);
+      } else {
+        setActiveProductHandle(null);
+        setSelectedCategory("all");
+      }
+    };
+
+    window.addEventListener("popstate", handleLocationChange);
+    handleLocationChange();
+
+    injectJSONLD("org-schema", generateOrganizationSchema());
+
+    return () => {
+      window.removeEventListener("popstate", handleLocationChange);
+    };
+  }, []);
+
+  return {
+    selectedCategory,
+    setSelectedCategory,
+    searchTerm,
+    setSearchTerm,
+    activeProductHandle,
+    setActiveProductHandle
+  };
+};

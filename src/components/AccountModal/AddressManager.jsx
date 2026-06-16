@@ -23,7 +23,7 @@ export default function AddressManager({ user, onAddAddress, onEditAddress, onDe
   const handleOpenAdd = () => {
     setFormData({
       firstName: "", lastName: "", address1: "", address2: "",
-      city: "", province: "", country: "", zip: "", phone: ""
+      city: "", province: "", country: "India", zip: "", phone: ""
     });
     setEditingId(null);
     setIsEditing(true);
@@ -114,7 +114,7 @@ export default function AddressManager({ user, onAddAddress, onEditAddress, onDe
           </div>
           <div className="flex flex-col">
             <label className="text-[8.5px] font-poppins font-bold text-stone-500 tracking-widest mb-1.5 uppercase">Phone Number</label>
-            <input type="text" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} placeholder="+92 300 1234567" className="w-full bg-stone-50/50 text-xs border border-stone-200/80 focus:border-[#C5A880] focus:ring-1 focus:ring-[#C5A880]/30 rounded-xl px-4 py-3 placeholder-stone-400 outline-none" />
+            <input type="text" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} placeholder="+91 9876543210" className="w-full bg-stone-50/50 text-xs border border-stone-200/80 focus:border-[#C5A880] focus:ring-1 focus:ring-[#C5A880]/30 rounded-xl px-4 py-3 placeholder-stone-400 outline-none" />
           </div>
 
           <div className="flex gap-4 pt-4 mt-2 border-t border-stone-100">
@@ -162,7 +162,7 @@ export default function AddressManager({ user, onAddAddress, onEditAddress, onDe
                   <p>{addr.address1}</p>
                   {addr.address2 && <p>{addr.address2}</p>}
                   <p>{addr.city}, {addr.province} {addr.zip}</p>
-                  <p>{addr.country}</p>
+                  <p>{addr.country || "India"}</p>
                   {addr.phone && <p className="mt-2 text-stone-700">📞 {addr.phone}</p>}
                 </div>
               </div>

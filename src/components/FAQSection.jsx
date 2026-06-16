@@ -16,7 +16,7 @@ export default function FAQSection() {
     },
     {
       q: "How much time does delivery take?",
-      a: "Nationwide delivery within Pakistan typically takes 2 to 4 working days via premium courier services (TCS / Leopard)."
+      a: "Nationwide delivery within India typically takes 2 to 4 working days via premium courier services (TCS / Leopard)."
     },
     {
       q: "Do you have physical stores?",
@@ -24,11 +24,11 @@ export default function FAQSection() {
     },
     {
       q: "Do you offer international shipping?",
-      a: "Currently, our primary focus is serving our customers within Pakistan, but we are actively working on establishing global shipping routes very soon."
+      a: "Currently, our primary focus is serving our customers within India, but we are actively working on establishing global shipping routes very soon."
     },
     {
       q: "What payment methods are available?",
-      a: "We accept Cash on Delivery (COD) across Pakistan, as well as direct bank transfers and major credit/debit cards via secure payment gateways."
+      a: "We accept Cash on Delivery (COD) across India, as well as direct bank transfers and major credit/debit cards via secure payment gateways."
     }
   ];
 

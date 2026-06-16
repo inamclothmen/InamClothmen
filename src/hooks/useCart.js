@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { createCart, getCart, addToCart, updateCartLine, removeCartLine } from "../services/cart";
+import { createCart, getCart, addToCart, updateCartLine, removeCartLine, updateCartBuyerIdentity } from "../services/cart";
 
 export const useCart = (customerId = null) => {
   const [cart, setCart] = useState({ id: null, lines: [], checkoutUrl: "", totalQuantity: 0, cost: {} });
@@ -24,7 +24,8 @@ export const useCart = (customerId = null) => {
             return;
           }
         }
-        const newCart = await createCart();
+        const token = localStorage.getItem("inam_shopify_customer_token");
+        const newCart = await createCart(token);
         localStorage.setItem(cartKey, newCart.id);
         setCart(newCart);
       } catch (err) {
@@ -101,7 +102,8 @@ export const useCart = (customerId = null) => {
     try {
       setLoading(true);
       const cartKey = getCartKey();
-      const newCart = await createCart();
+      const token = localStorage.getItem("inam_shopify_customer_token");
+      const newCart = await createCart(token);
       localStorage.setItem(cartKey, newCart.id);
       setCart(newCart);
     } catch (err) {
@@ -111,14 +113,28 @@ export const useCart = (customerId = null) => {
     }
   };
 
+  const attachIdentity = async (token) => {
+    try {
+      if (cart.id && token) {
+        const updatedCart = await updateCartBuyerIdentity(cart.id, token);
+        setCart(updatedCart);
+      }
+    } catch (err) {
+      console.error("Failed to attach customer identity to cart:", err);
+    }
+  };
+
   return {
+    cartId: cart.id,
     cart: cart.lines,
     checkoutUrl: cart.checkoutUrl,
+    buyerIdentity: cart.buyerIdentity,
     cartLoading: loading,
     addToCart: handleAddToCart,
     updateCartQty: handleUpdateCartQty,
     removeFromCart: handleRemoveFromCart,
-    clearCart: handleClearCart
+    clearCart: handleClearCart,
+    attachIdentity
   };
 };
 

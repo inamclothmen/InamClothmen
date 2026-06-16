@@ -3,6 +3,7 @@ import { GET_COLLECTION_BY_HANDLE } from "../lib/graphql";
 import { transformShopifyProduct } from "./products";
 
 export const getCollectionByHandle = async (handle, first = 50) => {
+  console.log("GraphQL Query:", GET_COLLECTION_BY_HANDLE);
   const data = await shopifyFetch({
     query: GET_COLLECTION_BY_HANDLE,
     variables: { handle, first }

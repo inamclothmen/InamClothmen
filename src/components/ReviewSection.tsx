@@ -190,7 +190,7 @@ export default function ReviewSection() {
           <span className="hidden sm:inline-block">•</span>
           <span>99% REPEAT PURCHASERS</span>
           <span className="hidden sm:inline-block">•</span>
-          <span>25,000+ PAKISTANI SHALWAR SUITS DELIVERED</span>
+          <span>25,000+ INDIAI SHALWAR SUITS DELIVERED</span>
         </div>
 
       </div>

@@ -705,7 +705,7 @@ export default function AccountModal({
                           type="text"
                           value={editPhone}
                           onChange={(e) => setEditPhone(e.target.value)}
-                          placeholder="e.g. +92 300 1234567"
+                          placeholder="e.g. +91 9876543210"
                           className="w-full bg-stone-50/50 text-xs border border-stone-200/80 focus:border-[#C5A880] focus:ring-1 focus:ring-[#C5A880]/30 rounded-xl px-4 py-3 placeholder-stone-400 focus:outline-none transition-all duration-300 font-sans"
                         />
                       </div>

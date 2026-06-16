@@ -7,7 +7,8 @@ import {
   CUSTOMER_UPDATE, 
   CUSTOMER_ADDRESS_CREATE, 
   CUSTOMER_ADDRESS_UPDATE, 
-  CUSTOMER_ADDRESS_DELETE 
+  CUSTOMER_ADDRESS_DELETE,
+  CUSTOMER_DEFAULT_ADDRESS_UPDATE
 } from "../lib/graphql";
 
 export const loginCustomer = async (email, password) => {
@@ -109,3 +110,14 @@ export const deleteAddress = async (token, id) => {
   return data?.customerAddressDelete?.deletedCustomerAddressId;
 };
 
+export const updateDefaultAddress = async (token, addressId) => {
+  const { data, errors } = await shopifyFetch({
+    query: CUSTOMER_DEFAULT_ADDRESS_UPDATE,
+    variables: { customerAccessToken: token, addressId }
+  });
+  if (errors) throw new Error(errors[0].message);
+  if (data?.customerDefaultAddressUpdate?.customerUserErrors?.length > 0) {
+    throw new Error(data.customerDefaultAddressUpdate.customerUserErrors[0].message);
+  }
+  return data?.customerDefaultAddressUpdate?.customer;
+};

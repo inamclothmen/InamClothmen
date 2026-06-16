@@ -145,6 +145,13 @@ export const CART_FRAGMENT = `
     id
     checkoutUrl
     totalQuantity
+    buyerIdentity {
+      email
+      phone
+      customer {
+        id
+      }
+    }
     cost {
       subtotalAmount {
         amount
@@ -306,13 +313,32 @@ export const GET_CUSTOMER = `
       email
       phone
       defaultAddress {
-        formatted
+        id
+        firstName
+        lastName
+        company
+        address1
+        address2
+        city
+        province
+        country
+        zip
+        phone
       }
       addresses(first: 10) {
         edges {
           node {
             id
-            formatted
+            firstName
+            lastName
+            company
+            address1
+            address2
+            city
+            province
+            country
+            zip
+            phone
           }
         }
       }
@@ -417,6 +443,36 @@ export const CUSTOMER_ADDRESS_DELETE = `
       deletedCustomerAddressId
       customerUserErrors {
         code
+        field
+        message
+      }
+    }
+  }
+`;
+
+export const CUSTOMER_DEFAULT_ADDRESS_UPDATE = `
+  mutation customerDefaultAddressUpdate($customerAccessToken: String!, $addressId: ID!) {
+    customerDefaultAddressUpdate(customerAccessToken: $customerAccessToken, addressId: $addressId) {
+      customer {
+        id
+      }
+      customerUserErrors {
+        code
+        field
+        message
+      }
+    }
+  }
+`;
+
+export const CART_BUYER_IDENTITY_UPDATE = `
+  mutation cartBuyerIdentityUpdate($cartId: ID!, $buyerIdentity: CartBuyerIdentityInput!) {
+    cartBuyerIdentityUpdate(cartId: $cartId, buyerIdentity: $buyerIdentity) {
+      cart {
+        id
+        checkoutUrl
+      }
+      userErrors {
         field
         message
       }

@@ -238,7 +238,7 @@ export default function Catalog({
                 <Filter className="w-7 h-7 text-[#C5A880] stroke-[1.5]" />
               </div>
               <h3 className="font-poppins text-2xl font-medium text-[#111111]">
-                {currentHero.title} is Being Curated
+                No products found in this collection.
               </h3>
               <p className="text-[14.5px] text-[#666666] font-sans mt-3 max-w-md mx-auto leading-relaxed">
                 We are currently preparing exclusive, premium additions for this

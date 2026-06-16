@@ -1,12 +1,13 @@
 import { shopifyFetch } from "../lib/shopifyClient";
-import { CREATE_CART, GET_CART, ADD_TO_CART, UPDATE_CART_LINE, REMOVE_CART_LINE } from "../lib/graphql";
+import { CREATE_CART, GET_CART, ADD_TO_CART, UPDATE_CART_LINE, REMOVE_CART_LINE, CART_BUYER_IDENTITY_UPDATE } from "../lib/graphql";
 
 // Helper to transform Shopify Cart to Local Cart format
 export const transformShopifyCart = (shopifyCart) => {
-  if (!shopifyCart) return { id: null, lines: [], checkoutUrl: "", totalQuantity: 0, cost: {} };
+  if (!shopifyCart) return { id: null, lines: [], checkoutUrl: "", totalQuantity: 0, cost: {}, buyerIdentity: null };
   return {
     id: shopifyCart.id,
     checkoutUrl: shopifyCart.checkoutUrl,
+    buyerIdentity: shopifyCart.buyerIdentity,
     totalQuantity: shopifyCart.totalQuantity,
     cost: shopifyCart.cost,
     lines: shopifyCart.lines?.edges?.map(edge => {
@@ -32,12 +33,37 @@ export const transformShopifyCart = (shopifyCart) => {
   };
 };
 
-export const createCart = async () => {
+export const createCart = async (buyerIdentityData = null) => {
+  const input = {};
+  if (buyerIdentityData) {
+    // If a string is passed (legacy token), convert it.
+    if (typeof buyerIdentityData === "string") {
+      input.buyerIdentity = { customerAccessToken: buyerIdentityData };
+    } else {
+      input.buyerIdentity = buyerIdentityData;
+    }
+  }
   const data = await shopifyFetch({
     query: CREATE_CART,
-    variables: { input: {} }
+    variables: { input }
   });
   return transformShopifyCart(data?.cartCreate?.cart);
+};
+
+export const updateCartBuyerIdentity = async (cartId, buyerIdentityData) => {
+  let buyerIdentity = buyerIdentityData;
+  if (typeof buyerIdentityData === "string") {
+    buyerIdentity = { customerAccessToken: buyerIdentityData };
+  }
+  
+  const data = await shopifyFetch({
+    query: CART_BUYER_IDENTITY_UPDATE,
+    variables: {
+      cartId,
+      buyerIdentity
+    }
+  });
+  return transformShopifyCart(data?.cartBuyerIdentityUpdate?.cart);
 };
 
 export const getCart = async (cartId) => {

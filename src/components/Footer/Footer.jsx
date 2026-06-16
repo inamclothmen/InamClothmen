@@ -65,11 +65,11 @@ export default function Footer({ onSelectCategory }) {
           </p>
           
           <p className="text-xs text-[#DDD2BE]/70 font-sans font-light leading-relaxed mt-5">
-            For over five decades, INAM has stood as a bastion of luxury menswear fabrics in Pakistan. Integrating long-staple Egyptian cotton weaves with the finest pure silk filaments, we craft fabrics for uncompromised executive posture, festive Eid gatherings, and royal traditional weddings.
+            For over five decades, INAM has stood as a bastion of luxury menswear fabrics in India. Integrating long-staple Egyptian cotton weaves with the finest pure silk filaments, we craft fabrics for uncompromised executive posture, festive Eid gatherings, and royal traditional weddings.
           </p>
 
           <div className="flex items-center gap-3 mt-6">
-            <span className="p-2 bg-white/5 border border-white/10 rounded-lg text-[#C5A880]" title="Pakistan Quality Certified">
+            <span className="p-2 bg-white/5 border border-white/10 rounded-lg text-[#C5A880]" title="India Quality Certified">
               <Award className="w-5 h-5" />
             </span>
             <span className="p-2 bg-white/5 border border-white/10 rounded-lg text-[#C5A880]" title="100% Genuine Fabric">
@@ -155,7 +155,7 @@ export default function Footer({ onSelectCategory }) {
           <div className="flex flex-col gap-2.5 font-sans text-xs text-[#DDD2BE]/80">
             <p className="flex items-center gap-2">
               <Phone className="w-4 h-4 text-[#C5A880]" />
-              <span>Helpline: +92 21 111-627-546</span>
+              <span>Helpline: +91 21 111-627-546</span>
             </p>
             <p className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-[#C5A880]" />
@@ -163,7 +163,7 @@ export default function Footer({ onSelectCategory }) {
             </p>
             <p className="flex items-start gap-2">
               <MapPin className="w-4 h-4 text-[#C5A880] shrink-0 mt-0.5" />
-              <span>Headquarters: Plot 18-A, Sindhi Industrial Trading Estate (S.I.T.E), Karachi, Pakistan</span>
+              <span>Headquarters: Plot 18-A, Sindhi Industrial Trading Estate (S.I.T.E), Karachi, India</span>
             </p>
           </div>
         </div>

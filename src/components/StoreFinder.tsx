@@ -58,7 +58,7 @@ export default function StoreFinder() {
               }`}
               id={`city-finder-tab-${city}`}
             >
-              {city.toUpperCase() === "ALL" ? "ALL PAKISTAN OUTPOSTS" : city.toUpperCase()}
+              {city.toUpperCase() === "ALL" ? "ALL INDIA OUTPOSTS" : city.toUpperCase()}
             </button>
           ))}
         </div>
@@ -153,7 +153,7 @@ export default function StoreFinder() {
 
               <div>
                 <label className="text-[0.62rem] font-sans font-bold text-[#1C1B19] uppercase tracking-wider block mb-1">
-                  PAKISTANI MOBILE NUMBER
+                  INDIAI MOBILE NUMBER
                 </label>
                 <input
                   type="tel"
