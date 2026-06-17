@@ -11,6 +11,26 @@ export const transformShopifyProduct = (node) => {
   const images = node.images?.edges?.map(edge => edge.node.url) || [];
   if (images.length === 0 && node.featuredImage) images.push(node.featuredImage.url);
 
+  // Dynamic Color Extraction
+  let colors = [];
+  if (node.options) {
+    const colorOption = node.options.find(opt => opt.name.toLowerCase() === 'color' || opt.name.toLowerCase() === 'colour');
+    if (colorOption && colorOption.values) {
+      colors = colorOption.values.map(val => ({ name: val, hex: val.toLowerCase() }));
+    }
+  }
+
+  // Dynamic Fabric Extraction (Metafields -> Tags -> Product Type)
+  let fabric = node.metafield_fabric?.value;
+  if (!fabric && node.tags && node.tags.length > 0) {
+    const knownFabrics = ['Cotton', 'Boski', 'Wash & Wear', 'Lawn', 'Silk', 'Japanese', 'Pakistani', 'Turkish'];
+    const matchingTag = node.tags.find(tag => knownFabrics.some(kf => tag.toLowerCase() === kf.toLowerCase()));
+    if (matchingTag) fabric = matchingTag;
+  }
+  if (!fabric && node.productType) {
+    fabric = node.productType;
+  }
+
   return {
     id: node.id,
     handle: node.handle,
@@ -22,9 +42,11 @@ export const transformShopifyProduct = (node) => {
     longDescription: node.descriptionHtml,
     image: node.featuredImage?.url || images[0] || "",
     images: images,
-    colors: [], // Parse from options if needed, but keeping interface safe
+    colors: colors,
     specs: [],
     fabricDetails: {},
+    fabric: fabric || "Unspecified",
+    tags: node.tags || [],
     rating: 0,
     reviewsCount: 0,
     // Add Shopify specific raw data if needed

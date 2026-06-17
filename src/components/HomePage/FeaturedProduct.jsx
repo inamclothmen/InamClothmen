@@ -66,7 +66,14 @@ export default function FeaturedProduct({ onAddToCart, onToggleWishlist, wishlis
   };
 
   return (
-    <section className="py-24 px-4 md:px-8 bg-white border-b border-stone-200 font-poppins" id="homepage-featured-product">
+    <motion.section 
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-10%" }}
+      transition={{ duration: 0.7, ease: "easeOut" }}
+      className="py-24 px-4 md:px-8 bg-white border-b border-stone-200 font-poppins" 
+      id="homepage-featured-product"
+    >
       <div className="max-w-7xl mx-auto">
         
         {/* Section Title Heading */}
@@ -311,6 +318,6 @@ export default function FeaturedProduct({ onAddToCart, onToggleWishlist, wishlis
         </div>
 
       </div>
-    </section>
+    </motion.section>
   );
 }

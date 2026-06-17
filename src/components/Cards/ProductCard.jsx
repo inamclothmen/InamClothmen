@@ -157,20 +157,21 @@ export default function ProductCard({
           </h3>
 
           {/* Golden Stars review score */}
-          <div className="flex items-center gap-1.5 mb-4">
+          <div className="flex flex-col gap-1 mb-4">
             <div className="flex text-amber-500">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star
                   key={i}
                   className={`w-3 h-3 ${
-                    i < Math.floor(product.rating) ? "fill-amber-500" : "opacity-20"
+                    i < Math.floor(product.rating || 5) ? "fill-amber-500" : "opacity-20"
                   }`}
                 />
               ))}
             </div>
-            <span className="text-[10px] text-stone-400 font-poppins">
-              ({product.reviewsCount || 42})
-            </span>
+            <div className="text-[10px] text-stone-500 font-poppins flex flex-col gap-0.5">
+              <span>{product.rating || "4.8"} Rating</span>
+              <span>{product.reviewsCount || 25} Reviews</span>
+            </div>
           </div>
 
           {/* Color Palettes Swatches block */}

@@ -2,8 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Star, Heart, ShoppingBag, Truck, ShieldCheck, Ruler, ClipboardList, Eye, Plus, Minus, Share2, Facebook, Twitter, Mail, HelpCircle, ChevronDown, Check, ChevronRight } from "lucide-react";
 import Footer from "./Footer/Footer";
 import { motion, AnimatePresence } from "motion/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import ReviewList from "./Reviews/ReviewList";
 import { useProducts } from "../hooks/useProducts";
 
 export default function ProductDetailPage({
@@ -13,7 +12,9 @@ export default function ProductDetailPage({
   onBuyNow,
   onToggleWishlist,
   wishlist = [],
-  onSelectProduct
+  onSelectProduct,
+  user,
+  onAuthRequired
 }) {
   const { products } = useProducts();
 
@@ -22,71 +23,8 @@ export default function ProductDetailPage({
   const [selectedSize, setSelectedSize] = useState("");
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [addedConfirm, setAddedConfirm] = useState(false);
-  const [faqOpen, setFaqOpen] = useState({});
+  const [faqOpen, setFaqOpen] = useState(null);
   const [recentlyViewed, setRecentlyViewed] = useState([]);
-
-  const relatedRef = useRef(null);
-  const specsRef = useRef(null);
-  const guideRef = useRef(null);
-
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-
-    if (relatedRef.current) {
-      gsap.fromTo(
-        relatedRef.current.querySelectorAll(".related-card-gsap"),
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          stagger: 0.1,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: relatedRef.current,
-            start: "top 85%",
-            toggleActions: "play none none none"
-          }
-        }
-      );
-    }
-
-    if (specsRef.current) {
-      gsap.fromTo(
-        specsRef.current,
-        { opacity: 0, y: 20 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: specsRef.current,
-            start: "top 85%",
-            toggleActions: "play none none none"
-          }
-        }
-      );
-    }
-
-    if (guideRef.current) {
-      gsap.fromTo(
-        guideRef.current,
-        { opacity: 0, y: 20 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: guideRef.current,
-            start: "top 85%",
-            toggleActions: "play none none none"
-          }
-        }
-      );
-    }
-  }, [product]);
 
   useEffect(() => {
     // Reset page states when product shifts
@@ -150,7 +88,7 @@ export default function ProductDetailPage({
   };
 
   const toggleFaq = (index) => {
-    setFaqOpen((prev) => ({ ...prev, [index]: !prev[index] }));
+    setFaqOpen((prev) => (prev === index ? null : index));
   };
 
   // Get related products (same category, up to 4 items)
@@ -554,7 +492,13 @@ export default function ProductDetailPage({
         </motion.div>
 
       </div>      {/* SECTION 2: PRODUCT DESCRIPTION & SPECS */}
-      <div ref={specsRef} className="border-t border-[#F0EAE1] bg-white py-12 md:py-16">
+      <motion.div 
+        initial={{ opacity: 0, y: 30 }} 
+        whileInView={{ opacity: 1, y: 0 }} 
+        viewport={{ once: true, margin: "-10%" }} 
+        transition={{ duration: 0.6 }} 
+        className="border-t border-[#F0EAE1] bg-white py-12 md:py-16"
+      >
         <div className="max-w-[1400px] mx-auto px-4 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12">
           
           {/* Description Block */}
@@ -599,10 +543,16 @@ export default function ProductDetailPage({
           </div>
 
         </div>
-      </div>
+      </motion.div>
 
       {/* SECTION 3: SIZE GUIDE & MEASUREMENTS */}
-      <div ref={guideRef} className="border-t border-[#F0EAE1] py-12 md:py-16 bg-[#FAF9F6]">
+      <motion.div 
+        initial={{ opacity: 0, y: 30 }} 
+        whileInView={{ opacity: 1, y: 0 }} 
+        viewport={{ once: true, margin: "-10%" }} 
+        transition={{ duration: 0.6 }} 
+        className="border-t border-[#F0EAE1] py-12 md:py-16 bg-[#FAF9F6]"
+      >
         <div className="max-w-[1400px] mx-auto px-4 md:px-10">
           <h3 className="font-poppins text-lg md:text-xl font-bold text-stone-900 mb-6 tracking-tight uppercase">
             Size & Fitting Guide
@@ -679,11 +629,17 @@ export default function ProductDetailPage({
 
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* SECTION 4: RELATED PRODUCTS */}
       {relatedProducts.length > 0 && (
-        <div ref={relatedRef} className="border-t border-[#F0EAE1] bg-white py-12 md:py-16">
+        <motion.div 
+          initial={{ opacity: 0, y: 30 }} 
+          whileInView={{ opacity: 1, y: 0 }} 
+          viewport={{ once: true, margin: "-10%" }} 
+          transition={{ duration: 0.6 }} 
+          className="border-t border-[#F0EAE1] bg-white py-12 md:py-16"
+        >
           <div className="max-w-[1400px] mx-auto px-4 md:px-10">
             <h3 className="font-poppins text-lg md:text-xl font-bold text-stone-900 mb-6 tracking-tight uppercase text-center">
               You May Also Like
@@ -731,7 +687,7 @@ export default function ProductDetailPage({
               })}
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* SECTION 4.5: RECENTLY VIEWED PRODUCTS */}
@@ -821,12 +777,12 @@ export default function ProductDetailPage({
                   <span>{faq.q}</span>
                   <ChevronDown
                     className={`w-4 h-4 text-stone-500 transition-transform duration-300 ${
-                      faqOpen[idx] ? "rotate-180" : ""
+                      faqOpen === idx ? "rotate-180" : ""
                     }`}
                   />
                 </button>
                 <AnimatePresence initial={false}>
-                  {faqOpen[idx] && (
+                  {faqOpen === idx && (
                     <motion.div
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
@@ -843,6 +799,17 @@ export default function ProductDetailPage({
               </div>
             ))}
           </div>
+        </div>
+      </div>
+
+      {/* SECTION 5.5: REVIEWS */}
+      <div className="py-12 md:py-16 bg-white border-t border-[#F0EAE1]">
+        <div className="max-w-5xl mx-auto px-4 md:px-10">
+          <ReviewList 
+            productId={product.id} 
+            user={user} 
+            onAuthRequired={onAuthRequired} 
+          />
         </div>
       </div>
 

@@ -2,7 +2,7 @@ import React from 'react';
 import { X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
-export default function FilterDrawer({ isOpen, onClose, filters, setFilters, productCount }) {
+export default function FilterDrawer({ isOpen, onClose, filters, setFilters, productCount, availableFabrics, availableColors, availablePriceRanges }) {
   
   const handleCheckboxChange = (group, value) => {
     setFilters(prev => {
@@ -15,19 +15,43 @@ export default function FilterDrawer({ isOpen, onClose, filters, setFilters, pro
     });
   };
 
-  const handleRadioChange = (group, value) => {
-    setFilters(prev => ({ ...prev, [group]: value }));
-  };
-
   const clearFilters = () => {
     setFilters({
       fabricType: [],
-      style: [],
-      collection: [],
-      maxPrice: 30000,
-      availability: [],
+      colors: [],
+      priceRanges: [],
       sorting: "featured"
     });
+  };
+
+  const AccordionSection = ({ title, children, defaultOpen = true }) => {
+    const [open, setOpen] = React.useState(defaultOpen);
+    return (
+      <div className="flex flex-col gap-3">
+        <button 
+          onClick={() => setOpen(!open)}
+          className="flex items-center justify-between font-poppins text-[10px] tracking-widest text-[#C5A880] font-bold uppercase border-b border-[#F0EAE1] pb-2 cursor-pointer w-full text-left outline-none"
+        >
+          <span>{title}</span>
+          <motion.div animate={{ rotate: open ? 180 : 0 }}>▼</motion.div>
+        </button>
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="overflow-hidden"
+            >
+              <div className="flex flex-col gap-2.5 mt-1 pb-1">
+                {children}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    );
   };
 
   return (
@@ -83,15 +107,8 @@ export default function FilterDrawer({ isOpen, onClose, filters, setFilters, pro
             >
               
               {/* Sorting */}
-              <motion.div 
-                variants={{
-                  hidden: { opacity: 0, x: -12 },
-                  visible: { opacity: 1, x: 0, transition: { duration: 0.3 } }
-                }}
-                className="flex flex-col gap-3"
-              >
-                <span className="font-poppins text-[10px] tracking-widest text-[#C5A880] font-bold uppercase border-b border-[#F0EAE1] pb-2">Sorting</span>
-                <div className="flex flex-col gap-2.5 mt-1">
+              <motion.div variants={{ hidden: { opacity: 0, x: -12 }, visible: { opacity: 1, x: 0, transition: { duration: 0.3 } } }}>
+                <AccordionSection title="Sorting">
                   {[
                     { label: '★ Featured', value: 'featured' },
                     { label: 'Latest Additions', value: 'latest' },
@@ -99,151 +116,86 @@ export default function FilterDrawer({ isOpen, onClose, filters, setFilters, pro
                     { label: 'Price: High to Low', value: 'price-desc' }
                   ].map(opt => (
                     <label key={opt.value} className="flex items-center gap-3 cursor-pointer group select-none">
+                      <input 
+                        type="radio"
+                        checked={filters.sorting === opt.value}
+                        onChange={() => setFilters(prev => ({ ...prev, sorting: opt.value }))}
+                        className="sr-only"
+                      />
                       <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${filters.sorting === opt.value ? 'border-[#1C1B19]' : 'border-stone-300 group-hover:border-[#C5A880]'}`}>
                         {filters.sorting === opt.value && <div className="w-2 h-2 bg-[#1C1B19] rounded-full" />}
                       </div>
                       <span className={`text-[13.5px] transition-colors ${filters.sorting === opt.value ? 'text-[#1C1B19] font-semibold' : 'text-[#666666] group-hover:text-black'}`}>{opt.label}</span>
                     </label>
                   ))}
-                </div>
+                </AccordionSection>
               </motion.div>
+
+              {/* Price Ranges */}
+              {availablePriceRanges && availablePriceRanges.length > 0 && (
+                <motion.div variants={{ hidden: { opacity: 0, x: -12 }, visible: { opacity: 1, x: 0, transition: { duration: 0.3 } } }}>
+                  <AccordionSection title="Price Bracket">
+                    {availablePriceRanges.map(pr => (
+                      <label key={pr} className="flex items-center gap-3 cursor-pointer group select-none">
+                        <input 
+                          type="checkbox"
+                          checked={filters.priceRanges.includes(pr)}
+                          onChange={() => handleCheckboxChange('priceRanges', pr)}
+                          className="sr-only"
+                        />
+                        <div className={`w-4 h-4 border flex items-center justify-center transition-all duration-200 ${filters.priceRanges.includes(pr) ? 'bg-[#1C1B19] border-[#1C1B19]' : 'border-stone-300 group-hover:border-[#C5A880]'}`}>
+                          {filters.priceRanges.includes(pr) && <X size={12} className="text-white stroke-[3px]" />}
+                        </div>
+                        <span className={`text-[13.5px] transition-colors ${filters.priceRanges.includes(pr) ? 'text-black font-medium' : 'text-[#666666] group-hover:text-black'}`}>{pr}</span>
+                      </label>
+                    ))}
+                  </AccordionSection>
+                </motion.div>
+              )}
 
               {/* Fabric Type */}
-              <motion.div 
-                variants={{
-                  hidden: { opacity: 0, x: -12 },
-                  visible: { opacity: 1, x: 0, transition: { duration: 0.3 } }
-                }}
-                className="flex flex-col gap-3"
-              >
-                <span className="font-poppins text-[10px] tracking-widest text-[#C5A880] font-bold uppercase border-b border-[#F0EAE1] pb-2">Fabric Type</span>
-                <div className="flex flex-col gap-2.5 mt-1">
-                  {['Cotton', 'Boski', 'Wash & Wear'].map(type => (
-                    <label key={type} className="flex items-center gap-3 cursor-pointer group select-none">
-                      <input 
-                        type="checkbox"
-                        checked={filters.fabricType.includes(type)}
-                        onChange={() => handleCheckboxChange('fabricType', type)}
-                        className="sr-only"
-                      />
-                      <div className={`w-4 h-4 border flex items-center justify-center transition-all duration-200 ${filters.fabricType.includes(type) ? 'bg-[#1C1B19] border-[#1C1B19]' : 'border-stone-300 group-hover:border-[#C5A880]'}`}>
-                        {filters.fabricType.includes(type) && <X size={12} className="text-white stroke-[3px]" />}
-                      </div>
-                      <span className={`text-[13.5px] transition-colors ${filters.fabricType.includes(type) ? 'text-black font-medium' : 'text-[#666666] group-hover:text-black'}`}>{type}</span>
-                    </label>
-                  ))}
-                </div>
-              </motion.div>
+              {availableFabrics && availableFabrics.length > 0 && (
+                <motion.div variants={{ hidden: { opacity: 0, x: -12 }, visible: { opacity: 1, x: 0, transition: { duration: 0.3 } } }}>
+                  <AccordionSection title="Fabric">
+                    {availableFabrics.map(type => (
+                      <label key={type} className="flex items-center gap-3 cursor-pointer group select-none">
+                        <input 
+                          type="checkbox"
+                          checked={filters.fabricType.includes(type)}
+                          onChange={() => handleCheckboxChange('fabricType', type)}
+                          className="sr-only"
+                        />
+                        <div className={`w-4 h-4 border flex items-center justify-center transition-all duration-200 ${filters.fabricType.includes(type) ? 'bg-[#1C1B19] border-[#1C1B19]' : 'border-stone-300 group-hover:border-[#C5A880]'}`}>
+                          {filters.fabricType.includes(type) && <X size={12} className="text-white stroke-[3px]" />}
+                        </div>
+                        <span className={`text-[13.5px] transition-colors ${filters.fabricType.includes(type) ? 'text-black font-medium' : 'text-[#666666] group-hover:text-black'}`}>{type}</span>
+                      </label>
+                    ))}
+                  </AccordionSection>
+                </motion.div>
+              )}
 
-              {/* Style */}
-              <motion.div 
-                variants={{
-                  hidden: { opacity: 0, x: -12 },
-                  visible: { opacity: 1, x: 0, transition: { duration: 0.3 } }
-                }}
-                className="flex flex-col gap-3"
-              >
-                <span className="font-poppins text-[10px] tracking-widest text-[#C5A880] font-bold uppercase border-b border-[#F0EAE1] pb-2">Style</span>
-                <div className="flex flex-col gap-2.5 mt-1">
-                  {['Plain', 'Embroidered'].map(style => (
-                    <label key={style} className="flex items-center gap-3 cursor-pointer group select-none">
-                      <input 
-                        type="checkbox"
-                        checked={filters.style.includes(style)}
-                        onChange={() => handleCheckboxChange('style', style)}
-                        className="sr-only"
-                      />
-                      <div className={`w-4 h-4 border flex items-center justify-center transition-all duration-200 ${filters.style.includes(style) ? 'bg-[#1C1B19] border-[#1C1B19]' : 'border-stone-300 group-hover:border-[#C5A880]'}`}>
-                        {filters.style.includes(style) && <X size={12} className="text-white stroke-[3px]" />}
-                      </div>
-                      <span className={`text-[13.5px] transition-colors ${filters.style.includes(style) ? 'text-black font-medium' : 'text-[#666666] group-hover:text-black'}`}>{style}</span>
-                    </label>
-                  ))}
-                </div>
-              </motion.div>
-
-              {/* Collection Specifics */}
-              <motion.div 
-                variants={{
-                  hidden: { opacity: 0, x: -12 },
-                  visible: { opacity: 1, x: 0, transition: { duration: 0.3 } }
-                }}
-                className="flex flex-col gap-3"
-              >
-                <span className="font-poppins text-[10px] tracking-widest text-[#C5A880] font-bold uppercase border-b border-[#F0EAE1] pb-2">Collection Focus</span>
-                <div className="flex flex-col gap-2.5 mt-1">
-                  {['White Collection', 'Boutique Work', 'New Arrivals', 'Sale / Discount'].map(col => (
-                    <label key={col} className="flex items-center gap-3 cursor-pointer group select-none">
-                      <input 
-                        type="checkbox"
-                        checked={filters.collection.includes(col)}
-                        onChange={() => handleCheckboxChange('collection', col)}
-                        className="sr-only"
-                      />
-                      <div className={`w-4 h-4 border flex items-center justify-center transition-all duration-200 ${filters.collection.includes(col) ? 'bg-[#1C1B19] border-[#1C1B19]' : 'border-stone-300 group-hover:border-[#C5A880]'}`}>
-                        {filters.collection.includes(col) && <X size={12} className="text-white stroke-[3px]" />}
-                      </div>
-                      <span className={`text-[13.5px] transition-colors ${filters.collection.includes(col) ? 'text-black font-medium' : 'text-[#666666] group-hover:text-black'}`}>{col}</span>
-                    </label>
-                  ))}
-                </div>
-              </motion.div>
-
-              {/* Price Range */}
-              <motion.div 
-                variants={{
-                  hidden: { opacity: 0, x: -12 },
-                  visible: { opacity: 1, x: 0, transition: { duration: 0.3 } }
-                }}
-                className="flex flex-col gap-3"
-              >
-                <div className="flex items-center justify-between border-b border-[#F0EAE1] pb-2">
-                  <span className="font-poppins text-[10px] tracking-widest text-[#C5A880] font-bold uppercase">Price Limit</span>
-                  <span className="font-poppins text-[10px] text-[#1C1B19] font-bold">Rs. {filters.maxPrice.toLocaleString()}</span>
-                </div>
-                <div className="mt-2 relative">
-                  <input 
-                    type="range" 
-                    min="5000" 
-                    max="30000" 
-                    step="1000" 
-                    value={filters.maxPrice}
-                    onChange={(e) => handleRadioChange('maxPrice', parseInt(e.target.value))}
-                    className="w-full accent-[#1C1B19] h-1 bg-stone-200 rounded-lg appearance-none cursor-pointer"
-                  />
-                  <div className="flex justify-between text-[10px] font-poppins text-stone-400 mt-2">
-                    <span>5k</span>
-                    <span>30k</span>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Availability */}
-              <motion.div 
-                variants={{
-                  hidden: { opacity: 0, x: -12 },
-                  visible: { opacity: 1, x: 0, transition: { duration: 0.3 } }
-                }}
-                className="flex flex-col gap-3"
-              >
-                <span className="font-poppins text-[10px] tracking-widest text-[#C5A880] font-bold uppercase border-b border-[#F0EAE1] pb-2">Availability</span>
-                <div className="flex flex-col gap-2.5 mt-1">
-                  {['In Stock', 'Out of Stock'].map(avail => (
-                    <label key={avail} className="flex items-center gap-3 cursor-pointer group select-none">
-                      <input 
-                        type="checkbox"
-                        checked={filters.availability.includes(avail)}
-                        onChange={() => handleCheckboxChange('availability', avail)}
-                        className="sr-only"
-                      />
-                      <div className={`w-4 h-4 border flex items-center justify-center transition-all duration-200 ${filters.availability.includes(avail) ? 'bg-[#1C1B19] border-[#1C1B19]' : 'border-stone-300 group-hover:border-[#C5A880]'}`}>
-                        {filters.availability.includes(avail) && <X size={12} className="text-white stroke-[3px]" />}
-                      </div>
-                      <span className={`text-[13.5px] transition-colors ${filters.availability.includes(avail) ? 'text-black font-medium' : 'text-[#666666] group-hover:text-black'}`}>{avail}</span>
-                    </label>
-                  ))}
-                </div>
-              </motion.div>
+              {/* Colors */}
+              {availableColors && availableColors.length > 0 && (
+                <motion.div variants={{ hidden: { opacity: 0, x: -12 }, visible: { opacity: 1, x: 0, transition: { duration: 0.3 } } }}>
+                  <AccordionSection title="Color Tint">
+                    {availableColors.map(color => (
+                      <label key={color} className="flex items-center gap-3 cursor-pointer group select-none">
+                        <input 
+                          type="checkbox"
+                          checked={filters.colors.includes(color)}
+                          onChange={() => handleCheckboxChange('colors', color)}
+                          className="sr-only"
+                        />
+                        <div className={`w-4 h-4 border flex items-center justify-center transition-all duration-200 ${filters.colors.includes(color) ? 'bg-[#1C1B19] border-[#1C1B19]' : 'border-stone-300 group-hover:border-[#C5A880]'}`}>
+                          {filters.colors.includes(color) && <X size={12} className="text-white stroke-[3px]" />}
+                        </div>
+                        <span className={`text-[13.5px] transition-colors ${filters.colors.includes(color) ? 'text-black font-medium' : 'text-[#666666] group-hover:text-black'}`}>{color}</span>
+                      </label>
+                    ))}
+                  </AccordionSection>
+                </motion.div>
+              )}
 
             </motion.div>
 

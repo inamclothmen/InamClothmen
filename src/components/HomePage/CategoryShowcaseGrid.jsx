@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getCollectionByHandle } from "../../services/collections";
 import { getProductByHandle } from "../../services/products";
 
@@ -11,31 +9,7 @@ export default function CategoryShowcaseGrid({ onSelectCategory }) {
   const [homeProducts, setHomeProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
 
-    if (containerRef.current) {
-      const cards = containerRef.current.querySelectorAll(
-        ".category-card-gsap",
-      );
-      gsap.fromTo(
-        cards,
-        { opacity: 0, y: 40 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.7,
-          stagger: 0.12,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top 82%",
-            toggleActions: "play none none none",
-          },
-        },
-      );
-    }
-  }, [loading, homeProducts]);
 
   useEffect(() => {
     const fetchHomeProducts = async () => {
@@ -139,15 +113,19 @@ export default function CategoryShowcaseGrid({ onSelectCategory }) {
             {homeProducts.map((product, idx) => (
               <motion.div
                 key={idx}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{ duration: 0.6, delay: idx * 0.1 }}
                 whileHover={{
-                  y: -6,
+                  y: -4,
                   scale: 1.01,
-                  boxShadow: "0 20px 40px rgba(28,27,25,0.08)",
+                  boxShadow: "0 15px 30px rgba(28,27,25,0.06)",
                 }}
                 onClick={() => {
                   onSelectCategory && onSelectCategory(product.handle);
                 }}
-                className="category-card-gsap group relative cursor-pointer overflow-hidden aspect-[4/5] bg-stone-100 shadow-[0_8px_30px_rgba(28,27,25,0.03)] border border-stone-200/40 rounded-2xl transition-all duration-300 ease-out"
+                className="group relative cursor-pointer overflow-hidden aspect-[4/5] bg-stone-100 shadow-[0_4px_20px_rgba(28,27,25,0.02)] border border-stone-200/40 rounded-2xl transition-all duration-300 ease-out"
                 id={`category-card-${product.handle}-${idx}`}
               >
                 {/* Image with hover scale and zoom effect */}

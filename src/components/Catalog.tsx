@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { Product } from "../types";
-import { Filter } from "lucide-react";
+import { Filter, X } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
 // @ts-ignore
 import ProductCard from "./Cards/ProductCard";
 const ProductCardAny = ProductCard as any;
@@ -46,10 +47,8 @@ export default function Catalog({
 
   const [filters, setFilters] = useState({
     fabricType: [],
-    style: [],
-    collection: [],
-    maxPrice: 30000,
-    availability: [],
+    colors: [],
+    priceRanges: [],
     sorting: "featured",
   });
 
@@ -57,15 +56,62 @@ export default function Catalog({
     Record<string, { name: string; hex: string }>
   >({});
 
+  // DYNAMIC FILTER EXTRACTION
+  const availableColors = useMemo(() => {
+    if (!collection?.products) return [];
+    const colorSet = new Set<string>();
+    collection.products.forEach(p => {
+      p.colors?.forEach(c => colorSet.add(c.name));
+    });
+    return Array.from(colorSet);
+  }, [collection]);
+
+  const availableFabrics = useMemo(() => {
+    if (!collection?.products) return [];
+    const fabricSet = new Set<string>();
+    collection.products.forEach(p => {
+      if (p.fabric && p.fabric !== "Unspecified") {
+        fabricSet.add(p.fabric);
+      }
+    });
+    return Array.from(fabricSet).sort();
+  }, [collection]);
+
+  const availablePriceRanges = useMemo(() => {
+    if (!collection?.products) return [];
+    const ranges = new Set<string>();
+    collection.products.forEach(p => {
+      if (p.price >= 400 && p.price <= 1000) ranges.add("₹400 - ₹1000");
+      if (p.price > 1000 && p.price <= 2000) ranges.add("₹1000 - ₹2000");
+      if (p.price > 2000 && p.price <= 3000) ranges.add("₹2000 - ₹3000");
+      if (p.price > 3000) ranges.add("₹3000+");
+    });
+    const order = ["₹400 - ₹1000", "₹1000 - ₹2000", "₹2000 - ₹3000", "₹3000+"];
+    return Array.from(ranges).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  }, [collection]);
+
   // 1. ADDITIVE FILTER & SEARCH LOGIC
   const filteredProducts = useMemo(() => {
     if (!collection || !collection.products) return [];
     
     return collection.products.filter((product) => {
-      const f_price = product.price <= filters.maxPrice;
-      const f_avail =
-        filters.availability.length === 0 ||
-        filters.availability.includes("In Stock");
+      // 1. Price Range
+      let priceMatch = filters.priceRanges.length === 0;
+      if (!priceMatch) {
+        if (filters.priceRanges.includes("₹400 - ₹1000") && product.price >= 400 && product.price <= 1000) priceMatch = true;
+        if (filters.priceRanges.includes("₹1000 - ₹2000") && product.price > 1000 && product.price <= 2000) priceMatch = true;
+        if (filters.priceRanges.includes("₹2000 - ₹3000") && product.price > 2000 && product.price <= 3000) priceMatch = true;
+        if (filters.priceRanges.includes("₹3000+") && product.price > 3000) priceMatch = true;
+      }
+
+      // 2. Fabric Match
+      const f_fabric = filters.fabricType.length === 0 || filters.fabricType.includes(product.fabric);
+
+      // 3. Color Match
+      let colorMatch = filters.colors.length === 0;
+      if (!colorMatch && product.colors) {
+        colorMatch = product.colors.some(c => filters.colors.includes(c.name));
+      }
 
       const keyword = searchTerm.toLowerCase().trim();
       const searchMatch =
@@ -74,8 +120,9 @@ export default function Catalog({
         (product.category && product.category.toLowerCase().includes(keyword));
 
       return (
-        f_price &&
-        f_avail &&
+        priceMatch &&
+        f_fabric &&
+        colorMatch &&
         searchMatch
       );
     });
@@ -99,6 +146,25 @@ export default function Catalog({
     }
     return list;
   }, [filteredProducts, filters.sorting]);
+
+  const removeFilter = (group: string, value: string) => {
+    setFilters(prev => ({
+      ...prev,
+      // @ts-ignore
+      [group]: prev[group].filter(item => item !== value)
+    }));
+  };
+
+  const clearAllFilters = () => {
+    setFilters({
+      fabricType: [],
+      colors: [],
+      priceRanges: [],
+      sorting: "featured",
+    });
+  };
+
+  const activeFilterCount = filters.fabricType.length + filters.colors.length + filters.priceRanges.length;
 
   const getSelectedColor = (product: Product) => {
     return productColorOverride[product.id] || (product.colors && product.colors[0]) || { name: "Default", hex: "#000" };
@@ -160,7 +226,7 @@ export default function Catalog({
       >
         <div className="max-w-7xl mx-auto">
           {/* Header & Filter Trigger */}
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10 border-b border-[#F0EAE1] pb-6">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8 border-b border-[#F0EAE1] pb-6">
             <div>
               {searchTerm && searchTerm.trim() !== "" ? (
                 <div className="pt-2 md:pt-4">
@@ -194,6 +260,47 @@ export default function Catalog({
               <span>Show Filters</span>
             </button>
           </div>
+
+          {/* ACTIVE FILTER CHIPS */}
+          <AnimatePresence>
+            {activeFilterCount > 0 && (
+              <motion.div 
+                initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+                animate={{ opacity: 1, height: "auto", marginBottom: 32 }}
+                exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                className="flex flex-wrap items-center gap-2 overflow-hidden"
+              >
+                <span className="text-[10px] font-poppins tracking-[0.1em] text-stone-400 font-medium uppercase mr-2">
+                  Active Constraints:
+                </span>
+                
+                {filters.fabricType.map(f => (
+                  <motion.div key={`fab-${f}`} layout className="flex items-center gap-1.5 bg-[#FAF9F6] border border-[#EADFC7] px-3 py-1.5 rounded-full">
+                    <span className="text-[11px] font-poppins text-stone-700 font-medium">{f}</span>
+                    <button onClick={() => removeFilter('fabricType', f)} className="hover:text-black text-stone-400 transition-colors"><X className="w-3 h-3" /></button>
+                  </motion.div>
+                ))}
+                
+                {filters.colors.map(c => (
+                  <motion.div key={`col-${c}`} layout className="flex items-center gap-1.5 bg-[#FAF9F6] border border-[#EADFC7] px-3 py-1.5 rounded-full">
+                    <span className="text-[11px] font-poppins text-stone-700 font-medium">{c}</span>
+                    <button onClick={() => removeFilter('colors', c)} className="hover:text-black text-stone-400 transition-colors"><X className="w-3 h-3" /></button>
+                  </motion.div>
+                ))}
+
+                {filters.priceRanges.map(pr => (
+                  <motion.div key={`pr-${pr}`} layout className="flex items-center gap-1.5 bg-[#FAF9F6] border border-[#EADFC7] px-3 py-1.5 rounded-full">
+                    <span className="text-[11px] font-poppins text-stone-700 font-medium">{pr}</span>
+                    <button onClick={() => removeFilter('priceRanges', pr)} className="hover:text-black text-stone-400 transition-colors"><X className="w-3 h-3" /></button>
+                  </motion.div>
+                ))}
+
+                <button onClick={clearAllFilters} className="text-[10px] font-poppins tracking-[0.1em] text-black font-bold uppercase underline ml-2 hover:text-[#C5A880] transition-colors cursor-pointer">
+                  Clear All
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* PRODUCT GRID */}
           {sortedAndFilteredProducts.length === 0 ? (
@@ -268,6 +375,9 @@ export default function Catalog({
         filters={filters}
         setFilters={setFilters}
         productCount={filteredProducts.length}
+        availableFabrics={availableFabrics}
+        availableColors={availableColors}
+        availablePriceRanges={availablePriceRanges}
       />
 
       {/* GLOBAL FAQ INTEGRATION */}

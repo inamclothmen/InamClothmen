@@ -8,6 +8,9 @@ export const PRODUCT_FRAGMENT = `
     vendor
     productType
     tags
+    metafield_fabric: metafield(namespace: "custom", key: "fabric") {
+      value
+    }
     priceRange {
       minVariantPrice {
         amount

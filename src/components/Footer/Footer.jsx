@@ -1,36 +1,12 @@
-import React, { useState, useEffect, useRef } from "react";
-import { Mail, Phone, MapPin, Award, ShieldCheck } from "lucide-react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import React, { useState, useRef } from "react";
+import { Mail, Phone, MapPin, Award, ShieldCheck, ChevronDown } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
 
 export default function Footer({ onSelectCategory }) {
   const [email, setEmail] = useState("");
   const [signedOk, setSignedOk] = useState(false);
+  const [unstitchedExpanded, setUnstitchedExpanded] = useState(false);
   const footerRef = useRef(null);
-
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-
-    if (footerRef.current) {
-      const columns = footerRef.current.querySelectorAll(".footer-column-gsap");
-      gsap.fromTo(
-        columns,
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.7,
-          stagger: 0.1,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: footerRef.current,
-            start: "top 90%",
-            toggleActions: "play none none none"
-          }
-        }
-      );
-    }
-  }, []);
 
   const handleSubscribe = (e) => {
     e.preventDefault();
@@ -49,10 +25,19 @@ export default function Footer({ onSelectCategory }) {
         className="bg-[#1C1B19] text-[#FAF8F5] pt-16 pb-8 border-t-4 border-[#C5A880]" 
         id="inam-brand-footer"
       >
-      <div className="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 md:gap-8 pb-12 border-b border-stone-800">
+      <motion.div 
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: "-10%" }}
+        variants={{
+          visible: { transition: { staggerChildren: 0.1 } },
+          hidden: {}
+        }}
+        className="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 md:gap-8 pb-12 border-b border-stone-800"
+      >
         
         {/* Column 1: Brand History */}
-        <div className="footer-column-gsap flex flex-col items-start text-left">
+        <motion.div variants={{ hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } } }} className="flex flex-col items-start text-left">
           <div className="flex flex-col mb-4">
             <span className="font-poppins text-white text-3xl font-light tracking-[0.22em] leading-none select-none">
               INAM
@@ -77,10 +62,10 @@ export default function Footer({ onSelectCategory }) {
               <ShieldCheck className="w-5 h-5" />
             </span>
           </div>
-        </div>
+        </motion.div>
 
         {/* Column 2: Quick Links */}
-        <div className="footer-column-gsap flex flex-col items-start text-left">
+        <motion.div variants={{ hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } } }} className="flex flex-col items-start text-left">
           <span className="text-[0.68rem] font-poppins tracking-widest text-[#C5A880] font-bold block mb-4 uppercase">
             QUICK LINKS
           </span>
@@ -115,12 +100,45 @@ export default function Footer({ onSelectCategory }) {
             >
               Sale / Discount
             </button>
-            <button 
-              onClick={() => onSelectCategory && onSelectCategory("unstitched")} 
-              className="hover:text-white hover:underline transition-colors block text-left bg-transparent border-none p-0 cursor-pointer outline-none font-sans text-xs text-[#DDD2BE]/80"
-            >
-              Unstitched Fabrics
-            </button>
+            {/* Unstitched Dropdown Toggle */}
+            <div className="flex flex-col w-full">
+              <button 
+                onClick={() => setUnstitchedExpanded(!unstitchedExpanded)} 
+                className="hover:text-white transition-colors flex items-center justify-between w-full text-left bg-transparent border-none p-0 cursor-pointer outline-none font-sans text-xs text-[#DDD2BE]/80"
+              >
+                <span>Unstitched Fabrics</span>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${unstitchedExpanded ? "rotate-180 text-white" : ""}`} />
+              </button>
+              
+              <AnimatePresence>
+                {unstitchedExpanded && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.3, ease: "easeInOut" }}
+                    className="overflow-hidden flex flex-col gap-2.5 mt-2.5 ml-3 border-l border-stone-800 pl-3"
+                  >
+                    {[
+                      { label: "Plain Cotton", handle: "cotton-plain" },
+                      { label: "Embroidered Cotton", handle: "cotton-embroidered" },
+                      { label: "Plain Boski", handle: "plain-boski" },
+                      { label: "Embroidered Boski", handle: "boski-embroidered" },
+                      { label: "Plain Wash & Wear", handle: "plain-wash-wear" },
+                      { label: "Embroidered Wash & Wear", handle: "embroidered-wash-wear" },
+                    ].map((item) => (
+                      <button
+                        key={item.handle}
+                        onClick={() => onSelectCategory && onSelectCategory(item.handle)}
+                        className="hover:text-white hover:translate-x-1 transition-all duration-300 block text-left bg-transparent border-none p-0 cursor-pointer outline-none font-sans text-[11.5px] text-[#DDD2BE]/60"
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
             <button 
               onClick={() => onSelectCategory && onSelectCategory("all-season-fabrics")} 
               className="hover:text-white hover:underline transition-colors block text-left bg-transparent border-none p-0 cursor-pointer outline-none font-sans text-xs text-[#DDD2BE]/80"
@@ -146,10 +164,10 @@ export default function Footer({ onSelectCategory }) {
               Contact Us
             </button>
           </div>
-        </div>
+        </motion.div>
 
         {/* Column 3: Quick Contact */}
-        <div className="footer-column-gsap flex flex-col items-start text-left">
+        <motion.div variants={{ hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } } }} className="flex flex-col items-start text-left">
           <span className="text-[0.68rem] font-poppins tracking-widest text-[#C5A880] font-bold block mb-4 uppercase">
             QUICK CONTACT
           </span>
@@ -176,10 +194,10 @@ export default function Footer({ onSelectCategory }) {
               </span>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Column 4: Newsletter & Exclusive updates */}
-        <div className="footer-column-gsap flex flex-col items-start text-left">
+        <motion.div variants={{ hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } } }} className="flex flex-col items-start text-left">
           <span className="text-[0.68rem] font-poppins tracking-widest text-[#C5A880] font-bold block mb-4 uppercase">
             HERITAGE CORRESPONDENCE
           </span>
@@ -210,9 +228,9 @@ export default function Footer({ onSelectCategory }) {
               </p>
             )}
           </form>
-        </div>
+        </motion.div>
 
-      </div>
+      </motion.div>
 
       {/* Decorative footer details */}
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 flex flex-col md:flex-row items-center justify-between gap-6 text-[10px] text-stone-500 font-poppins">

@@ -23,7 +23,9 @@ export default function MainContentRouter({
   handleSelectProduct,
   handleSelectCategory,
   setIsConciergeOpen,
-  handleBuyNowWrapper
+  handleBuyNowWrapper,
+  customer,
+  onAuthRequired
 }) {
   return (
     <AnimatePresence mode="wait">
@@ -47,6 +49,8 @@ export default function MainContentRouter({
                 onToggleWishlist={handleToggleWishlistWrapper}
                 wishlist={wishlist}
                 onSelectProduct={handleSelectProduct}
+                user={customer}
+                onAuthRequired={onAuthRequired}
               />
             </React.Suspense>
           ) : (

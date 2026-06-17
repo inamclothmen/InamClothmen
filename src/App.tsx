@@ -191,6 +191,8 @@ export default function App() {
         handleSelectProduct={handlers.handleSelectProduct}
         handleSelectCategory={handlers.handleSelectCategory}
         setIsConciergeOpen={setIsConciergeOpen}
+        customer={customer}
+        onAuthRequired={() => setIsLoginModalOpen(true)}
       />
 
       <React.Suspense fallback={null}>

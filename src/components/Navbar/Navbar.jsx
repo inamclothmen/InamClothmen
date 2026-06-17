@@ -635,7 +635,15 @@ export default function Navbar({
 
         {/* D. DESKTOP CATEGORY TAB BAR (With bottom-up premium rising backdrop animation) */}
         <div className="hidden lg:block w-full border-t border-neutral-100/90 pt-2 mt-0.5">
-          <nav className="max-w-[1400px] mx-auto px-8 flex flex-wrap justify-center items-center gap-x-1 gap-y-2 relative">
+          <motion.nav 
+            initial="hidden"
+            animate="visible"
+            variants={{
+              visible: { transition: { staggerChildren: 0.05, delayChildren: 0.1 } },
+              hidden: {}
+            }}
+            className="max-w-[1400px] mx-auto px-8 flex flex-wrap justify-center items-center gap-x-1 gap-y-2 relative"
+          >
             {NAV_STRUCTURE.map((item) => {
               const hasChildren = item.hasChildren;
               const isHovered = hoveredId === item.id;
@@ -650,8 +658,12 @@ export default function Navbar({
                 item.id === selectedCategory;
 
               return (
-                <div
+                <motion.div
                   key={item.id}
+                  variants={{
+                    hidden: { y: 20, opacity: 0 },
+                    visible: { y: 0, opacity: 1, transition: { duration: 0.4, ease: "easeOut" } }
+                  }}
                   className="relative"
                   onMouseEnter={() => {
                     setHoveredId(item.id);
@@ -763,10 +775,10 @@ export default function Navbar({
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </div>
+                </motion.div>
               );
             })}
-          </nav>
+          </motion.nav>
         </div>
       </div>
 
@@ -812,17 +824,27 @@ export default function Navbar({
 
               {/* Core list of categories (Includes subcategories) */}
               <div className="flex-1 overflow-y-auto py-4 px-2">
-                <div className="flex flex-col gap-0.5">
+                <motion.div 
+                  initial="hidden"
+                  animate="visible"
+                  variants={{
+                    visible: { transition: { staggerChildren: 0.05 } },
+                    hidden: {}
+                  }}
+                  className="flex flex-col gap-0.5"
+                >
                   {/* HOME */}
-                  <MobileNavItemButton
-                    label="HOME"
-                    onClick={() => handleCategoryNav("all")}
-                    hasSub={false}
-                    isExpanded={false}
-                  />
+                  <motion.div variants={{ hidden: { y: 20, opacity: 0 }, visible: { y: 0, opacity: 1, transition: { duration: 0.3 } } }}>
+                    <MobileNavItemButton
+                      label="HOME"
+                      onClick={() => handleCategoryNav("all")}
+                      hasSub={false}
+                      isExpanded={false}
+                    />
+                  </motion.div>
 
                   {/* SHOP BY COLLECTION */}
-                  <div>
+                  <motion.div variants={{ hidden: { y: 20, opacity: 0 }, visible: { y: 0, opacity: 1, transition: { duration: 0.3 } } }}>
                     <MobileNavItemButton
                       label="SHOP BY COLLECTION"
                       onClick={() =>
@@ -863,10 +885,10 @@ export default function Navbar({
                         </button>
                       </div>
                     )}
-                  </div>
+                  </motion.div>
 
                   {/* MEN */}
-                  <div>
+                  <motion.div variants={{ hidden: { y: 20, opacity: 0 }, visible: { y: 0, opacity: 1, transition: { duration: 0.3 } } }}>
                     <MobileNavItemButton
                       label="MEN"
                       onClick={() =>
@@ -999,19 +1021,21 @@ export default function Navbar({
                         </button>
                       </div>
                     )}
-                  </div>
+                  </motion.div>
 
                   {/* CONTACT */}
-                  <MobileNavItemButton
-                    label="CONTACT"
-                    onClick={() => {
-                      setIsSideDrawerOpen(false);
-                      handleCategoryNav("contact");
-                    }}
-                    hasSub={false}
-                    isExpanded={false}
-                  />
-                </div>
+                  <motion.div variants={{ hidden: { y: 20, opacity: 0 }, visible: { y: 0, opacity: 1, transition: { duration: 0.3 } } }}>
+                    <MobileNavItemButton
+                      label="CONTACT"
+                      onClick={() => {
+                        setIsSideDrawerOpen(false);
+                        handleCategoryNav("contact");
+                      }}
+                      hasSub={false}
+                      isExpanded={false}
+                    />
+                  </motion.div>
+                </motion.div>
               </div>
 
               {/* Bottom Stamp Area inside side drawer */}
