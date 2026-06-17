@@ -14,6 +14,13 @@ export default function BestSellerSection({
   const [activeTab, setActiveTab] = useState("All Season Fabrics");
   const carouselRef = useRef(null);
 
+  // Reset scroll position on tab change
+  useEffect(() => {
+    if (carouselRef.current) {
+      carouselRef.current.scrollTo({ left: 0, behavior: "smooth" });
+    }
+  }, [activeTab]);
+
   // Maintain local selected colors overrides for each card swatch pick
   const [colorOverrides, setColorOverrides] = useState({});
   const [loading, setLoading] = useState(true);
@@ -155,39 +162,46 @@ export default function BestSellerSection({
             className="flex gap-6 overflow-x-auto scroll-smooth no-scrollbar select-none py-4 px-1"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
-            <AnimatePresence mode="popLayout">
-              {filteredProducts.map((product, idx) => {
-                const isWishlisted = wishlist.includes(product.id);
-                const activeColor = colorOverrides[product.id] || product.colors?.[0];
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.3 }}
+                className="flex gap-6"
+              >
+                {filteredProducts.map((product, idx) => {
+                  const isWishlisted = wishlist.includes(product.id);
+                  const activeColor = colorOverrides[product.id] || product.colors?.[0];
 
-                return (
-                  <motion.div
-                    key={`${activeTab}-${product.id}`}
-                    layout
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.4, delay: idx * 0.05 }}
-                    className="flex-shrink-0 w-[280px] sm:w-[320px]"
-                  >
-                    <ProductCard
-                      product={product}
-                      isWishlisted={isWishlisted}
-                      selectedColor={activeColor}
-                      onColorPick={(prodId, color) => {
-                        setColorOverrides((prev) => ({
-                          ...prev,
-                          [prodId]: color
-                        }));
-                      }}
-                      onProductClick={onProductClick}
-                      onAddToCart={onAddToCart}
-                      onBuyNow={onBuyNow}
-                      onToggleWishlist={onToggleWishlist}
-                    />
-                  </motion.div>
-                );
-              })}
+                  return (
+                    <motion.div
+                      key={product.id}
+                      initial={{ opacity: 0, y: 15 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.4, delay: idx * 0.05 }}
+                      className="flex-shrink-0 w-[280px] sm:w-[320px]"
+                    >
+                      <ProductCard
+                        product={product}
+                        isWishlisted={isWishlisted}
+                        selectedColor={activeColor}
+                        onColorPick={(prodId, color) => {
+                          setColorOverrides((prev) => ({
+                            ...prev,
+                            [prodId]: color
+                          }));
+                        }}
+                        onProductClick={onProductClick}
+                        onAddToCart={onAddToCart}
+                        onBuyNow={onBuyNow}
+                        onToggleWishlist={onToggleWishlist}
+                      />
+                    </motion.div>
+                  );
+                })}
+              </motion.div>
             </AnimatePresence>
             
             {filteredProducts.length === 0 && (
