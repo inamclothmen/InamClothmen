@@ -10,7 +10,7 @@ const wrap = (min, max, v) => {
 const banners = [
   {
     id: "col_white",
-    image: "/images/banners/White_Collection_Home_result.webp",
+    image: "src/assets/images/Banners/White_Collection_Home_result.webp",
     tagline: null,
     main: "WHITE",
     sub: "COLLECTION",
@@ -19,7 +19,7 @@ const banners = [
   },
   {
     id: "col_new",
-    image: "/images/banners/New_Arrivals_result.webp",
+    image: "src/assets/images/Banners/New_Arrivals_result.webp",
     tagline: null,
     main: "NEW ARRIVALS",
     sub: "PURE COTTON LUXURY",
@@ -28,7 +28,7 @@ const banners = [
   },
   {
     id: "all_season_fabrics",
-    image: "/images/banners/All_Seasons_Fabrics_result.webp",
+    image: "src/assets/images/Banners/All_Seasons_Fabrics_result.webp",
     tagline: "FINE COTTONS, WASH & WEAR AND TRADITIONAL FABRICS",
     main: "ALL SEASON FABRICS",
     sub: "COLLECTION",
@@ -37,7 +37,7 @@ const banners = [
   },
   {
     id: "ihrams",
-    image: "/images/banners/Ihrams_Banner_result.webp",
+    image: "src/assets/images/Banners/Ihrams_Banner_result.webp",
     tagline: null,
     main: "IHRAMS",
     sub: "COLLECTION",
@@ -100,11 +100,6 @@ export default function HomeHeroSection({ onSelectCategory }) {
   const [isHovered, setIsHovered] = useState(false);
 
   const bannerIndex = wrap(0, banners.length, page);
-
-  // Temporary logging for verification
-  useEffect(() => {
-    console.log('Hero Banner:', banners[bannerIndex].image);
-  }, [bannerIndex]);
 
   const paginate = (newDirection) => {
     setPage([page + newDirection, newDirection]);
@@ -197,7 +192,7 @@ export default function HomeHeroSection({ onSelectCategory }) {
                   variants={textVariants}
                   initial="hidden"
                   animate="show"
-                  className={`hero-title-part font-poppins text-[15px] sm:text-lg md:text-2xl lg:text-3xl ${bannerIndex === 0 ? "text-[#2B2B2B]" : "text-white"} uppercase tracking-[0.35em] font-semibold mt-1 md:mt-3`}
+                  className="hero-title-part font-poppins text-[15px] sm:text-lg md:text-2xl lg:text-3xl text-[#2B2B2B] uppercase tracking-[0.35em] font-semibold mt-1 md:mt-3"
                 >
                   {banners[bannerIndex].sub}
                 </motion.div>

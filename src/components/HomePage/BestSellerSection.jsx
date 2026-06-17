@@ -1,38 +1,84 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import ProductCard from "../Cards/ProductCard";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { useProducts } from "../../hooks/useProducts";
+import { getCollectionByHandle } from "../../services/collections";
 
 export default function BestSellerSection({
   wishlist,
   onAddToCart,
+  onBuyNow,
   onToggleWishlist,
   onProductClick
 }) {
-  const { products } = useProducts();
-
   const [activeTab, setActiveTab] = useState("All Season Fabrics");
   const carouselRef = useRef(null);
 
   // Maintain local selected colors overrides for each card swatch pick
   const [colorOverrides, setColorOverrides] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [collectionsData, setCollectionsData] = useState({
+    allSeason: [],
+    unstitched: [],
+    ihrams: []
+  });
 
   const TABS = ["All Season Fabrics", "Unstitched", "Ihrams"];
 
+  useEffect(() => {
+    const fetchCollections = async () => {
+      setLoading(true);
+      try {
+        // Fetch All Season Fabrics
+        const allSeasonColl = await getCollectionByHandle("all-season-fabrics");
+        const allSeason = allSeasonColl?.products?.slice(0, 5) || [];
+
+        // Fetch Ihrams
+        const ihramsColl = await getCollectionByHandle("ihrams");
+        const ihrams = ihramsColl?.products?.slice(0, 5) || [];
+
+        // Fetch Unstitched: 1 from each of 6 specific collections
+        const unstitchedHandles = [
+          "cotton-plain",
+          "cotton-embroidered",
+          "plain-boski",
+          "boski-embroidered",
+          "plain-wash-wear",
+          "embroidered-wash-wear"
+        ];
+        
+        const unstitchedPromises = unstitchedHandles.map(handle => getCollectionByHandle(handle, 1));
+        const unstitchedResults = await Promise.all(unstitchedPromises);
+        
+        const unstitched = [];
+        unstitchedResults.forEach(coll => {
+          if (coll && coll.products && coll.products.length > 0) {
+            unstitched.push(coll.products[0]);
+          }
+        });
+
+        setCollectionsData({
+          allSeason,
+          unstitched,
+          ihrams
+        });
+      } catch (err) {
+        console.error("Failed to fetch Best Sellers collections:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchCollections();
+  }, []);
+
   // Filter products by category tab
-  const filteredProducts = products.filter((product) => {
-    if (activeTab === "All Season Fabrics") {
-      return product.category === "all_season_fabrics" || product.category === "washwear";
-    }
-    if (activeTab === "Unstitched") {
-      return ["cotton", "bosky", "washwear"].includes(product.category);
-    }
-    if (activeTab === "Ihrams") {
-      return product.category === "ihrams" || product.category === "ihram" || product.name.toLowerCase().includes("ihram");
-    }
-    return false;
-  });
+  const filteredProducts = activeTab === "All Season Fabrics" 
+    ? collectionsData.allSeason
+    : activeTab === "Unstitched"
+    ? collectionsData.unstitched
+    : activeTab === "Ihrams"
+    ? collectionsData.ihrams
+    : [];
 
   // Smooth scroll logic for the horizontal carousel
   const scroll = (direction) => {
@@ -136,6 +182,7 @@ export default function BestSellerSection({
                       }}
                       onProductClick={onProductClick}
                       onAddToCart={onAddToCart}
+                      onBuyNow={onBuyNow}
                       onToggleWishlist={onToggleWishlist}
                     />
                   </motion.div>

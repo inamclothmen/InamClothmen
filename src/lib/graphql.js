@@ -97,7 +97,7 @@ export const GET_PRODUCT_BY_HANDLE = `
 `;
 
 export const GET_COLLECTION_BY_HANDLE = `
-  query getCollectionByHandle($handle: String!, $first: Int = 50, $after: String) {
+  query getCollectionByHandle($handle: String!, $first: Int = 250, $after: String) {
     collection(handle: $handle) {
       id
       handle

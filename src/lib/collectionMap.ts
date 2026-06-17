@@ -1,5 +1,5 @@
 export const COLLECTION_MAP: Record<string, string> = {
-  col_white: "white-collection-2",
+  col_white: "white-collection",
   col_boutique: "boutique-work-4",
   col_new: "new-arrivals-2",
   col_sale: "sale-discount",

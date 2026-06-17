@@ -59,7 +59,42 @@ body {
 .no-scrollbar {
   -ms-overflow-style: none !important;  /* IE and Edge */
   scrollbar-width: none !important;  /* Firefox */
-}@keyframes heroProgress {
+}
+
+/* Liquid Fill Button Style Base */
+.btn-liquid {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.btn-liquid::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  z-index: -1;
+  border-radius: 40%;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-liquid:hover::before {
+  transform: translateY(-85%) rotate(15deg);
+}
+
+/* Add to Cart (Black bg -> White liquid) */
+.btn-liquid-white::before {
+  background: white;
+}
+
+/* Buy Now (White bg -> Black liquid) */
+.btn-liquid-black::before {
+  background: #1C1B19;
+}
+
+@keyframes heroProgress {
   0% { width: 0%; }
   100% { width: 100%; }
 }

@@ -3,7 +3,6 @@ import HomeHeroSection from "./HomeHeroSection";
 import CategoryShowcaseGrid from "./CategoryShowcaseGrid";
 import FeaturedProduct from "./FeaturedProduct";
 import BestSellerSection from "./BestSellerSection";
-import Catalog from "../Catalog";
 
 export default function HomePage({
   selectedCategory,
@@ -13,8 +12,9 @@ export default function HomePage({
   wishlist,
   onProductClick,
   onAddToCart,
+  onBuyNow,
   onToggleWishlist,
-  onOpenWizard
+  onOpenWizard,
 }) {
   // Whenever Selected Category shifts, let's scroll smoothly back to the top of home containment segment
   useEffect(() => {
@@ -27,30 +27,25 @@ export default function HomePage({
     <div className="flex flex-col w-full" id="homepage-content-coordinator">
       <div className="w-full flex flex-col" id="homepage-main-slices">
         {/* Section 1: Hero Campaign Banners Board */}
-          <HomeHeroSection
-            onSelectCategory={onSelectCategory}
-          />
+        <HomeHeroSection onSelectCategory={onSelectCategory} />
 
-          {/* Section 2: Category Showcase Grid */}
-          <CategoryShowcaseGrid
-            onSelectCategory={onSelectCategory}
-          />
+        {/* Section 2: Category Showcase Grid */}
+        <CategoryShowcaseGrid onSelectCategory={onSelectCategory} />
 
-          {/* Section 3: Featured Product Section */}
-          <FeaturedProduct
-            onAddToCart={onAddToCart}
-            onToggleWishlist={onToggleWishlist}
-            wishlist={wishlist}
-          />
+        <BestSellerSection
+          wishlist={wishlist}
+          onAddToCart={onAddToCart}
+          onBuyNow={onBuyNow}
+          onToggleWishlist={onToggleWishlist}
+          onProductClick={onProductClick}
+        />
 
-          {/* Section 4: Brand Best Sellers with internal category filter tabs & horizontal scrolling product carousel */}
-          <BestSellerSection
-            wishlist={wishlist}
-            onAddToCart={onAddToCart}
-            onToggleWishlist={onToggleWishlist}
-            onProductClick={onProductClick}
-          />
-        </div>
+        <FeaturedProduct
+          onAddToCart={onAddToCart}
+          onToggleWishlist={onToggleWishlist}
+          wishlist={wishlist}
+        />
+      </div>
     </div>
   );
 }

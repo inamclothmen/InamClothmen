@@ -10,6 +10,7 @@ export default function ProductDetailPage({
   product,
   onClose,
   onAddToCart,
+  onBuyNow,
   onToggleWishlist,
   wishlist = [],
   onSelectProduct
@@ -523,7 +524,11 @@ export default function ProductDetailPage({
             <motion.button
               whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.99 }}
-              onClick={triggerAddToCart}
+              onClick={() => {
+                if (onBuyNow) {
+                  onBuyNow(product, orderQty, selectedCol);
+                }
+              }}
               className="w-full py-3 bg-white text-[#1C1B19] border border-[#1C1B19] hover:bg-[#1C1B19] hover:text-white font-poppins text-xs font-bold tracking-widest transition-all rounded-full shadow-sm hover:shadow-md outline-none cursor-pointer"
             >
               BUY IT NOW

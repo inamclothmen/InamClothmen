@@ -9,6 +9,7 @@ export default function ProductCard({
   onColorPick,
   onProductClick,
   onAddToCart,
+  onBuyNow,
   onToggleWishlist
 }) {
   const containerRef = useRef(null);
@@ -203,31 +204,42 @@ export default function ProductCard({
         </div>
 
         {/* 3. INVOICE RATIO & LAUNCH BAG */}
-        <div className="flex items-center justify-between pt-3.5 border-t border-[#F5EFE6] mt-auto">
-          <div className="flex flex-col">
-            {product.originalPrice && (
-              <span className="text-[9.5px] font-poppins text-red-500 line-through mb-0.5">
-                Rs. {product.originalPrice.toLocaleString()}
+        <div className="flex flex-col pt-3.5 border-t border-[#F5EFE6] mt-auto">
+          <div className="flex flex-row items-center justify-between mb-3">
+            <div className="flex flex-col">
+              {product.originalPrice && (
+                <span className="text-[9.5px] font-poppins text-red-500 line-through mb-0.5">
+                  Rs. {product.originalPrice.toLocaleString()}
+                </span>
+              )}
+              <span className="text-xs md:text-sm font-poppins font-semibold text-[#1C1B19]">
+                Rs. {product.price.toLocaleString()}
               </span>
-            )}
-            <span className="text-xs md:text-sm font-poppins font-semibold text-[#1C1B19]">
-              Rs. {product.price.toLocaleString()}
-            </span>
+            </div>
+            
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onAddToCart) onAddToCart(product, 1, selectedColor);
+              }}
+              className="group/btn btn-liquid btn-liquid-black py-2 px-3.5 bg-white border border-[#1C1B19] text-[#1C1B19] rounded-md font-poppins text-[9.5px] font-extrabold tracking-[0.15em] flex items-center justify-center gap-1.5 cursor-pointer shadow-sm outline-none shrink-0"
+              title="Add to cart"
+            >
+              <ShoppingCart className="w-3 h-3 relative z-10 transition-colors duration-500 group-hover/btn:text-white" />
+              <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-white">ADD TO CART</span>
+            </button>
           </div>
-
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+          
+          <button
             onClick={(e) => {
               e.stopPropagation();
-              onAddToCart(product, 1, selectedColor);
+              if (onBuyNow) onBuyNow(product, 1, selectedColor);
             }}
-            className="px-4 py-2 bg-[#1C1B19] hover:bg-[#C5A880] text-white hover:text-stone-900 border border-transparent rounded-full font-poppins text-[9px] font-bold tracking-[0.15em] transition-all duration-300 flex items-center gap-1.5 cursor-pointer shadow-sm hover:shadow-md outline-none"
-            title="Add to bag"
+            className="group/btn btn-liquid btn-liquid-white py-3.5 bg-[#1C1B19] text-white rounded-md font-poppins text-xs font-extrabold tracking-[0.2em] flex items-center justify-center cursor-pointer shadow-md outline-none w-full uppercase"
+            title="Buy Now"
           >
-            <ShoppingCart className="w-3 h-3 translate-y-[-0.5px]" />
-            <span>ADD TO BAG</span>
-          </motion.button>
+            <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]">BUY NOW</span>
+          </button>
         </div>
       </div>
     </motion.div>

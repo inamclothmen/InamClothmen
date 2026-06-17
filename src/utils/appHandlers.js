@@ -9,7 +9,7 @@ export const useAppHandlers = ({
   login, register, logout,
   addToCart, removeFromCart,
   toggleWishlist, wishlist, products,
-  triggerToast
+  triggerToast, checkoutUrl, isLoggedIn
 }) => {
   const handleSelectCategory = (cat) => {
     setActiveProductHandle(null);
@@ -67,6 +67,13 @@ export const useAppHandlers = ({
       await login(email, password);
       setIsLoginModalOpen(false);
       triggerToast("Successfully signed in.");
+      
+      const pendingCheckout = localStorage.getItem("inam_pending_checkout");
+      if (pendingCheckout) {
+        localStorage.removeItem("inam_pending_checkout");
+        window.history.pushState(null, "", "/checkout");
+        window.dispatchEvent(new Event("popstate"));
+      }
     } catch (err) {
       throw err;
     }
@@ -80,9 +87,33 @@ export const useAppHandlers = ({
     }
   };
 
+  const handleBuyNowWrapper = async (product, quantity, color) => {
+    try {
+      const buyNowItem = { product, quantity, color };
+      localStorage.setItem("inam_buy_now_item", JSON.stringify(buyNowItem));
+      localStorage.setItem("inam_checkout_source", "buy_now");
+      
+      if (!isLoggedIn) {
+        localStorage.setItem("inam_pending_checkout", "buy_now");
+        setIsLoginModalOpen(true);
+        triggerToast("Please login to continue checkout.");
+        return;
+      }
+      
+      setActiveProductHandle(null);
+      setSelectedCategory("checkout");
+      window.history.pushState(null, "", "/checkout");
+      window.dispatchEvent(new Event("popstate"));
+      window.scrollTo(0, 0);
+    } catch(err) {
+      triggerToast(`✕ Failed to process buy now for ${product.name}.`);
+    }
+  };
+
   return {
     handleSelectCategory,
     handleAddToCartWrapper,
+    handleBuyNowWrapper,
     handleRemoveFromCartWrapper,
     handleToggleWishlistWrapper,
     handleCloseProductDetail,

@@ -28,6 +28,7 @@ interface CatalogProps {
 export default function Catalog({
   onProductClick,
   onAddToCart,
+  onBuyNow,
   onToggleWishlist,
   wishlist,
   selectedCategory,
@@ -61,45 +62,11 @@ export default function Catalog({
     if (!collection || !collection.products) return [];
     
     return collection.products.filter((product) => {
-      // ADDITIVE DRAWER FILTERS
-      const f_fabric =
-        filters.fabricType.length === 0 ||
-        filters.fabricType.some(
-          (t) =>
-            product.category && product.category.toLowerCase() ===
-            t.toLowerCase().replace(" & ", ""),
-        );
-      const f_style =
-        filters.style.length === 0 ||
-        filters.style.some((s) => {
-          if (s === "Plain")
-            return !(product.name && product.name.toLowerCase().includes("embroidered"));
-          if (s === "Embroidered")
-            return product.name && product.name.toLowerCase().includes("embroidered");
-          return true;
-        });
-      const f_collection =
-        filters.collection.length === 0 ||
-        filters.collection.some((c) => {
-          if (c === "White Collection")
-            return (
-              product.colors &&
-              product.colors.some((col) =>
-                col.name.toLowerCase().includes("white"),
-              )
-            );
-          if (c === "Boutique Work")
-            return product.name && product.name.toLowerCase().includes("embroidered");
-          if (c === "New Arrivals") return product.isNew;
-          if (c === "Sale / Discount") return !!product.originalPrice;
-          return true;
-        });
       const f_price = product.price <= filters.maxPrice;
       const f_avail =
         filters.availability.length === 0 ||
         filters.availability.includes("In Stock");
 
-      // Text Search
       const keyword = searchTerm.toLowerCase().trim();
       const searchMatch =
         !keyword ||
@@ -107,9 +74,6 @@ export default function Catalog({
         (product.category && product.category.toLowerCase().includes(keyword));
 
       return (
-        f_fabric &&
-        f_style &&
-        f_collection &&
         f_price &&
         f_avail &&
         searchMatch
@@ -275,6 +239,7 @@ export default function Catalog({
                     }}
                     onProductClick={onProductClick}
                     onAddToCart={onAddToCart}
+                    onBuyNow={onBuyNow}
                     onToggleWishlist={onToggleWishlist}
                   />
                 );

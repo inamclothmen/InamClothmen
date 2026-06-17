@@ -43,11 +43,12 @@ export default function Footer({ onSelectCategory }) {
   };
 
   return (
-    <footer 
-      ref={footerRef}
-      className="bg-[#1C1B19] text-[#FAF8F5] pt-16 pb-8 border-t-4 border-[#C5A880]" 
-      id="inam-brand-footer"
-    >
+    <>
+      <footer 
+        ref={footerRef}
+        className="bg-[#1C1B19] text-[#FAF8F5] pt-16 pb-8 border-t-4 border-[#C5A880]" 
+        id="inam-brand-footer"
+      >
       <div className="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 md:gap-8 pb-12 border-b border-stone-800">
         
         {/* Column 1: Brand History */}
@@ -219,5 +220,6 @@ export default function Footer({ onSelectCategory }) {
         </div>
       </div>
     </footer>
+    </>
   );
 }

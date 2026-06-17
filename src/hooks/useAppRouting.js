@@ -11,7 +11,10 @@ export const useAppRouting = () => {
   useEffect(() => {
     const handleLocationChange = () => {
       const path = window.location.pathname;
-      if (path.startsWith("/product/")) {
+      if (path === "/checkout") {
+        setSelectedCategory("checkout");
+        setActiveProductHandle(null);
+      } else if (path.startsWith("/product/")) {
         const handle = path.replace("/product/", "");
         setActiveProductHandle(handle);
       } else if (path.startsWith("/collection/")) {

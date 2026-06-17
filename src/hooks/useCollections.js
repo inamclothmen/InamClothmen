@@ -20,14 +20,26 @@ export const useCollections = (categoryKey) => {
             products: allProds
           });
         } else {
-          const handle = getCollectionHandle(categoryKey);
-          console.log("Selected Collection Handle:", handle);
+          // Use exact Shopify collection handle from URL directly
+          const handle = categoryKey;
+          
+          console.log("----------------------------------------");
+          console.log("URL pathname:", window.location.pathname);
+          console.log("URL Handle:", handle);
+          console.log("Shopify Collection Handle Requested:", handle);
+
           const data = await getCollectionByHandle(handle);
-          console.log("Shopify Response:", data);
+          
           if (data) {
-            console.log("Collection ID:", data.id);
-            console.log("Products Count:", data.products?.length || 0);
+            console.log("Collection found/not found: FOUND");
+            console.log("Collection Title Returned:", data.title);
+            console.log("Product count returned:", data.products?.length || 0);
+          } else {
+            console.log("Collection found/not found: NOT FOUND");
+            console.log("Product count returned: 0");
           }
+          console.log("----------------------------------------");
+          
           setCollection(data);
         }
       } catch (err) {

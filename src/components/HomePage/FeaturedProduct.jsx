@@ -273,10 +273,10 @@ export default function FeaturedProduct({ onAddToCart, onToggleWishlist, wishlis
               {/* Master Add-To-Cart Button */}
               <button
                 onClick={handleAddToCart}
-                className="flex-1 py-3.5 bg-[#1C1B19] text-white hover:bg-[#C5A880] hover:text-[#1C1B19] rounded-full transition-all duration-300 font-poppins text-xs font-bold tracking-[0.25em] uppercase shadow-md hover:shadow-xl flex items-center justify-center gap-3 cursor-pointer group outline-none"
+                className="group/btn btn-liquid btn-liquid-white flex-1 py-4 bg-[#1C1B19] text-white rounded-none font-poppins text-xs font-bold tracking-[0.25em] flex items-center justify-center gap-2 cursor-pointer shadow-xl outline-none"
               >
-                <ShoppingCart className="w-4 h-4 transition-transform group-hover:scale-110" />
-                <span>ADD TO BAG</span>
+                <ShoppingCart className="w-4 h-4 relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]" />
+                <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]">ADD TO CART</span>
               </button>
 
               {/* Wishlist Button */}

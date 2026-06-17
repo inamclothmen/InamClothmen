@@ -33,7 +33,7 @@ export const transformShopifyCart = (shopifyCart) => {
   };
 };
 
-export const createCart = async (buyerIdentityData = null) => {
+export const createCart = async (buyerIdentityData = null, lines = null) => {
   const input = {};
   if (buyerIdentityData) {
     // If a string is passed (legacy token), convert it.
@@ -42,6 +42,9 @@ export const createCart = async (buyerIdentityData = null) => {
     } else {
       input.buyerIdentity = buyerIdentityData;
     }
+  }
+  if (lines) {
+    input.lines = lines;
   }
   const data = await shopifyFetch({
     query: CREATE_CART,

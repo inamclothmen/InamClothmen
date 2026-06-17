@@ -4,6 +4,11 @@ export const collectionConfig = {
     description: "Our signature White Collection features premium unstitched fabrics in pristine whites and soft ivory tones. Perfect for formal and casual wear.",
     bannerImage: "/images/banners/White_Collection_Home_result.webp",
   },
+  "col_white": {
+    title: "White Collection",
+    description: "Our signature White Collection features premium unstitched fabrics in pristine whites and soft ivory tones. Perfect for formal and casual wear.",
+    bannerImage: "/images/banners/White_Collection_Home_result.webp",
+  },
   "boutique-work": {
     title: "Boutique Work",
     description: "Exclusive boutique pieces crafted with intricate detailing and modern cuts for the discerning gentleman.",

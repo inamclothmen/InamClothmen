@@ -7,6 +7,7 @@ import HomePage from "../../components/HomePage/HomePage";
 const ProductDetailPage = React.lazy(() => import("../../components/ProductDetailPage"));
 const ContactPage = React.lazy(() => import("../../components/ContactPage"));
 const Catalog = React.lazy(() => import("../../components/Catalog"));
+const CheckoutPage = React.lazy(() => import("../../components/CheckoutPage/CheckoutPage"));
 
 export default function MainContentRouter({
   activeProductHandle,
@@ -21,7 +22,8 @@ export default function MainContentRouter({
   handleToggleWishlistWrapper,
   handleSelectProduct,
   handleSelectCategory,
-  setIsConciergeOpen
+  setIsConciergeOpen,
+  handleBuyNowWrapper
 }) {
   return (
     <AnimatePresence mode="wait">
@@ -41,6 +43,7 @@ export default function MainContentRouter({
                 product={activeProduct}
                 onClose={() => handleCloseProductDetail(selectedCategory)}
                 onAddToCart={handleAddToCartWrapper}
+                onBuyNow={handleBuyNowWrapper}
                 onToggleWishlist={handleToggleWishlistWrapper}
                 wishlist={wishlist}
                 onSelectProduct={handleSelectProduct}
@@ -63,6 +66,19 @@ export default function MainContentRouter({
           </React.Suspense>
           <Footer onSelectCategory={handleSelectCategory} />
         </motion.div>
+      ) : selectedCategory === "checkout" ? (
+        <motion.div
+          key="checkout-page"
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -15 }}
+          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
+        >
+          <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading Checkout...</div>}>
+            <CheckoutPage />
+          </React.Suspense>
+          <Footer onSelectCategory={handleSelectCategory} />
+        </motion.div>
       ) : selectedCategory !== "all" ? (
         <motion.div
           key={`catalog-${selectedCategory}`}
@@ -80,6 +96,7 @@ export default function MainContentRouter({
               wishlist={wishlist}
               onProductClick={handleSelectProduct}
               onAddToCart={handleAddToCartWrapper}
+              onBuyNow={handleBuyNowWrapper}
               onToggleWishlist={handleToggleWishlistWrapper}
             />
           </React.Suspense>
@@ -101,6 +118,7 @@ export default function MainContentRouter({
             wishlist={wishlist}
             onProductClick={handleSelectProduct}
             onAddToCart={handleAddToCartWrapper}
+            onBuyNow={handleBuyNowWrapper}
             onToggleWishlist={handleToggleWishlistWrapper}
             onOpenWizard={() => setIsConciergeOpen(true)}
           />

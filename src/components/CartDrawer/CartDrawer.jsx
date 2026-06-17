@@ -12,59 +12,26 @@ export default function CartDrawer({
   checkoutUrl,
   cartId,
   buyerIdentity,
-  customer
+  customer,
+  onLoginRequest
 }) {
   const [checkoutStep, setCheckoutStep] = useState("cart"); // 'cart' | 'form' | 'success'
   const [promoCode, setPromoCode] = useState("");
   const [promoApplied, setPromoApplied] = useState(false);
 
   const handleProceedToCheckout = () => {
-    if (checkoutUrl && checkoutUrl !== "https://checkout.shopify.com" && !checkoutUrl.includes("checkout.shopify.com")) {
-      
-      // TASK 5: CHECKOUT DEBUGGING
-      console.log("--- SHOPIFY CHECKOUT DIAGNOSTICS ---", {
-        cartId,
-        checkoutUrl,
-        buyerIdentity,
-        customerEmail: customer?.email,
-        customerPhone: customer?.phone,
-        defaultAddress: customer?.defaultAddress
-      });
-
-      let finalCheckoutUrl = checkoutUrl;
-
-      // TASK 7: FALLBACK URL PREFILL IMPLEMENTATION
-      if (customer) {
-        const urlObj = new URL(checkoutUrl);
-        if (customer.email) {
-          urlObj.searchParams.append('checkout[email]', customer.email);
-        }
-        
-        const addr = customer.defaultAddress;
-        if (addr) {
-          if (addr.firstName) urlObj.searchParams.append('checkout[shipping_address][first_name]', addr.firstName);
-          if (addr.lastName) urlObj.searchParams.append('checkout[shipping_address][last_name]', addr.lastName);
-          if (addr.address1) urlObj.searchParams.append('checkout[shipping_address][address1]', addr.address1);
-          if (addr.address2) urlObj.searchParams.append('checkout[shipping_address][address2]', addr.address2);
-          if (addr.city) urlObj.searchParams.append('checkout[shipping_address][city]', addr.city);
-          if (addr.province) urlObj.searchParams.append('checkout[shipping_address][province]', addr.province);
-          if (addr.zip) urlObj.searchParams.append('checkout[shipping_address][zip]', addr.zip);
-          if (addr.country) urlObj.searchParams.append('checkout[shipping_address][country]', addr.country);
-          if (addr.phone) urlObj.searchParams.append('checkout[shipping_address][phone]', addr.phone);
-        } else if (customer.firstName || customer.lastName || customer.phone) {
-          if (customer.firstName) urlObj.searchParams.append('checkout[shipping_address][first_name]', customer.firstName);
-          if (customer.lastName) urlObj.searchParams.append('checkout[shipping_address][last_name]', customer.lastName);
-          if (customer.phone) urlObj.searchParams.append('checkout[shipping_address][phone]', customer.phone);
-        }
-        
-        finalCheckoutUrl = urlObj.toString();
-        console.log("Appended Fallback Prefill URL:", finalCheckoutUrl);
-      }
-
-      window.location.href = finalCheckoutUrl;
-    } else {
-      setCheckoutStep("form");
+    localStorage.setItem("inam_checkout_source", "cart");
+    
+    if (!customer) {
+      localStorage.setItem("inam_pending_checkout", "cart");
+      if (onLoginRequest) onLoginRequest();
+      onClose();
+      return;
     }
+    
+    window.history.pushState(null, "", "/checkout");
+    window.dispatchEvent(new Event("popstate"));
+    onClose();
   };
 
   // Delivery Courier Address parameters

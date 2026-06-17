@@ -112,6 +112,7 @@ export default function App() {
     setShowLogoutConfirm,
     setShowLogoutSuccess,
     setIsWishlistModalOpen,
+    isLoggedIn: !!customer,
     login,
     register,
     logout,
@@ -121,6 +122,7 @@ export default function App() {
     wishlist,
     products,
     triggerToast,
+    checkoutUrl,
   });
 
   useEffect(() => {
@@ -184,6 +186,7 @@ export default function App() {
         wishlist={wishlist}
         handleCloseProductDetail={handlers.handleCloseProductDetail}
         handleAddToCartWrapper={handlers.handleAddToCartWrapper}
+        handleBuyNowWrapper={handlers.handleBuyNowWrapper}
         handleToggleWishlistWrapper={handlers.handleToggleWishlistWrapper}
         handleSelectProduct={handlers.handleSelectProduct}
         handleSelectCategory={handlers.handleSelectCategory}
@@ -202,6 +205,7 @@ export default function App() {
           onClearCart={clearCart}
           checkoutUrl={checkoutUrl}
           customer={customer}
+          onLoginRequest={() => setIsLoginModalOpen(true)}
         />
       </React.Suspense>
 

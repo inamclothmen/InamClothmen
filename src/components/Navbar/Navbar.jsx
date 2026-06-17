@@ -860,25 +860,25 @@ export default function Navbar({
                     {activeMobileSubMenu === "shop_by_collection" && (
                       <div className="bg-stone-50/70 border-y border-stone-100 pl-8 pr-4 py-2 flex flex-col gap-3">
                         <button
-                          onClick={() => handleCategoryNav("col_white")}
+                          onClick={() => handleCategoryNav("white-collection")}
                           className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
                         >
                           White Collection
                         </button>
                         <button
-                          onClick={() => handleCategoryNav("col_boutique")}
+                          onClick={() => handleCategoryNav("boutique-work")}
                           className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
                         >
                           Boutique Work
                         </button>
                         <button
-                          onClick={() => handleCategoryNav("col_sale")}
+                          onClick={() => handleCategoryNav("sale-discount")}
                           className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
                         >
                           Sale / Discount
                         </button>
                         <button
-                          onClick={() => handleCategoryNav("col_new")}
+                          onClick={() => handleCategoryNav("new-arrivals")}
                           className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
                         >
                           New Arrivals
@@ -1193,25 +1193,25 @@ export default function Navbar({
                       {activeMobileSubMenu === "shop_by_collection" && (
                         <div className="bg-stone-50/70 border-y border-stone-100 pl-8 pr-4 py-2 flex flex-col gap-3 my-1 rounded-md">
                           <button
-                            onClick={() => handleCategoryNav("col_white")}
+                            onClick={() => handleCategoryNav("white-collection")}
                             className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                           >
                             White Collection
                           </button>
                           <button
-                            onClick={() => handleCategoryNav("col_boutique")}
+                            onClick={() => handleCategoryNav("boutique-work")}
                             className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                           >
                             Boutique Work
                           </button>
                           <button
-                            onClick={() => handleCategoryNav("col_new")}
+                            onClick={() => handleCategoryNav("new-arrivals")}
                             className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                           >
                             New Arrivals
                           </button>
                           <button
-                            onClick={() => handleCategoryNav("col_sale")}
+                            onClick={() => handleCategoryNav("sale-discount")}
                             className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                           >
                             Sale / Discount
