@@ -978,21 +978,21 @@ export default function Navbar({
                         </div>
 
                         <button
-                          onClick={() => handleCategoryNav("men_all_season")}
+                          onClick={() => handleCategoryNav("all-season-fabrics")}
                           className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
                         >
                           All Season Fabrics
                         </button>
                         <button
                           onClick={() =>
-                            handleCategoryNav("men_premium_suiting")
+                            handleCategoryNav("premium-suiting")
                           }
                           className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
                         >
                           Premium Suiting
                         </button>
                         <button
-                          onClick={() => handleCategoryNav("men_ihrams")}
+                          onClick={() => handleCategoryNav("ihrams")}
                           className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
                         >
                           Ihrams
@@ -1176,14 +1176,14 @@ export default function Navbar({
 
                     <MobileBottomSheetItemButton
                       label="New Arrivals"
-                      onClick={() => handleCategoryNav("new_arrivals")}
+                      onClick={() => handleCategoryNav("new-arrivals")}
                       hasSub={false}
                       isExpanded={false}
                     />
 
                     <MobileBottomSheetItemButton
                       label="Sale / Discount"
-                      onClick={() => handleCategoryNav("sale_discount")}
+                      onClick={() => handleCategoryNav("sale-discount")}
                       hasSub={false}
                       isExpanded={false}
                     />
@@ -1209,7 +1209,7 @@ export default function Navbar({
                           </span>
                           <button
                             onClick={() =>
-                              handleCategoryNav("unstitched_cotton_plain")
+                              handleCategoryNav("cotton-plain")
                             }
                             className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                           >
@@ -1217,7 +1217,7 @@ export default function Navbar({
                           </button>
                           <button
                             onClick={() =>
-                              handleCategoryNav("unstitched_cotton_embroidered")
+                              handleCategoryNav("cotton-embroidered")
                             }
                             className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                           >
@@ -1229,7 +1229,7 @@ export default function Navbar({
                           </span>
                           <button
                             onClick={() =>
-                              handleCategoryNav("unstitched_boski_plain")
+                              handleCategoryNav("plain-boski")
                             }
                             className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                           >
@@ -1237,7 +1237,7 @@ export default function Navbar({
                           </button>
                           <button
                             onClick={() =>
-                              handleCategoryNav("unstitched_boski_embroidered")
+                              handleCategoryNav("boski-embroidered")
                             }
                             className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                           >
@@ -1249,7 +1249,7 @@ export default function Navbar({
                           </span>
                           <button
                             onClick={() =>
-                              handleCategoryNav("unstitched_washwear_plain")
+                              handleCategoryNav("plain-wash-wear")
                             }
                             className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                           >
@@ -1258,7 +1258,7 @@ export default function Navbar({
                           <button
                             onClick={() =>
                               handleCategoryNav(
-                                "unstitched_washwear_embroidered",
+                                "embroidered-wash-wear",
                               )
                             }
                             className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
@@ -1271,14 +1271,14 @@ export default function Navbar({
 
                     <MobileBottomSheetItemButton
                       label="All Season Fabrics"
-                      onClick={() => handleCategoryNav("all_season_fabrics")}
+                      onClick={() => handleCategoryNav("all-season-fabrics")}
                       hasSub={false}
                       isExpanded={false}
                     />
 
                     <MobileBottomSheetItemButton
                       label="Premium Suiting"
-                      onClick={() => handleCategoryNav("premium_suiting")}
+                      onClick={() => handleCategoryNav("premium-suiting")}
                       hasSub={false}
                       isExpanded={false}
                     />
