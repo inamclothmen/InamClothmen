@@ -71,13 +71,26 @@ export function generateCollectionSchema(collection) {
 export function generateOrganizationSchema() {
   return {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "INAM Cloth Mens",
+    "@type": ["Organization", "ClothingStore"],
+    "name": "INAM CLOTH MENS",
     "url": window.location.origin,
     "logo": `${window.location.origin}/images/inam_brand_badge.webp`,
+    "telephone": "+91 8510809293",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "A-68, New Noorani Market, Patparganj Road, Near SBI",
+      "addressLocality": "Khureji Khas, Delhi",
+      "postalCode": "110051",
+      "addressCountry": "IN"
+    },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "addressRegion": "IN-DL",
+      "addressLocality": "Delhi"
+    },
     "sameAs": [
-      "https://www.facebook.com",
-      "https://www.instagram.com"
+      "https://www.instagram.com/inamclothmen",
+      "https://www.youtube.com/@inamcloths"
     ]
   };
 }

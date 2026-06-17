@@ -2,6 +2,11 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 
+import imgWhite from "../../assets/images/Banners/White_Collection_Home_result.webp";
+import imgNewArrivals from "../../assets/images/Banners/New_Arrivals_result.webp";
+import imgAllSeasons from "../../assets/images/Banners/All_Seasons_Fabrics_result.webp";
+import imgIhrams from "../../assets/images/Banners/Ihrams_Banner_result.webp";
+
 const wrap = (min, max, v) => {
   const rangeSize = max - min;
   return ((((v - min) % rangeSize) + rangeSize) % rangeSize) + min;
@@ -10,7 +15,7 @@ const wrap = (min, max, v) => {
 const banners = [
   {
     id: "col_white",
-    image: "src/assets/images/Banners/White_Collection_Home_result.webp",
+    image: imgWhite,
     tagline: null,
     main: "WHITE",
     sub: "COLLECTION",
@@ -19,7 +24,7 @@ const banners = [
   },
   {
     id: "col_new",
-    image: "src/assets/images/Banners/New_Arrivals_result.webp",
+    image: imgNewArrivals,
     tagline: null,
     main: "NEW ARRIVALS",
     sub: "PURE COTTON LUXURY",
@@ -28,7 +33,7 @@ const banners = [
   },
   {
     id: "all_season_fabrics",
-    image: "src/assets/images/Banners/All_Seasons_Fabrics_result.webp",
+    image: imgAllSeasons,
     tagline: "FINE COTTONS, WASH & WEAR AND TRADITIONAL FABRICS",
     main: "ALL SEASON FABRICS",
     sub: "COLLECTION",
@@ -37,7 +42,7 @@ const banners = [
   },
   {
     id: "ihrams",
-    image: "src/assets/images/Banners/Ihrams_Banner_result.webp",
+    image: imgIhrams,
     tagline: null,
     main: "IHRAMS",
     sub: "COLLECTION",

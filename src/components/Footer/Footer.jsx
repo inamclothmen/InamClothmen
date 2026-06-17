@@ -148,24 +148,33 @@ export default function Footer({ onSelectCategory }) {
           </div>
         </div>
 
-        {/* Column 3: Corporate Help Center */}
+        {/* Column 3: Quick Contact */}
         <div className="footer-column-gsap flex flex-col items-start text-left">
           <span className="text-[0.68rem] font-poppins tracking-widest text-[#C5A880] font-bold block mb-4 uppercase">
-            CUSTOMER ADVOCACY
+            QUICK CONTACT
           </span>
-          <div className="flex flex-col gap-2.5 font-sans text-xs text-[#DDD2BE]/80">
-            <p className="flex items-center gap-2">
+          <div className="flex flex-col gap-3 font-sans text-xs text-[#DDD2BE]/80">
+            <a href="tel:+918510809293" className="flex items-center gap-2 hover:text-white transition-colors">
               <Phone className="w-4 h-4 text-[#C5A880]" />
-              <span>Helpline: +91 21 111-627-546</span>
-            </p>
-            <p className="flex items-center gap-2">
-              <Mail className="w-4 h-4 text-[#C5A880]" />
-              <span>Email: care@inamclothmens.com</span>
-            </p>
-            <p className="flex items-start gap-2">
+              <span>+91 8510809293</span>
+            </a>
+            <a href="https://www.instagram.com/inamclothmen" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white transition-colors">
+              <span className="w-4 h-4 text-[#C5A880] flex items-center justify-center font-bold">IG</span>
+              <span>@inamclothmen</span>
+            </a>
+            <a href="https://www.youtube.com/@inamcloths" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white transition-colors">
+              <span className="w-4 h-4 text-[#C5A880] flex items-center justify-center font-bold">YT</span>
+              <span>@inamcloths</span>
+            </a>
+            <div className="flex items-start gap-2 mt-1">
               <MapPin className="w-4 h-4 text-[#C5A880] shrink-0 mt-0.5" />
-              <span>Headquarters: Plot 18-A, Sindhi Industrial Trading Estate (S.I.T.E), Karachi, India</span>
-            </p>
+              <span className="leading-relaxed">
+                Inam Cloth Emporium<br/>
+                A-68, New Noorani Market,<br/>
+                Patparganj Road, Near SBI,<br/>
+                Khureji Khas, Delhi – 110051
+              </span>
+            </div>
           </div>
         </div>
 

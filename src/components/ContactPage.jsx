@@ -73,9 +73,35 @@ export default function ContactPage() {
           Contact Us
         </h1>
         <div className="w-16 h-[2px] bg-[#C5A880] mb-5"></div>
-        <p className="text-stone-600 text-sm font-sans font-light max-w-2xl mx-auto leading-relaxed">
+        <p className="text-stone-600 text-sm font-sans font-light max-w-2xl mx-auto leading-relaxed mb-8">
           Whether you need assistance with custom measurements, bulk orders, or tracking an existing delivery, our concierge team is ready to assist you.
         </p>
+
+        {/* Action Buttons Above Fold */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-2xl mx-auto">
+          <a
+            href="tel:+918510809293"
+            className="w-full sm:w-auto bg-[#1C1B19] text-white hover:bg-[#C5A880] py-3.5 px-6 rounded-full font-poppins text-xs font-bold tracking-widest uppercase transition-all duration-300 flex items-center justify-center gap-2 shadow-md hover:shadow-xl hover:scale-105"
+          >
+            <Phone size={14} /> Call Now
+          </a>
+          <a
+            href="https://wa.me/918510809293"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto bg-[#25D366] text-white hover:bg-[#128C7E] py-3.5 px-6 rounded-full font-poppins text-xs font-bold tracking-widest uppercase transition-all duration-300 flex items-center justify-center gap-2 shadow-md hover:shadow-xl hover:scale-105"
+          >
+            <MessageSquare size={14} /> WhatsApp
+          </a>
+          <a
+            href="https://maps.google.com/?q=Inam+Cloth+Emporium,+A-68,+New+Noorani+Market,+Patparganj+Road,+Khureji+Khas,+Delhi+110051"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto bg-white text-[#1C1B19] border border-[#1C1B19] hover:bg-stone-100 py-3.5 px-6 rounded-full font-poppins text-xs font-bold tracking-widest uppercase transition-all duration-300 flex items-center justify-center gap-2 shadow-sm hover:shadow-md hover:scale-105"
+          >
+            <MapPin size={14} /> Get Directions
+          </a>
+        </div>
       </motion.div>
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 w-full flex flex-col gap-12">
@@ -83,10 +109,10 @@ export default function ContactPage() {
         {/* 2. Contact Information Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 font-poppins">
           {[
-            { icon: MessageSquare, title: "WhatsApp Chat", detail: "+91 98765 43210", link: "https://wa.me/919876543210?text=Hello%20INAM%20Cloth%20Mens%2C%0AI%20would%20like%20to%20know%20more%20about%20your%20products." },
-            { icon: Phone, title: "Helpline", detail: "+91 11 2345 6789", link: "tel:+911123456789" },
-            { icon: Mail, title: "Email", detail: "care@inamclothmens.com", link: "mailto:care@inamclothmens.com" },
-            { icon: MapPin, title: "Headquarters", detail: "Plot 18-A, S.I.T.E, Karachi", link: "#map" }
+            { icon: MessageSquare, title: "WhatsApp Chat", detail: "+91 8510809293", link: "https://wa.me/918510809293" },
+            { icon: Phone, title: "Helpline", detail: "+91 8510809293", link: "tel:+918510809293" },
+            { icon: Clock, title: "Business Hours", detail: "Mon-Sat: 10AM–8PM, Sun: Closed", link: "#" },
+            { icon: MapPin, title: "Headquarters", detail: "A-68, New Noorani Market, Delhi", link: "https://maps.google.com/?q=Inam+Cloth+Emporium,+A-68,+New+Noorani+Market,+Patparganj+Road,+Khureji+Khas,+Delhi+110051" }
           ].map((item, idx) => (
             <motion.a 
               key={idx} 
@@ -161,9 +187,9 @@ export default function ContactPage() {
             {[
               {
                 title: "WhatsApp Support",
-                detail: "+91 98765 43210",
+                detail: "+91 8510809293",
                 desc: "Chat directly with our styling consultants for custom length selection.",
-                link: "https://wa.me/913306275467?text=Hello%20INAM%20Cloth%20Mens%2C%0AI%20would%20like%20to%20know%20more%20about%20your%20products.",
+                link: "https://wa.me/918510809293",
                 action: "Start Chat"
               },
               {
@@ -175,17 +201,17 @@ export default function ContactPage() {
               },
               {
                 title: "Customer Care",
-                detail: "+91 21 111-627-546",
+                detail: "+91 8510809293",
                 desc: "Call our flagship helpline for order changes or returns.",
-                link: "tel:+9121111627546",
+                link: "tel:+918510809293",
                 action: "Call Now"
               },
               {
                 title: "Business Address",
-                detail: "Plot 18-A, S.I.T.E, India",
-                desc: "Visit our flagship fabrics lounge & production house.",
-                link: "https://maps.google.com/?q=Plot%2018-A,%20S.I.T.E,%20Karachi",
-                action: "View Location"
+                detail: "A-68, New Noorani Market, Delhi",
+                desc: "Visit our flagship fabrics lounge.",
+                link: "https://maps.google.com/?q=Inam+Cloth+Emporium,+A-68,+New+Noorani+Market,+Patparganj+Road,+Khureji+Khas,+Delhi+110051",
+                action: "Get Directions"
               }
             ].map((card, index) => (
               <motion.div

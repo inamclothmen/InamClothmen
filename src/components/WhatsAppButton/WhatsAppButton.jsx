@@ -24,7 +24,7 @@ export default function WhatsAppButton() {
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
       navigator.userAgent
     );
-    const phoneNumber = "923306275467";
+    const phoneNumber = "918510809293";
     const message = "Hello INAM Cloth Mens,\nI would like to know more about your products.";
     const encodedMessage = encodeURIComponent(message);
     

@@ -24,12 +24,12 @@ export const collectionConfig = {
     description: "Premium quality at exceptional value. Shop our curated selection of discounted luxury fabrics.",
     bannerImage: "/images/banners/Sale_Discount_result.webp",
   },
-  "plain-cotton": {
+  "cotton-plain": {
     title: "Plain Cotton",
     description: "Breathable, lightweight, and incredibly soft plain cotton fabrics designed for absolute comfort.",
     bannerImage: "/images/banners/plain_cotton_result.webp",
   },
-  "embroidered-cotton": {
+  "cotton-embroidered": {
     title: "Embroidered Cotton",
     description: "Elevated cotton fabrics adorned with fine, minimalist embroidery for a sophisticated look.",
     bannerImage: "/images/banners/Embroidered_Cotton_result.webp",
@@ -39,7 +39,7 @@ export const collectionConfig = {
     description: "Traditional Boski spun silk offering a signature drape and timeless luxury feel.",
     bannerImage: "/images/banners/Plain_Boski_result.webp",
   },
-  "embroidered-boski": {
+  "boski-embroidered": {
     title: "Embroidered Boski",
     description: "Our classic Boski enhanced with subtle, master-crafted embroidery.",
     bannerImage: "/images/banners/Emboridered_Boski_result.webp",

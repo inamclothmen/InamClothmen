@@ -50,15 +50,15 @@ const NAV_STRUCTURE = [
       {
         title: "Cotton",
         items: [
-          { label: "Plain Cotton", id: "plain-cotton" },
-          { label: "Embroidered Cotton", id: "embroidered-cotton" },
+          { label: "Plain Cotton", id: "cotton-plain" },
+          { label: "Embroidered Cotton", id: "cotton-embroidered" },
         ],
       },
       {
         title: "Boski",
         items: [
           { label: "Plain Boski", id: "plain-boski" },
-          { label: "Embroidered Boski", id: "embroidered-boski" },
+          { label: "Embroidered Boski", id: "boski-embroidered" },
         ],
       },
       {
@@ -355,18 +355,7 @@ export default function Navbar({
           <div className="flex items-center gap-4 text-stone-400 hover:text-white transition-colors duration-300">
             <MagneticSocial>
               <a
-                href="https://facebook.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook"
-                className="flex items-center justify-center"
-              >
-                <FaFacebookF size={17} className="transition-colors" />
-              </a>
-            </MagneticSocial>
-            <MagneticSocial>
-              <a
-                href="https://instagram.com"
+                href="https://www.instagram.com/inamclothmen"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
@@ -377,7 +366,7 @@ export default function Navbar({
             </MagneticSocial>
             <MagneticSocial>
               <a
-                href="https://youtube.com"
+                href="https://www.youtube.com/@inamcloths"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="YouTube"
@@ -388,7 +377,7 @@ export default function Navbar({
             </MagneticSocial>
             <MagneticSocial>
               <a
-                href="https://wa.me/913306275467?text=Hello%20INAM%20Cloth%20Mens%2C%0AI%20would%20like%20to%20know%20more%20about%20your%20products."
+                href="https://wa.me/918510809293"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
@@ -397,25 +386,14 @@ export default function Navbar({
                 <BsWhatsapp size={18} className="transition-colors" />
               </a>
             </MagneticSocial>
-            <MagneticSocial>
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                className="flex items-center justify-center"
-              >
-                <FaLinkedinIn size={20} className="transition-colors" />
-              </a>
-            </MagneticSocial>
           </div>
 
           {/* Center Contact info */}
           <div className="flex items-center justify-center gap-1.5 text-center sm:absolute sm:left-1/2 sm:transform sm:-translate-x-1/2">
             <Phone size={11} className="shrink-0 text-stone-300" />
             <span>
-              Need product video? Whatsapp{" "}
-              <strong className="text-white font-semibold">03306275467</strong>
+              Need product video? WhatsApp{" "}
+              <strong className="text-white font-semibold">+91 8510809293</strong>
             </span>
           </div>
 
@@ -902,19 +880,19 @@ export default function Navbar({
                     {activeMobileSubMenu === "men" && (
                       <div className="bg-stone-50/70 border-y border-stone-100 pl-8 pr-4 py-2 flex flex-col gap-3">
                         <button
-                          onClick={() => handleCategoryNav("men_new")}
+                          onClick={() => handleCategoryNav("new-arrivals")}
                           className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
                         >
                           New Arrivals
                         </button>
                         <button
-                          onClick={() => handleCategoryNav("men_sale")}
+                          onClick={() => handleCategoryNav("sale-discount")}
                           className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
                         >
                           Sale / Discount
                         </button>
                         <button
-                          onClick={() => handleCategoryNav("men_embroidery")}
+                          onClick={() => handleCategoryNav("cotton-embroidered")}
                           className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
                         >
                           Catalog Embroidery Collection
@@ -938,7 +916,7 @@ export default function Navbar({
                               <button
                                 onClick={() =>
                                   handleCategoryNav(
-                                    "men_unstitched_cotton_plain",
+                                    "cotton-plain",
                                   )
                                 }
                                 className="text-left font-sans text-[13px] text-stone-600 hover:text-black"
@@ -948,7 +926,7 @@ export default function Navbar({
                               <button
                                 onClick={() =>
                                   handleCategoryNav(
-                                    "men_unstitched_cotton_embroidered",
+                                    "cotton-embroidered",
                                   )
                                 }
                                 className="text-left font-sans text-[13px] text-stone-600 hover:text-black"
@@ -958,37 +936,37 @@ export default function Navbar({
                               <button
                                 onClick={() =>
                                   handleCategoryNav(
-                                    "men_unstitched_bosky_plain",
+                                    "plain-boski",
                                   )
                                 }
                                 className="text-left font-sans text-[13px] text-stone-600 hover:text-black"
                               >
-                                Bosky - Plain
+                                Boski - Plain
                               </button>
                               <button
                                 onClick={() =>
                                   handleCategoryNav(
-                                    "men_unstitched_bosky_embroidered",
+                                    "boski-embroidered",
                                   )
                                 }
                                 className="text-left font-sans text-[13px] text-stone-600 hover:text-black"
                               >
-                                Bosky - Embroidered
+                                Boski - Embroidered
                               </button>
                               <button
                                 onClick={() =>
                                   handleCategoryNav(
-                                    "men_unstitched_washwear_plain",
+                                    "plain-wash-wear",
                                   )
                                 }
                                 className="text-left font-sans text-[13px] text-stone-600 hover:text-black"
                               >
-                                Wash & Wear - Plain
+                                Plain Wash & Wear
                               </button>
                               <button
                                 onClick={() =>
                                   handleCategoryNav(
-                                    "men_unstitched_washwear_embroidered",
+                                    "embroidered-wash-wear",
                                   )
                                 }
                                 className="text-left font-sans text-[13px] text-stone-600 hover:text-black"
@@ -1061,19 +1039,7 @@ export default function Navbar({
                     whileHover={{ scale: 1.12, color: "#C5A880" }}
                     whileTap={{ scale: 0.95 }}
                     transition={{ type: "spring", stiffness: 300, damping: 15 }}
-                    href="https://facebook.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Facebook"
-                    className="hover:text-[#C5A880] transition-colors duration-300 flex items-center justify-center"
-                  >
-                    <FaFacebookF size={16} />
-                  </motion.a>
-                  <motion.a
-                    whileHover={{ scale: 1.12, color: "#C5A880" }}
-                    whileTap={{ scale: 0.95 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 15 }}
-                    href="https://instagram.com"
+                    href="https://www.instagram.com/inamclothmen"
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Instagram"
@@ -1085,7 +1051,7 @@ export default function Navbar({
                     whileHover={{ scale: 1.12, color: "#C5A880" }}
                     whileTap={{ scale: 0.95 }}
                     transition={{ type: "spring", stiffness: 300, damping: 15 }}
-                    href="https://youtube.com"
+                    href="https://www.youtube.com/@inamcloths"
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="YouTube"
@@ -1097,25 +1063,13 @@ export default function Navbar({
                     whileHover={{ scale: 1.12, color: "#C5A880" }}
                     whileTap={{ scale: 0.95 }}
                     transition={{ type: "spring", stiffness: 300, damping: 15 }}
-                    href="https://wa.me/913306275467?text=Hello%20INAM%20Cloth%20Mens%2C%0AI%20would%20like%20to%20know%20more%20about%20your%20products."
+                    href="https://wa.me/918510809293"
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="WhatsApp"
                     className="hover:text-[#C5A880] transition-colors duration-300 flex items-center justify-center"
                   >
                     <BsWhatsapp size={15.5} />
-                  </motion.a>
-                  <motion.a
-                    whileHover={{ scale: 1.12, color: "#C5A880" }}
-                    whileTap={{ scale: 0.95 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 15 }}
-                    href="https://linkedin.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="LinkedIn"
-                    className="hover:text-[#C5A880] transition-colors duration-300 flex items-center justify-center"
-                  >
-                    <FaLinkedinIn size={16} />
                   </motion.a>
                 </div>
               </div>
