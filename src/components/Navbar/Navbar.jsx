@@ -1006,10 +1006,7 @@ export default function Navbar({
                     label="CONTACT"
                     onClick={() => {
                       setIsSideDrawerOpen(false);
-                      window.scrollTo({
-                        top: document.body.scrollHeight,
-                        behavior: "smooth",
-                      });
+                      handleCategoryNav("contact");
                     }}
                     hasSub={false}
                     isExpanded={false}
@@ -1295,10 +1292,7 @@ export default function Navbar({
                       label="Contact"
                       onClick={() => {
                         setIsBottomSheetOpen(false);
-                        window.scrollTo({
-                          top: document.body.scrollHeight,
-                          behavior: "smooth",
-                        });
+                        handleCategoryNav("contact");
                       }}
                       hasSub={false}
                       isExpanded={false}
