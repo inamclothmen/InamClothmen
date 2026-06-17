@@ -135,8 +135,8 @@ export default function Catalog({
             className="w-full h-full object-cover object-[70%_center]"
           />
 
-          {/* Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/25 to-black/70"></div>
+          {/* Soft Luxury Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/10 to-black/40"></div>
         </div>
 
         {/* Content */}

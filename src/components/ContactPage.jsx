@@ -8,7 +8,9 @@ const FormInput = ({ label, type = "text", required = false, placeholder }) => {
   const [isFocused, setIsFocused] = useState(false);
   return (
     <div className="flex flex-col gap-2 relative">
-      <label className="text-[10px] font-poppins font-bold tracking-wider uppercase text-stone-500">{label}</label>
+      <label className="text-[10px] font-poppins font-bold tracking-wider uppercase text-stone-500">
+        {label}
+      </label>
       <input
         type={type}
         required={required}
@@ -31,7 +33,9 @@ const FormTextarea = ({ label, required = false, placeholder, rows = 4 }) => {
   const [isFocused, setIsFocused] = useState(false);
   return (
     <div className="flex flex-col gap-2 relative">
-      <label className="text-[10px] font-poppins font-bold tracking-wider uppercase text-stone-500">{label}</label>
+      <label className="text-[10px] font-poppins font-bold tracking-wider uppercase text-stone-500">
+        {label}
+      </label>
       <textarea
         required={required}
         placeholder={placeholder}
@@ -53,14 +57,15 @@ const FormTextarea = ({ label, required = false, placeholder, rows = 4 }) => {
 export default function ContactPage() {
   const handleContactSubmit = (e) => {
     e.preventDefault();
-    toast.success("Message sent successfully. Our team will contact you shortly.");
+    toast.success(
+      "Message sent successfully. Our team will contact you shortly.",
+    );
   };
 
   return (
     <div className="w-full bg-[#FAF9F6] min-h-screen flex flex-col items-center pb-16">
-      
       {/* 1. Page Header (No Image Banner) */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
@@ -74,7 +79,9 @@ export default function ContactPage() {
         </h1>
         <div className="w-16 h-[2px] bg-[#C5A880] mb-5"></div>
         <p className="text-stone-600 text-sm font-sans font-light max-w-2xl mx-auto leading-relaxed mb-8">
-          Whether you need assistance with custom measurements, bulk orders, or tracking an existing delivery, our concierge team is ready to assist you.
+          Whether you need assistance with custom measurements, bulk orders, or
+          tracking an existing delivery, our concierge team is ready to assist
+          you.
         </p>
 
         {/* Action Buttons Above Fold */}
@@ -105,17 +112,36 @@ export default function ContactPage() {
       </motion.div>
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 w-full flex flex-col gap-12">
-        
         {/* 2. Contact Information Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 font-poppins">
           {[
-            { icon: MessageSquare, title: "WhatsApp Chat", detail: "+91 8510809293", link: "https://wa.me/918510809293" },
-            { icon: Phone, title: "Helpline", detail: "+91 8510809293", link: "tel:+918510809293" },
-            { icon: Clock, title: "Business Hours", detail: "Mon-Sat: 10AM–8PM, Sun: Closed", link: "#" },
-            { icon: MapPin, title: "Headquarters", detail: "A-68, New Noorani Market, Delhi", link: "https://maps.google.com/?q=Inam+Cloth+Emporium,+A-68,+New+Noorani+Market,+Patparganj+Road,+Khureji+Khas,+Delhi+110051" }
+            {
+              icon: MessageSquare,
+              title: "WhatsApp Chat",
+              detail: "+91 8510809293",
+              link: "https://wa.me/918510809293",
+            },
+            {
+              icon: Phone,
+              title: "Helpline",
+              detail: "+91 8510809293",
+              link: "tel:+918510809293",
+            },
+            {
+              icon: Clock,
+              title: "Business Hours",
+              detail: "Sun-Sat: 10AM–8PM, Mon: Closed",
+              link: "#",
+            },
+            {
+              icon: MapPin,
+              title: "Headquarters",
+              detail: "A-68, New Noorani Market, Delhi",
+              link: "https://maps.google.com/?q=Inam+Cloth+Emporium,+A-68,+New+Noorani+Market,+Patparganj+Road,+Khureji+Khas,+Delhi+110051",
+            },
           ].map((item, idx) => (
-            <motion.a 
-              key={idx} 
+            <motion.a
+              key={idx}
               href={item.link}
               target={item.title === "WhatsApp Chat" ? "_blank" : "_self"}
               rel="noreferrer"
@@ -123,11 +149,17 @@ export default function ContactPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: idx * 0.08 }}
-              whileHover={{ y: -5, boxShadow: "0 12px 30px -5px rgba(28,27,25,0.06)" }}
+              whileHover={{
+                y: -5,
+                boxShadow: "0 12px 30px -5px rgba(28,27,25,0.06)",
+              }}
               className="group bg-white p-6 rounded-2xl shadow-sm border border-[#F0EAE1] flex flex-col items-center text-center transition-all duration-300"
             >
               <div className="w-12 h-12 bg-[#FAF9F6] rounded-full flex items-center justify-center mb-4 group-hover:bg-[#1C1B19] transition-colors duration-300">
-                <item.icon size={20} className="text-[#1C1B19] group-hover:text-white transition-colors duration-300" />
+                <item.icon
+                  size={20}
+                  className="text-[#1C1B19] group-hover:text-white transition-colors duration-300"
+                />
               </div>
               <h3 className="font-poppins text-[11px] tracking-widest text-[#C5A880] font-bold uppercase mb-2">
                 {item.title}
@@ -140,25 +172,43 @@ export default function ContactPage() {
         </div>
 
         {/* 3. Contact Form */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
           className="bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-[#F0EAE1] max-w-3xl mx-auto w-full font-poppins"
         >
-          <h2 className="font-poppins text-2xl text-[#1C1B19] mb-8 text-center">Send a Message</h2>
+          <h2 className="font-poppins text-2xl text-[#1C1B19] mb-8 text-center">
+            Send a Message
+          </h2>
           <form onSubmit={handleContactSubmit} className="flex flex-col gap-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormInput label="Full Name" required placeholder="John Doe" />
-              <FormInput label="Email Address" type="email" required placeholder="john@example.com" />
+              <FormInput
+                label="Email Address"
+                type="email"
+                required
+                placeholder="john@example.com"
+              />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormInput label="Phone Number" type="tel" placeholder="+91 9XX XXXXXXX" />
+              <FormInput
+                label="Phone Number"
+                type="tel"
+                placeholder="+91 9XX XXXXXXX"
+              />
               <FormInput label="Subject" required placeholder="Order Inquiry" />
             </div>
-            <FormTextarea label="Your Message" required placeholder="How can we help you?" />
-            <button type="submit" className="mt-4 bg-[#1C1B19] hover:bg-[#C5A880] text-white py-4 px-8 rounded-full font-poppins text-xs font-bold tracking-widest uppercase transition-all duration-300 flex items-center justify-center gap-2 self-center shadow-lg hover:shadow-xl hover:scale-102 active:scale-98 outline-none cursor-pointer">
+            <FormTextarea
+              label="Your Message"
+              required
+              placeholder="How can we help you?"
+            />
+            <button
+              type="submit"
+              className="mt-4 bg-[#1C1B19] hover:bg-[#C5A880] text-white py-4 px-8 rounded-full font-poppins text-xs font-bold tracking-widest uppercase transition-all duration-300 flex items-center justify-center gap-2 self-center shadow-lg hover:shadow-xl hover:scale-102 active:scale-98 outline-none cursor-pointer"
+            >
               <Send size={14} />
               Submit Inquiry
             </button>
@@ -190,29 +240,29 @@ export default function ContactPage() {
                 detail: "+91 8510809293",
                 desc: "Chat directly with our styling consultants for custom length selection.",
                 link: "https://wa.me/918510809293",
-                action: "Start Chat"
+                action: "Start Chat",
               },
               {
                 title: "Email Support",
                 detail: "care@inamclothmens.com",
                 desc: "Send us your custom measurements or bulk order queries.",
                 link: "mailto:care@inamclothmens.com",
-                action: "Send Email"
+                action: "Send Email",
               },
               {
                 title: "Customer Care",
                 detail: "+91 8510809293",
                 desc: "Call our flagship helpline for order changes or returns.",
                 link: "tel:+918510809293",
-                action: "Call Now"
+                action: "Call Now",
               },
               {
                 title: "Business Address",
                 detail: "A-68, New Noorani Market, Delhi",
                 desc: "Visit our flagship fabrics lounge.",
                 link: "https://maps.google.com/?q=Inam+Cloth+Emporium,+A-68,+New+Noorani+Market,+Patparganj+Road,+Khureji+Khas,+Delhi+110051",
-                action: "Get Directions"
-              }
+                action: "Get Directions",
+              },
             ].map((card, index) => (
               <motion.div
                 key={index}
@@ -220,7 +270,10 @@ export default function ContactPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: index * 0.08 }}
-                whileHover={{ y: -6, boxShadow: "0 20px 40px -8px rgba(28,27,25,0.08)" }}
+                whileHover={{
+                  y: -6,
+                  boxShadow: "0 20px 40px -8px rgba(28,27,25,0.08)",
+                }}
                 className="bg-white p-6 rounded-3xl border border-[#F0EAE1] flex flex-col justify-between text-left transition-all duration-300 shadow-xs"
               >
                 <div>
@@ -236,7 +289,12 @@ export default function ContactPage() {
                 </div>
                 <a
                   href={card.link}
-                  target={card.title === "WhatsApp Support" || card.title === "Business Address" ? "_blank" : "_self"}
+                  target={
+                    card.title === "WhatsApp Support" ||
+                    card.title === "Business Address"
+                      ? "_blank"
+                      : "_self"
+                  }
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 text-[11px] font-poppins font-bold tracking-wider text-[#1C1B19] hover:text-[#C5A880] uppercase transition-colors"
                 >
@@ -253,7 +311,6 @@ export default function ContactPage() {
       <div className="w-full mt-16 bg-white border-t border-[#F0EAE1]">
         <FAQSection />
       </div>
-
     </div>
   );
 }
