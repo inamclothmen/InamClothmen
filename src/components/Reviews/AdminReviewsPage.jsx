@@ -6,7 +6,7 @@ import { reviewService } from '../../services/reviewService';
 import toast from 'react-hot-toast';
 
 export default function AdminReviewsPage() {
-  const { user, isAdmin, loading: authLoading } = useSupabaseAuth();
+  const { user, isAdmin, loading: authLoading, signOut } = useSupabaseAuth();
   const [reviews, setReviews] = useState([]);
   const [stats, setStats] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -74,6 +74,13 @@ export default function AdminReviewsPage() {
     setCurrentPage(1);
   }, [searchTerm]);
 
+  useEffect(() => {
+    if (!authLoading && !isAdmin) {
+      window.history.pushState({}, "", "/admin");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
+  }, [authLoading, isAdmin]);
+
   if (authLoading) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center font-poppins bg-[#FAF9F6]">
@@ -83,27 +90,41 @@ export default function AdminReviewsPage() {
   }
 
   if (!isAdmin) {
-    return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center font-poppins bg-[#FAF9F6]">
-        <ShieldAlert className="w-16 h-16 text-red-400 mb-4" />
-        <h2 className="text-2xl font-bold text-stone-900 mb-2 tracking-wide uppercase">Unauthorized Access</h2>
-        <p className="text-sm text-stone-500 max-w-md text-center">
-          You do not have the required administrative privileges to view this dashboard.
-        </p>
-      </div>
-    );
+    return null; // The useEffect will handle redirect
   }
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] font-poppins py-12 px-4 md:px-10 lg:px-20 mt-10">
       <div className="max-w-[1400px] mx-auto">
-        <div className="mb-10">
-          <h1 className="text-3xl md:text-4xl font-bold text-stone-900 tracking-wide uppercase mb-2">
-            Reviews Dashboard
-          </h1>
-          <p className="text-sm text-stone-500 font-sans">
-            Manage customer feedback, monitor product sentiment, and maintain quality standards.
-          </p>
+        <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-stone-200 pb-6">
+          <div>
+            <h1 className="text-3xl md:text-4xl font-bold text-stone-900 tracking-wide uppercase mb-2">
+              Reviews Dashboard
+            </h1>
+            <p className="text-sm text-stone-500 font-sans">
+              Manage customer feedback, monitor product sentiment, and maintain quality standards.
+            </p>
+          </div>
+          {user && (
+            <div className="flex flex-col items-start md:items-end gap-3">
+              <span className="text-sm font-sans text-stone-600 font-medium">
+                Logged in as: <a href={`mailto:${user.email}`} className="text-[#C5A880] hover:text-[#a88d66] transition-colors">{user.email}</a>
+              </span>
+              <button
+                onClick={() => {
+                  if (signOut) {
+                    signOut().then(() => {
+                      window.history.pushState({}, "", "/admin");
+                      window.dispatchEvent(new PopStateEvent("popstate"));
+                    });
+                  }
+                }}
+                className="px-6 py-2 bg-stone-900 hover:bg-black text-white text-xs font-bold tracking-widest uppercase rounded-full transition-colors"
+              >
+                Logout
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Statistics Section */}

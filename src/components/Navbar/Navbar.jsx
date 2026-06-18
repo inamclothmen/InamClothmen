@@ -269,20 +269,24 @@ export default function Navbar({
   onSearchChange,
 }) {
   const { products } = useProducts();
-  const { isAdmin } = useSupabaseAuth();
+  const { isAdmin, signOut } = useSupabaseAuth();
 
   const dynamicNavStructure = React.useMemo(() => {
-    if (isAdmin) {
+    const isAdminRoute = selectedCategory === "admin" || selectedCategory === "admin-reviews";
+    if (isAdmin && isAdminRoute) {
       const contactIndex = NAV_STRUCTURE.findIndex(item => item.id === "contact");
       if (contactIndex !== -1) {
         const updatedNav = [...NAV_STRUCTURE];
         updatedNav.splice(contactIndex + 1, 0, { label: "Reviews", id: "admin-reviews", hasChildren: false });
         return updatedNav;
       }
-      return [...NAV_STRUCTURE, { label: "Reviews", id: "admin-reviews", hasChildren: false }];
+      return [
+        ...NAV_STRUCTURE, 
+        { label: "Reviews", id: "admin-reviews", hasChildren: false }
+      ];
     }
     return NAV_STRUCTURE;
-  }, [isAdmin]);
+  }, [isAdmin, selectedCategory]);
 
   // Local static search suggestion logic
   const searchResults = React.useMemo(() => {
@@ -961,6 +965,23 @@ export default function Navbar({
                       isExpanded={false}
                     />
                   </motion.div>
+                  
+                  {isAdmin && (selectedCategory === "admin" || selectedCategory === "admin-reviews") && (
+                    <>
+                      <motion.div variants={{ hidden: { y: 20, opacity: 0 }, visible: { y: 0, opacity: 1, transition: { duration: 0.3 } } }}>
+                        <MobileNavItemButton
+                          label="REVIEWS"
+                          onClick={() => {
+                            setIsSideDrawerOpen(false);
+                            window.history.pushState({}, "", "/admin/reviews");
+                            window.dispatchEvent(new PopStateEvent("popstate"));
+                          }}
+                          hasSub={false}
+                          isExpanded={false}
+                        />
+                      </motion.div>
+                    </>
+                  )}
                 </motion.div>
               </div>
 
@@ -1247,6 +1268,21 @@ export default function Navbar({
                       hasSub={false}
                       isExpanded={false}
                     />
+                    
+                    {isAdmin && (selectedCategory === "admin" || selectedCategory === "admin-reviews") && (
+                      <>
+                        <MobileBottomSheetItemButton
+                          label="Reviews"
+                          onClick={() => {
+                            setIsBottomSheetOpen(false);
+                            window.history.pushState({}, "", "/admin/reviews");
+                            window.dispatchEvent(new PopStateEvent("popstate"));
+                          }}
+                          hasSub={false}
+                          isExpanded={false}
+                        />
+                      </>
+                    )}
                   </div>
                 </div>
 
