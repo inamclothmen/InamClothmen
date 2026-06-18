@@ -3,9 +3,9 @@ import { motion, AnimatePresence } from "motion/react";
 import StarRating from "./StarRating";
 import { Send, CheckCircle2 } from "lucide-react";
 
-export default function ReviewForm({ onCancel, onSubmitReview }) {
-  const [rating, setRating] = useState(0);
-  const [text, setText] = useState("");
+export default function ReviewForm({ onCancel, onSubmitReview, initialData = null, isEdit = false }) {
+  const [rating, setRating] = useState(initialData?.rating || 0);
+  const [text, setText] = useState(initialData?.text || "");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState("");
@@ -51,7 +51,9 @@ export default function ReviewForm({ onCancel, onSubmitReview }) {
             className="flex flex-col items-center justify-center py-8 text-center"
           >
             <CheckCircle2 className="w-12 h-12 text-[#C5A880] mb-3" />
-            <h4 className="font-poppins text-lg font-medium text-stone-900 mb-1">Review Submitted</h4>
+            <h4 className="font-poppins text-lg font-medium text-stone-900 mb-1">
+              {isEdit ? "Review Updated" : "Review Submitted"}
+            </h4>
             <p className="text-xs text-stone-500 font-sans">Thank you for your feedback.</p>
           </motion.div>
         ) : (
@@ -103,7 +105,7 @@ export default function ReviewForm({ onCancel, onSubmitReview }) {
                 {isSubmitting ? (
                   <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                 ) : (
-                  <>Submit <Send size={14} /></>
+                  <>{isEdit ? "Update" : "Submit"} <Send size={14} /></>
                 )}
               </button>
             </div>

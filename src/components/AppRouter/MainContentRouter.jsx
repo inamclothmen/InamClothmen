@@ -8,6 +8,8 @@ const ProductDetailPage = React.lazy(() => import("../../components/ProductDetai
 const ContactPage = React.lazy(() => import("../../components/ContactPage"));
 const Catalog = React.lazy(() => import("../../components/Catalog"));
 const CheckoutPage = React.lazy(() => import("../../components/CheckoutPage/CheckoutPage"));
+const AdminReviewsPage = React.lazy(() => import("../../components/Reviews/AdminReviewsPage"));
+const AdminLogin = React.lazy(() => import("../../components/Reviews/AdminLogin"));
 
 export default function MainContentRouter({
   activeProductHandle,
@@ -80,6 +82,32 @@ export default function MainContentRouter({
         >
           <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading Checkout...</div>}>
             <CheckoutPage />
+          </React.Suspense>
+          <Footer onSelectCategory={handleSelectCategory} />
+        </motion.div>
+      ) : selectedCategory === "admin" ? (
+        <motion.div
+          key="admin-login-page"
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -15 }}
+          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
+        >
+          <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading Admin Login...</div>}>
+            <AdminLogin />
+          </React.Suspense>
+          <Footer onSelectCategory={handleSelectCategory} />
+        </motion.div>
+      ) : selectedCategory === "admin-reviews" ? (
+        <motion.div
+          key="admin-reviews-page"
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -15 }}
+          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
+        >
+          <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading Dashboard...</div>}>
+            <AdminReviewsPage />
           </React.Suspense>
           <Footer onSelectCategory={handleSelectCategory} />
         </motion.div>

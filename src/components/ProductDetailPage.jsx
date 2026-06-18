@@ -807,8 +807,9 @@ export default function ProductDetailPage({
         <div className="max-w-5xl mx-auto px-4 md:px-10">
           <ReviewList 
             productId={product.id} 
-            user={user} 
-            onAuthRequired={onAuthRequired} 
+            productHandle={product.handle}
+            user={user}
+            onAuthRequired={onAuthRequired}
           />
         </div>
       </div>

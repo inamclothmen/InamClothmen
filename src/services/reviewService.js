@@ -1,138 +1,254 @@
 // src/services/reviewService.js
-// Supabase Review Architecture
-// To activate: set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env
-
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-let supabaseClient = null;
-
-if (SUPABASE_URL && SUPABASE_ANON_KEY) {
-  // If Supabase was installed, we would initialize here:
-  // import { createClient } from '@supabase/supabase-js';
-  // supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-}
-
-// Temporary Mock Data for UI construction
-const mockReviewsDB = {
-  "giza-100": [
-    {
-      id: "rev-1",
-      name: "Ahmed K.",
-      rating: 5,
-      date: "2026-06-12",
-      text: "Exceptional quality. The Giza cotton feels exactly as premium as advertised. Highly recommended for formal wear.",
-      verified: true
-    },
-    {
-      id: "rev-2",
-      name: "Salman R.",
-      rating: 4,
-      date: "2026-06-05",
-      text: "Very nice fabric, though the delivery took an extra day. The finish on the material is beautiful.",
-      verified: true
-    }
-  ],
-  "dynasty-bosky": [
-    {
-      id: "rev-3",
-      name: "Imran A.",
-      rating: 5,
-      date: "2026-05-20",
-      text: "The fall and weight of this Boski is unmatched. I wore it for a wedding and it looked incredible.",
-      verified: true
-    }
-  ]
-};
+// Production Supabase Review Architecture
+import { supabase } from '../lib/supabaseClient';
 
 export const reviewService = {
   /**
    * Fetch reviews for a specific product
-   * @param {string} productId - Shopify product ID or Handle
-   * @returns {Promise<Array>} List of reviews
+   * @param {string} productId - Shopify product ID
    */
   async getReviews(productId) {
-    if (supabaseClient) {
-      // Production Supabase Query
-      // const { data, error } = await supabaseClient
-      //   .from('product_reviews')
-      //   .select('*')
-      //   .eq('product_id', productId)
-      //   .order('created_at', { ascending: false });
-      // if (error) throw error;
-      // return data;
+    console.log(`[Supabase] Fetching reviews for product: ${productId}`);
+    if (!supabase) {
+      console.warn("[Supabase] Client is not initialized.");
       return [];
     }
 
-    // Temporary Phase Response
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve([...(mockReviewsDB[productId] || [])]);
-      }, 600); // simulate network latency
+    try {
+      const { data, error } = await supabase
+        .from('product_reviews')
+        .select('*')
+        .eq('product_id', productId)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error("[Supabase] Error fetching reviews:", error.message);
+        return [];
+      }
+
+      console.log(`[Supabase] Successfully fetched ${data.length} reviews.`);
+
+      return data.map(row => ({
+        id: row.id,
+        user_id: row.user_id,
+        name: row.user_name,
+        email: row.user_email,
+        rating: row.rating,
+        text: row.review,
+        date: new Date(row.created_at).toISOString().split("T")[0],
+        is_edited: row.is_edited,
+        updated_at: row.updated_at ? new Date(row.updated_at).toISOString().split("T")[0] : null
+      }));
+    } catch (err) {
+      console.error("[Supabase] Unexpected error fetching reviews:", err);
+      return [];
+    }
+  },
+
+  /**
+   * ADMIN ONLY: Fetch all reviews across all products
+   */
+  async getAllReviews() {
+    console.log(`[Supabase Admin] Fetching all reviews`);
+    if (!supabase) return [];
+
+    try {
+      const { data, error } = await supabase
+        .from('product_reviews')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      return data.map(row => ({
+        id: row.id,
+        product_id: row.product_id,
+        user_id: row.user_id,
+        name: row.user_name,
+        email: row.user_email,
+        rating: row.rating,
+        text: row.review,
+        date: new Date(row.created_at).toISOString().split("T")[0],
+        is_edited: row.is_edited,
+        updated_at: row.updated_at ? new Date(row.updated_at).toISOString().split("T")[0] : null
+      }));
+    } catch (err) {
+      console.error("[Supabase Admin] Failed to fetch all reviews:", err);
+      return [];
+    }
+  },
+
+  /**
+   * ADMIN ONLY: Get global review statistics
+   */
+  async getAdminStats() {
+    const reviews = await this.getAllReviews();
+    
+    if (!reviews || reviews.length === 0) {
+      return {
+        totalReviews: 0,
+        averageRating: "0.0",
+        breakdown: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }
+      };
+    }
+
+    let total = 0;
+    const breakdown = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+
+    reviews.forEach(r => {
+      total += r.rating;
+      if (breakdown[r.rating] !== undefined) {
+        breakdown[r.rating]++;
+      }
     });
+
+    return {
+      totalReviews: reviews.length,
+      averageRating: (total / reviews.length).toFixed(1),
+      breakdown
+    };
   },
 
   /**
    * Submit a new review
-   * @param {string} productId - Shopify product ID or Handle
-   * @param {Object} reviewData - { name, rating, text }
+   * @param {string} productId - Shopify product ID
+   * @param {Object} reviewData - { user_id, user_email, user_name, rating, review }
    */
   async submitReview(productId, reviewData) {
-    if (supabaseClient) {
-      // Production Supabase Insert
-      // const { data, error } = await supabaseClient
-      //   .from('product_reviews')
-      //   .insert([
-      //     { 
-      //       product_id: productId, 
-      //       name: reviewData.name,
-      //       rating: reviewData.rating,
-      //       text: reviewData.text,
-      //       verified_purchase: reviewData.verified || false
-      //     }
-      //   ]);
-      // if (error) throw error;
-      // return data;
-      return null;
+    console.log(`[Supabase] Attempting to insert review for product: ${productId}`);
+    
+    if (!supabase) {
+      throw new Error("Supabase client is not configured.");
     }
 
-    // Temporary Phase Response
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        if (!reviewData.rating || !reviewData.text) {
-          reject(new Error("Rating and text are required."));
-          return;
-        }
-        
-        const newReview = {
-          id: `rev-${Date.now()}`,
-          name: reviewData.name || "Anonymous",
-          rating: reviewData.rating,
-          date: new Date().toISOString().split("T")[0],
-          text: reviewData.text,
-          verified: true
-        };
+    try {
+      const payload = { 
+        product_id: productId, 
+        user_id: reviewData.user_id,
+        user_email: reviewData.user_email,
+        user_name: reviewData.user_name || "Anonymous",
+        rating: reviewData.rating,
+        review: reviewData.text || reviewData.review,
+        is_edited: false
+      };
+      console.log("FINAL REVIEW PAYLOAD:", payload);
+      console.log("REVIEW FIELD VALUE:", payload.review);
+      
+      const { data, error } = await supabase
+        .from('product_reviews')
+        .insert([payload])
+        .select()
+        .single();
 
-        if (!mockReviewsDB[productId]) {
-          mockReviewsDB[productId] = [];
-        }
-        
-        mockReviewsDB[productId].unshift(newReview);
-        resolve(newReview);
-      }, 800);
-    });
+      if (error) {
+        console.error("[Supabase] Insert Failure:", error.message);
+        throw error;
+      }
+
+      console.log(`[Supabase] Insert Success! Review ID: ${data.id}`);
+      return data;
+    } catch (err) {
+      console.error("[Supabase] Unexpected error submitting review:", err);
+      throw err;
+    }
+  },
+
+  /**
+   * Update an existing review
+   */
+  async updateReview(reviewId, updates) {
+    console.log(`[Supabase] Attempting to update review: ${reviewId}`);
+    
+    if (!supabase) throw new Error("Supabase client is not configured.");
+
+    try {
+      const payload = {
+        rating: updates.rating,
+        review: updates.text || updates.review,
+        is_edited: true,
+        updated_at: new Date().toISOString()
+      };
+      console.log(`[Supabase] Update Payload for ${reviewId}:`, payload);
+      
+      const { data, error } = await supabase
+        .from('product_reviews')
+        .update(payload)
+        .eq('id', reviewId)
+        .select()
+        .single();
+
+      if (error) {
+        console.error("[Supabase] Update Failure:", error.message);
+        throw error;
+      }
+
+      console.log(`[Supabase] Update Success! Review ID: ${data.id}`);
+      return data;
+    } catch (err) {
+      console.error("[Supabase] Unexpected error updating review:", err);
+      throw err;
+    }
+  },
+
+  /**
+   * Delete a review
+   */
+  async deleteReview(reviewId) {
+    console.log(`[Supabase] Attempting to delete review: ${reviewId}`);
+    
+    if (!supabase) throw new Error("Supabase client is not configured.");
+
+    try {
+      const { data: user } = await supabase.auth.getUser();
+      const { data: session } = await supabase.auth.getSession();
+      
+      const isAnon = !session?.session;
+      const role = session?.session?.user?.role || 'anon';
+      
+      console.log("=== DELETE AUTH VERIFICATION ===");
+      console.log("1. Current User:", user?.user || "NONE");
+      console.log("2. Has Valid JWT Token?:", !!session?.session?.access_token);
+      console.log("3. Executing Request As Role:", role);
+      console.log("================================");
+      
+      if (isAnon) {
+        throw new Error("Cannot execute delete. Missing authenticated session.");
+      }
+
+      console.log("Deleting Review:", reviewId);
+      const { data, error } = await supabase
+        .from('product_reviews')
+        .delete()
+        .eq('id', reviewId)
+        .select()
+        .single();
+
+      console.log("Delete Response:", data);
+      
+      if (error) {
+        console.log("Delete Error:", error);
+        console.error("[Supabase] Delete Failure:", error.message);
+        throw error;
+      }
+
+      console.log(`[Supabase] Delete Success! Review ID: ${reviewId}`);
+      return true;
+    } catch (err) {
+      console.log("Delete Error:", err);
+      console.error("[Supabase] Unexpected error deleting review:", err);
+      throw err;
+    }
   },
 
   /**
    * Get aggregated stats for a product
-   * @param {string} productId 
    */
   async getAggregateRating(productId) {
     const reviews = await this.getReviews(productId);
     
     if (!reviews || reviews.length === 0) {
       return {
-        average: 0,
+        average: "0.0",
         count: 0,
         breakdown: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }
       };

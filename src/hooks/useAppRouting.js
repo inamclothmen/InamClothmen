@@ -17,6 +17,12 @@ export const useAppRouting = () => {
       } else if (path.startsWith("/product/")) {
         const handle = path.replace("/product/", "");
         setActiveProductHandle(handle);
+      } else if (path === "/admin/reviews") {
+        setSelectedCategory("admin-reviews");
+        setActiveProductHandle(null);
+      } else if (path === "/admin") {
+        setSelectedCategory("admin");
+        setActiveProductHandle(null);
       } else if (path.startsWith("/collection/")) {
         const cat = path.replace("/collection/", "");
         setSelectedCategory(cat);

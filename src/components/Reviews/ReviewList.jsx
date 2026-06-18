@@ -3,23 +3,51 @@ import { motion, AnimatePresence } from "motion/react";
 import StarRating from "./StarRating";
 import ReviewForm from "./ReviewForm";
 import { useReviews } from "../../hooks/useReviews";
-import { UserCircle2 } from "lucide-react";
+import { UserCircle2, Edit2 } from "lucide-react";
+import toast from "react-hot-toast";
 
-export default function ReviewList({ productId, user, onAuthRequired }) {
-  const { reviews, aggregate, isLoading, submitReview } = useReviews(productId);
+export default function ReviewList({ productId, productHandle, user, onAuthRequired }) {
+  const { reviews, aggregate, isLoading, submitReview, updateReview } = useReviews(productId);
+  
   const [isWriting, setIsWriting] = useState(false);
+  
+  // Edit State
+  const [editingId, setEditingId] = useState(null);
 
   const handleWriteReviewClick = () => {
     if (!user) {
-      if (onAuthRequired) onAuthRequired();
+      onAuthRequired();
       return;
     }
     setIsWriting(true);
   };
 
   const handleFormSubmit = async (data) => {
-    await submitReview({ ...data, name: user?.firstName || "Customer" });
-    setIsWriting(false);
+    try {
+      await submitReview({ 
+        ...data, 
+        user_id: user.id,
+        user_email: user.email,
+        user_name: user.firstName 
+          ? `${user.firstName} ${user.lastName || ''}`.trim() 
+          : "Customer",
+        productHandle
+      });
+      setIsWriting(false);
+      toast.success("Review submitted successfully");
+    } catch (err) {
+      toast.error(err.message || "Failed to submit review");
+    }
+  };
+
+  const handleEditSubmit = async (data) => {
+    try {
+      await updateReview(editingId, data);
+      setEditingId(null);
+      toast.success("Review updated successfully");
+    } catch (err) {
+      toast.error("Failed to update review");
+    }
   };
 
   if (isLoading) {
@@ -33,7 +61,7 @@ export default function ReviewList({ productId, user, onAuthRequired }) {
   const hasReviews = reviews && reviews.length > 0;
 
   return (
-    <div className="w-full font-poppins">
+    <div className="w-full font-poppins relative">
       <div className="flex flex-col md:flex-row gap-8 mb-10">
         {/* Aggregate Stats */}
         <div className="flex-1 bg-[#FAF9F6] border border-[#F0EAE1] rounded-3xl p-6 md:p-8 flex flex-col items-center justify-center text-center">
@@ -77,7 +105,7 @@ export default function ReviewList({ productId, user, onAuthRequired }) {
             onClick={handleWriteReviewClick}
             className="px-5 py-2 bg-[#1C1B19] hover:bg-[#C5A880] text-white text-[11px] font-bold uppercase tracking-widest rounded-full transition-colors shadow-sm cursor-pointer"
           >
-            Write a Review
+            {user ? "Write a Review" : "Sign in to Review"}
           </button>
         )}
       </div>
@@ -101,7 +129,7 @@ export default function ReviewList({ productId, user, onAuthRequired }) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-10%" }}
               transition={{ duration: 0.5, delay: idx * 0.1 }}
-              className="bg-white border border-[#F0EAE1] rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow"
+              className="bg-white border border-[#F0EAE1] rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow relative"
             >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-3">
@@ -109,20 +137,51 @@ export default function ReviewList({ productId, user, onAuthRequired }) {
                     <UserCircle2 size={24} />
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-sm font-bold text-stone-900">{review.name}</span>
-                    {review.verified && (
-                      <span className="text-[9px] text-[#C5A880] font-bold uppercase tracking-wider">
-                        Verified Buyer
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-stone-900">{review.name}</span>
+                      {review.is_edited && (
+                        <span className="text-[9px] text-stone-400 font-medium italic border border-stone-200 px-1.5 py-0.5 rounded-full">
+                          Edited
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-xs text-stone-400 font-sans">
+                      {review.date}
+                    </span>
                   </div>
                 </div>
-                <span className="text-xs text-stone-400 font-sans">{review.date}</span>
+
+                <div className="flex items-center gap-2">
+                  {/* Edit Button (Only for owner) */}
+                  {user && String(user.id) === String(review.user_id) && editingId !== review.id && (
+                    <button
+                      onClick={() => setEditingId(review.id)}
+                      className="p-1.5 text-stone-400 hover:text-[#C5A880] transition-colors bg-stone-50 rounded-full hover:bg-stone-100"
+                      title="Edit Review"
+                    >
+                      <Edit2 size={14} />
+                    </button>
+                  )}
+                </div>
               </div>
-              <StarRating rating={review.rating} size="sm" />
-              <p className="text-[13.5px] font-sans text-stone-700 mt-3 leading-relaxed">
-                {review.text}
-              </p>
+
+              {editingId === review.id ? (
+                <div className="mt-4">
+                  <ReviewForm 
+                    initialData={{ rating: review.rating, text: review.text }}
+                    isEdit={true}
+                    onCancel={() => setEditingId(null)}
+                    onSubmitReview={handleEditSubmit}
+                  />
+                </div>
+              ) : (
+                <>
+                  <StarRating rating={review.rating} size="sm" />
+                  <p className="text-[13.5px] font-sans text-stone-700 mt-3 leading-relaxed whitespace-pre-wrap">
+                    {review.text}
+                  </p>
+                </>
+              )}
             </motion.div>
           ))
         )}

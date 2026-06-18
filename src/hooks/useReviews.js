@@ -45,12 +45,36 @@ export function useReviews(productId) {
     }
   };
 
+  const updateReview = async (reviewId, updates) => {
+    try {
+      await reviewService.updateReview(reviewId, updates);
+      await fetchReviews(); // Refetch to update UI
+      return true;
+    } catch (err) {
+      console.error("Failed to update review:", err);
+      throw err;
+    }
+  };
+
+  const deleteReview = async (reviewId) => {
+    try {
+      await reviewService.deleteReview(reviewId);
+      await fetchReviews(); // Refetch to update UI
+      return true;
+    } catch (err) {
+      console.error("Failed to delete review:", err);
+      throw err;
+    }
+  };
+
   return {
     reviews,
     aggregate,
     isLoading,
     error,
     submitReview,
+    updateReview,
+    deleteReview,
     refreshReviews: fetchReviews
   };
 }

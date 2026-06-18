@@ -20,6 +20,7 @@ import {
 } from "motion/react";
 import InamLogo from "../InamLogo";
 import { useProducts } from "../../hooks/useProducts";
+import { useSupabaseAuth } from "../../hooks/useSupabaseAuth";
 
 const NAV_STRUCTURE = [
   { label: "Home", id: "all", hasChildren: false },
@@ -268,6 +269,20 @@ export default function Navbar({
   onSearchChange,
 }) {
   const { products } = useProducts();
+  const { isAdmin } = useSupabaseAuth();
+
+  const dynamicNavStructure = React.useMemo(() => {
+    if (isAdmin) {
+      const contactIndex = NAV_STRUCTURE.findIndex(item => item.id === "contact");
+      if (contactIndex !== -1) {
+        const updatedNav = [...NAV_STRUCTURE];
+        updatedNav.splice(contactIndex + 1, 0, { label: "Reviews", id: "admin-reviews", hasChildren: false });
+        return updatedNav;
+      }
+      return [...NAV_STRUCTURE, { label: "Reviews", id: "admin-reviews", hasChildren: false }];
+    }
+    return NAV_STRUCTURE;
+  }, [isAdmin]);
 
   // Local static search suggestion logic
   const searchResults = React.useMemo(() => {
@@ -405,9 +420,6 @@ export default function Navbar({
       {/* 2. MAIN BRAND HEADER & CATEGORIES */}
       <div className="relative bg-white w-full rounded-t-[24px] md:rounded-t-[28px] border-b border-[#F0EAE1] pb-1 transition-shadow duration-300">
         <div className="max-w-[1400px] mx-auto px-4 md:px-10 py-1.5 md:py-2 flex items-center justify-between">
-          {/* ==================================================== */}
-          {/* A. DESKTOP HEADER VIEW (lg:flex, hidden on mobile) */}
-          {/* ==================================================== */}
           <div className="hidden lg:flex items-center gap-4 w-1/4 relative z-50">
             <div
               className={`relative flex items-center transition-all duration-500 ease-out ${
@@ -421,7 +433,6 @@ export default function Navbar({
               >
                 <Search className="w-[18px] h-[18px] stroke-[2]" />
               </MagneticIcon>
-
               <input
                 type="text"
                 value={searchTerm}
@@ -434,7 +445,6 @@ export default function Navbar({
                     : "pl-0 pr-0 opacity-0 pointer-events-none border-transparent"
                 }`}
               />
-
               {(showSearchInput || searchTerm) && (
                 <button
                   onClick={() => {
@@ -446,82 +456,8 @@ export default function Navbar({
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
-
-              {/* LIVE SEARCH DROPDOWN */}
-              <AnimatePresence>
-                {showSearchInput && searchTerm.length > 1 && (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.25, ease: "easeOut" }}
-                    className="absolute top-[125%] left-0 w-[420px] bg-white rounded-3xl shadow-[0_20px_50px_rgba(28,27,25,0.15)] border border-stone-100/80 overflow-hidden font-poppins"
-                  >
-                    <div className="p-5 flex flex-col gap-4 text-left">
-                      <div>
-                        <span className="text-[9px] font-poppins tracking-[0.2em] uppercase text-[#C5A880] font-black block mb-3.5">
-                          MATCHING FABRIC SPECIMENS
-                        </span>
-                        <motion.div
-                          initial="hidden"
-                          animate="visible"
-                          variants={{
-                            hidden: { opacity: 0 },
-                            visible: {
-                              opacity: 1,
-                              transition: { staggerChildren: 0.05 }
-                            }
-                          }}
-                          className="flex flex-col gap-3 max-h-[350px] overflow-y-auto pr-1"
-                        >
-                          {searchResults
-                            .slice(0, 5)
-                            .map((prod) => (
-                              <motion.div
-                                variants={{
-                                  hidden: { opacity: 0, y: 10 },
-                                  visible: { opacity: 1, y: 0, transition: { duration: 0.3 } }
-                                }}
-                                whileHover={{ x: 6, backgroundColor: "#FAF9F6" }}
-                                key={prod.id}
-                                className="flex items-center gap-4.5 p-2.5 border border-transparent rounded-2xl cursor-pointer transition-all duration-200"
-                                onClick={() => {
-                                  onSearchChange(prod.name);
-                                  setShowSearchInput(false);
-                                }}
-                              >
-                                <img
-                                  src={prod.image}
-                                  alt={prod.name}
-                                  className="w-12 h-15 object-cover rounded-xl shadow-sm bg-stone-50 border border-stone-100"
-                                />
-                                <div className="flex flex-col flex-1 min-w-0">
-                                  <span className="text-[8.5px] font-poppins text-[#C5A880] tracking-wider uppercase font-bold mb-0.5 block">
-                                    {prod.category} COLLECTION
-                                  </span>
-                                  <span className="text-xs font-poppins font-bold text-stone-900 leading-snug truncate">
-                                    {prod.name}
-                                  </span>
-                                  <span className="text-[10px] font-poppins text-stone-550 mt-1 font-semibold">
-                                    Rs. {prod.price.toLocaleString()}
-                                  </span>
-                                </div>
-                              </motion.div>
-                            ))}
-                          {searchResults.length === 0 && (
-                            <div className="text-center py-8 text-stone-400 font-sans font-light text-xs">
-                              No matching luxury specimens found.
-                            </div>
-                          )}
-                        </motion.div>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
             </div>
           </div>
-
           <div className="hidden lg:flex justify-center w-2/4 text-center">
             <button
               onClick={() => handleCategoryNav("all")}
@@ -535,7 +471,6 @@ export default function Navbar({
               />
             </button>
           </div>
-
           <div className="hidden lg:flex items-center justify-end gap-3 w-1/4">
             <MagneticIcon onClick={onOpenProfile} ariaLabel="Account">
               <User className="w-[21px] h-[21px] stroke-[1.5]" />
@@ -567,10 +502,6 @@ export default function Navbar({
               <ShoppingCart className="w-[21px] h-[21px] stroke-[1.5]" />
             </MagneticIcon>
           </div>
-
-          {/* ==================================================== */}
-          {/* B. MOBILE & TABLET HEADER VIEW */}
-          {/* ==================================================== */}
           <div className="flex lg:hidden items-center gap-2.5 w-1/4">
             <button
               onClick={handleOpenResponsiveMenu}
@@ -586,7 +517,6 @@ export default function Navbar({
               <Search className="w-[22px] h-[22px] stroke-[1.6]" />
             </MagneticIcon>
           </div>
-
           <div className="flex lg:hidden justify-center w-2/4 text-center">
             <button
               onClick={() => handleCategoryNav("all")}
@@ -600,7 +530,6 @@ export default function Navbar({
               />
             </button>
           </div>
-
           <div className="flex lg:hidden items-center justify-end gap-2.5 w-1/4">
             <MagneticIcon
               onClick={onOpenWishlist}
@@ -631,9 +560,6 @@ export default function Navbar({
           </div>
         </div>
 
-        {/* C. MOBILE SEARCH SLOT (Replaced with Bottom Sheet) */}
-
-        {/* D. DESKTOP CATEGORY TAB BAR (With bottom-up premium rising backdrop animation) */}
         <div className="hidden lg:block w-full border-t border-neutral-100/90 pt-2 mt-0.5">
           <motion.nav 
             initial="hidden"
@@ -644,17 +570,14 @@ export default function Navbar({
             }}
             className="max-w-[1400px] mx-auto px-8 flex flex-wrap justify-center items-center gap-x-1 gap-y-2 relative"
           >
-            {NAV_STRUCTURE.map((item) => {
+            {dynamicNavStructure.map((item) => {
               const hasChildren = item.hasChildren;
               const isHovered = hoveredId === item.id;
               const isOpen = dropdownOpenId === item.id;
-
               const isActive =
                 (item.id === "all" && selectedCategory === "all") ||
-                (item.id === "shop_by_collection" &&
-                  selectedCategory.startsWith("col_")) ||
-                (item.id === "unstitched" &&
-                  selectedCategory.startsWith("unstitched_")) ||
+                (item.id === "shop_by_collection" && selectedCategory.startsWith("col_")) ||
+                (item.id === "unstitched" && selectedCategory.startsWith("unstitched_")) ||
                 item.id === selectedCategory;
 
               return (
@@ -674,10 +597,13 @@ export default function Navbar({
                     if (hasChildren) setDropdownOpenId(null);
                   }}
                 >
-                  {/* Clean text button with overflow-hidden mask to clip the bottom-up rising background */}
-                  {/* Clean text button with overflow-hidden mask to clip the bottom-up rising background */}
                   <button
                     onClick={() => {
+                      if (item.id === "admin-reviews") {
+                        window.history.pushState({}, "", "/admin/reviews");
+                        window.dispatchEvent(new PopStateEvent("popstate"));
+                        return;
+                      }
                       if (item.id === "contact") {
                         handleCategoryNav("contact");
                       } else if (!hasChildren) {
