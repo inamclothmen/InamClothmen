@@ -4,7 +4,7 @@ import FAQSection from "./FAQSection";
 import { motion } from "motion/react";
 import toast from "react-hot-toast";
 
-const FormInput = ({ label, type = "text", required = false, placeholder }) => {
+const FormInput = ({ label, type = "text", required = false, placeholder, value, onChange, name }) => {
   const [isFocused, setIsFocused] = useState(false);
   return (
     <div className="flex flex-col gap-2 relative">
@@ -13,8 +13,11 @@ const FormInput = ({ label, type = "text", required = false, placeholder }) => {
       </label>
       <input
         type={type}
+        name={name}
         required={required}
         placeholder={placeholder}
+        value={value}
+        onChange={onChange}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         className="border-b border-stone-300 py-2 bg-transparent focus:outline-none font-sans text-sm transition-colors text-stone-900"
@@ -29,7 +32,7 @@ const FormInput = ({ label, type = "text", required = false, placeholder }) => {
   );
 };
 
-const FormTextarea = ({ label, required = false, placeholder, rows = 4 }) => {
+const FormTextarea = ({ label, required = false, placeholder, rows = 4, value, onChange, name }) => {
   const [isFocused, setIsFocused] = useState(false);
   return (
     <div className="flex flex-col gap-2 relative">
@@ -37,9 +40,12 @@ const FormTextarea = ({ label, required = false, placeholder, rows = 4 }) => {
         {label}
       </label>
       <textarea
+        name={name}
         required={required}
         placeholder={placeholder}
         rows={rows}
+        value={value}
+        onChange={onChange}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         className="border-b border-stone-300 py-2 bg-transparent focus:outline-none font-sans text-sm transition-colors resize-none text-stone-900"
@@ -55,11 +61,74 @@ const FormTextarea = ({ label, required = false, placeholder, rows = 4 }) => {
 };
 
 export default function ContactPage() {
-  const handleContactSubmit = (e) => {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    subject: '',
+    message: ''
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleContactSubmit = async (e) => {
     e.preventDefault();
-    toast.success(
-      "Message sent successfully. Our team will contact you shortly.",
-    );
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    const loadingToast = toast.loading("Sending your message...");
+
+    try {
+      // Use Vercel Serverless Function endpoint
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          message: `[Subject: ${formData.subject}]\n\n${formData.message}`,
+        }),
+      });
+
+      console.log("API Status:", response.status);
+      const rawText = await response.clone().text();
+      console.log("API Response Text:", rawText);
+
+      let data;
+      try {
+        data = await response.json();
+      } catch (e) {
+        throw new Error(`API returned non-JSON response: ${rawText.substring(0, 50)}...`);
+      }
+
+      if (!response.ok) {
+        throw new Error(data.error || data.message || 'Failed to send message.');
+      }
+
+      toast.success("Thank you. Your message has been sent successfully.", { id: loadingToast });
+      
+      // Clear form
+      setFormData({
+        name: '',
+        email: '',
+        phone: '',
+        subject: '',
+        message: ''
+      });
+      
+    } catch (error) {
+      console.error("Submission error:", error);
+      toast.error(error.message || "Failed to send message. Please try again later.", { id: loadingToast });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -184,10 +253,20 @@ export default function ContactPage() {
           </h2>
           <form onSubmit={handleContactSubmit} className="flex flex-col gap-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormInput label="Full Name" required placeholder="John Doe" />
+              <FormInput 
+                label="Full Name" 
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                required 
+                placeholder="John Doe" 
+              />
               <FormInput
                 label="Email Address"
+                name="email"
                 type="email"
+                value={formData.email}
+                onChange={handleChange}
                 required
                 placeholder="john@example.com"
               />
@@ -195,22 +274,36 @@ export default function ContactPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormInput
                 label="Phone Number"
+                name="phone"
                 type="tel"
+                value={formData.phone}
+                onChange={handleChange}
                 placeholder="+91 9XX XXXXXXX"
               />
-              <FormInput label="Subject" required placeholder="Order Inquiry" />
+              <FormInput 
+                label="Subject" 
+                name="subject"
+                value={formData.subject}
+                onChange={handleChange}
+                required 
+                placeholder="Order Inquiry" 
+              />
             </div>
             <FormTextarea
               label="Your Message"
+              name="message"
+              value={formData.message}
+              onChange={handleChange}
               required
               placeholder="How can we help you?"
             />
             <button
               type="submit"
-              className="mt-4 bg-[#1C1B19] hover:bg-[#C5A880] text-white py-4 px-8 rounded-full font-poppins text-xs font-bold tracking-widest uppercase transition-all duration-300 flex items-center justify-center gap-2 self-center shadow-lg hover:shadow-xl hover:scale-102 active:scale-98 outline-none cursor-pointer"
+              disabled={isSubmitting}
+              className={`mt-4 bg-[#1C1B19] hover:bg-[#C5A880] text-white py-4 px-8 rounded-full font-poppins text-xs font-bold tracking-widest uppercase transition-all duration-300 flex items-center justify-center gap-2 self-center shadow-lg hover:shadow-xl hover:scale-102 active:scale-98 outline-none cursor-pointer ${isSubmitting ? 'opacity-70 pointer-events-none' : ''}`}
             >
-              <Send size={14} />
-              Submit Inquiry
+              <Send size={14} className={isSubmitting ? 'animate-pulse' : ''} />
+              {isSubmitting ? 'Sending...' : 'Submit Inquiry'}
             </button>
           </form>
         </motion.div>
