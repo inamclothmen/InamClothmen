@@ -46,6 +46,9 @@ export const createCart = async (buyerIdentityData = null, lines = null) => {
   if (lines) {
     input.lines = lines;
   }
+  
+  console.log("Cart Create Input:", input);
+  
   const data = await shopifyFetch({
     query: CREATE_CART,
     variables: { input }

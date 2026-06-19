@@ -1,4 +1,4 @@
-import { createCart } from "../services/cart";
+import { createCart, addToCart as apiAddToCart } from "../services/cart";
 
 export const useAppHandlers = ({
   setActiveProductHandle,
@@ -91,8 +91,17 @@ export const useAppHandlers = ({
 
   const handleBuyNowWrapper = async (product, quantity, color, size) => {
     try {
-      if (!product) return;
+      if (!product) {
+        triggerToast("Product data is missing.");
+        return;
+      }
       
+      console.log("=== BUY NOW DEBUG ===");
+      console.log("Product:", product);
+      console.log("Selected Size:", size);
+      console.log("Selected Color:", color);
+      console.log("Available Variants:", product.variants);
+
       let variantId = product.variants?.[0]?.id || product.variantId;
       
       if (product.variants && product.variants.length > 0) {
@@ -113,32 +122,56 @@ export const useAppHandlers = ({
         
         if (exactMatch) {
           variantId = exactMatch.id;
+        } else if (!variantId) {
+           variantId = product.variants[0].id; // Fallback to first variant
         }
       }
 
+      console.log("Resolved Variant ID:", variantId);
+
       if (!variantId) {
-        triggerToast("Selected variant is currently unavailable.");
+        console.error("Variant ID resolution failed.");
+        triggerToast(`Variant not found for selected size: ${size || 'default'} or color: ${color?.name || 'default'}`);
         return;
       }
 
       triggerToast("Preparing your checkout session...", { duration: 2000 });
 
-      const token = localStorage.getItem("inam_shopify_customer_token");
-      const lines = [{ merchandiseId: variantId, quantity: quantity || 1 }];
+      let token = localStorage.getItem("inam_shopify_customer_token");
+      if (token === "null" || token === "undefined") {
+        token = null;
+      }
       
-      const newCart = await createCart(token, lines);
+      console.log("Buy Now Quantity:", quantity || 1);
       
-      console.log("Cart Create Response:", newCart);
-      console.log("Checkout URL:", newCart?.checkoutUrl);
+      // 1. Create empty checkout session
+      const newCart = await createCart(token);
+      console.log("Empty Cart Create Response:", newCart);
+      
+      if (!newCart || !newCart.id) {
+        throw new Error(newCart?.userErrors?.[0]?.message || "Cart create failed. Shopify returned null.");
+      }
+      
+      // 2. Add line item to the newly created cart
+      console.log("Attempting to apiAddToCart with Cart ID:", newCart.id, "Variant ID:", variantId);
+      const updatedCart = await apiAddToCart(newCart.id, variantId, quantity || 1);
+      
+      console.log("Add To Cart (Lines) Response:", updatedCart);
+      if (updatedCart?.userErrors && updatedCart.userErrors.length > 0) {
+        console.log("User Errors:", updatedCart.userErrors);
+        throw new Error(`Shopify API error: ${updatedCart.userErrors[0].message}`);
+      }
 
-      if (newCart && newCart.checkoutUrl) {
-        window.location.href = newCart.checkoutUrl;
+      console.log("Checkout URL:", updatedCart?.checkoutUrl);
+
+      if (updatedCart && updatedCart.checkoutUrl) {
+        window.location.href = updatedCart.checkoutUrl;
       } else {
-        triggerToast("Unable to create checkout session. Please try again.");
+        throw new Error("checkoutUrl missing from Shopify response.");
       }
     } catch(err) {
-      console.error("Buy Now Error:", err);
-      triggerToast(`✕ Failed to process buy now for ${product?.name || 'item'}.`);
+      console.error("Buy Now Error Trace:", err);
+      triggerToast(err.message || "Failed to process buy now.");
     }
   };
 
