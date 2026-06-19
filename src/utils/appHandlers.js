@@ -1,3 +1,5 @@
+import { createCart } from "../services/cart";
+
 export const useAppHandlers = ({
   setActiveProductHandle,
   setSelectedCategory,
@@ -87,26 +89,52 @@ export const useAppHandlers = ({
     }
   };
 
-  const handleBuyNowWrapper = async (product, quantity, color) => {
+  const handleBuyNowWrapper = async (product, quantity, color, size) => {
     try {
-      const buyNowItem = { product, quantity, color };
-      localStorage.setItem("inam_buy_now_item", JSON.stringify(buyNowItem));
-      localStorage.setItem("inam_checkout_source", "buy_now");
+      if (!product) return;
       
-      if (!isLoggedIn) {
-        localStorage.setItem("inam_pending_checkout", "buy_now");
-        setIsLoginModalOpen(true);
-        triggerToast("Please login to continue checkout.");
+      let variantId = product.variants?.[0]?.id || product.variantId;
+      
+      if (product.variants && product.variants.length > 0) {
+        const exactMatch = product.variants.find(v => {
+          let matches = true;
+          if (v.selectedOptions) {
+            const sizeOpt = v.selectedOptions.find(o => o.name.toLowerCase() === 'size');
+            if (sizeOpt && sizeOpt.value !== size) matches = false;
+            
+            const colorOpt = v.selectedOptions.find(o => o.name.toLowerCase() === 'color' || o.name.toLowerCase() === 'colour');
+            if (colorOpt && color && colorOpt.value !== color.name) matches = false;
+          } else if (v.title) {
+            if (size && !v.title.includes(size)) matches = false;
+            if (color && color.name && !v.title.includes(color.name)) matches = false;
+          }
+          return matches;
+        });
+        
+        if (exactMatch) {
+          variantId = exactMatch.id;
+        }
+      }
+
+      if (!variantId) {
+        triggerToast("Selected variant is currently unavailable.");
         return;
       }
+
+      triggerToast("Preparing your checkout session...", { duration: 2000 });
+
+      const token = localStorage.getItem("inam_shopify_customer_token");
+      const lines = [{ merchandiseId: variantId, quantity: quantity || 1 }];
       
-      setActiveProductHandle(null);
-      setSelectedCategory("checkout");
-      window.history.pushState(null, "", "/checkout");
-      window.dispatchEvent(new Event("popstate"));
-      window.scrollTo(0, 0);
+      const newCart = await createCart(token, lines);
+      
+      if (newCart && newCart.checkoutUrl) {
+        window.location.href = newCart.checkoutUrl;
+      } else {
+        triggerToast("Failed to create checkout session.");
+      }
     } catch(err) {
-      triggerToast(`✕ Failed to process buy now for ${product.name}.`);
+      triggerToast(`✕ Failed to process buy now for ${product?.name || 'item'}.`);
     }
   };
 

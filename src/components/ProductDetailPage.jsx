@@ -464,7 +464,7 @@ export default function ProductDetailPage({
               whileTap={{ scale: 0.99 }}
               onClick={() => {
                 if (onBuyNow) {
-                  onBuyNow(product, orderQty, selectedCol);
+                  onBuyNow(product, orderQty, selectedCol, selectedSize);
                 }
               }}
               className="w-full py-3 bg-white text-[#1C1B19] border border-[#1C1B19] hover:bg-[#1C1B19] hover:text-white font-poppins text-xs font-bold tracking-widest transition-all rounded-full shadow-sm hover:shadow-md outline-none cursor-pointer"
