@@ -11,7 +11,7 @@ export default async function handler(req, res) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.error("Missing RESEND_API_KEY environment variable");
-    return res.status(500).json({ error: 'Email service is not configured. Missing API key.' });
+    return res.status(500).json({ success: false, message: 'Email service unavailable' });
   }
 
   const resend = new Resend(apiKey);
@@ -55,7 +55,7 @@ export default async function handler(req, res) {
       replyTo: email,
     };
 
-    console.log("Dispatching email with payload:", {
+    console.log("RESEND REQUEST PAYLOAD:", {
       from: payload.from,
       to: payload.to,
       subject: payload.subject
@@ -70,12 +70,12 @@ export default async function handler(req, res) {
 
     if (data.error) {
       console.log("RESEND ERROR:", data.error);
-      return res.status(500).json({ error: data.error.message });
+      return res.status(500).json({ success: false, message: data.error.message || 'Email delivery failed' });
     }
 
     return res.status(200).json({ success: true, data });
   } catch (error) {
     console.error("Server Error:", error);
-    return res.status(500).json({ error: 'Internal Server Error' });
+    return res.status(500).json({ success: false, message: 'Internal Server Error' });
   }
 }
