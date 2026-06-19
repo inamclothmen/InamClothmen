@@ -128,12 +128,16 @@ export const useAppHandlers = ({
       
       const newCart = await createCart(token, lines);
       
+      console.log("Cart Create Response:", newCart);
+      console.log("Checkout URL:", newCart?.checkoutUrl);
+
       if (newCart && newCart.checkoutUrl) {
         window.location.href = newCart.checkoutUrl;
       } else {
-        triggerToast("Failed to create checkout session.");
+        triggerToast("Unable to create checkout session. Please try again.");
       }
     } catch(err) {
+      console.error("Buy Now Error:", err);
       triggerToast(`✕ Failed to process buy now for ${product?.name || 'item'}.`);
     }
   };
