@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowUpRight } from "lucide-react";
+import { motion } from "motion/react";
 
 export default function CategoryTiles({ onSelectCategory }) {
   const tiles = [
@@ -34,10 +35,10 @@ export default function CategoryTiles({ onSelectCategory }) {
     {
       id: "stitched",
       categoryTarget: "stitched",
-      image: "https://images.unsplash.com/photo-1597983073493-88cd35cf93b0?q=80&w=600&auto=format&fit=crop",
-      title: "Stitched Shalwar Kameez",
+      image: "/images/banners/Boutique_Work_result.webp",
+      title: "Stitched Collection",
       count: "63",
-      subtitle: "Faysal Quraishi Collection",
+      subtitle: "Kurta Pajama, Shalwar & Waistcoats",
       cols: "md:col-span-1 md:row-span-1"
     },
     {
@@ -77,25 +78,44 @@ export default function CategoryTiles({ onSelectCategory }) {
 
         {/* 6-Card Category Grid Board matching exact layout proportions */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[280px] md:auto-rows-[250px]">
-          {tiles.map((tile) => (
-            <button
+          {tiles.map((tile, idx) => (
+            <motion.button
               key={tile.id}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 1.0, delay: idx * 0.12, ease: [0.23, 1, 0.32, 1] }}
+              whileHover={{
+                y: -4,
+                boxShadow: "0 15px 35px rgba(28,27,25,0.08)",
+                transition: { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }
+              }}
               onClick={() => {
                 onSelectCategory(tile.categoryTarget);
               }}
-              className={`group relative overflow-hidden rounded-none text-left cursor-pointer border border-[#F0EAE1]/80 shadow-none transition-all duration-500 hover:border-[#1C1B19] ${tile.cols}`}
+              className={`group relative overflow-hidden rounded-none text-left cursor-pointer border border-[#F0EAE1]/80 shadow-none transition-colors duration-400 hover:border-[#1C1B19] ${tile.cols}`}
               id={`category-tile-btn-${tile.id}`}
             >
               {/* Cover Photo */}
-              <div className="absolute inset-0 z-0">
-                <img
+              <div className="absolute inset-0 z-0 overflow-hidden">
+                <motion.img
                   src={tile.image}
                   alt={tile.title}
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover object-top transition-transform duration-700 ease-out scale-100 group-hover:scale-108"
+                  initial={{ scale: 1.1 }}
+                  whileInView={{ scale: 1 }}
+                  whileHover={{ scale: 1.03, filter: "brightness(1.03)" }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{
+                    scale: { duration: 1.0, delay: idx * 0.12, ease: [0.23, 1, 0.32, 1] },
+                    filter: { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] },
+                    default: { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }
+                  }}
+                  style={{ willChange: "transform, filter" }}
+                  className="w-full h-full object-cover object-top"
                 />
                 {/* Subtle dark gradient overlay so text reads perfectly */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent transition-opacity duration-300 group-hover:via-black/55"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent transition-opacity duration-300 group-hover:via-black/55 pointer-events-none"></div>
               </div>
 
               {/* Text Layout Inside Tile Overlay */}
@@ -128,9 +148,9 @@ export default function CategoryTiles({ onSelectCategory }) {
               </div>
 
               {/* Elegant golden side borders on hover */}
-              <span className="absolute top-0 right-0 w-[3px] h-0 bg-[#C5A880] transition-all duration-300 group-hover:h-full"></span>
-              <span className="absolute bottom-0 left-0 w-0 h-[3px] bg-[#C5A880] transition-all duration-300 group-hover:w-full"></span>
-            </button>
+              <span className="absolute top-0 right-0 w-[3px] h-0 bg-[#C5A880] transition-all duration-300 group-hover:h-full pointer-events-none"></span>
+              <span className="absolute bottom-0 left-0 w-0 h-[3px] bg-[#C5A880] transition-all duration-300 group-hover:w-full pointer-events-none"></span>
+            </motion.button>
           ))}
         </div>
       </div>

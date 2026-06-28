@@ -117,7 +117,10 @@ export default function Catalog({
       const searchMatch =
         !keyword ||
         (product.name && product.name.toLowerCase().includes(keyword)) ||
-        (product.category && product.category.toLowerCase().includes(keyword));
+        (product.category && product.category.toLowerCase().includes(keyword)) ||
+        (product.subcategory && product.subcategory.toLowerCase().includes(keyword)) ||
+        (product.tags && product.tags.some(t => t.toLowerCase().includes(keyword))) ||
+        (product.description && product.description.toLowerCase().includes(keyword));
 
       return (
         priceMatch &&
@@ -192,32 +195,88 @@ export default function Catalog({
     >
       {/* 1. HERO BANNER */}
       {!(searchTerm && searchTerm.trim() !== "") && (
-      <div className="relative w-full h-[260px] sm:h-[280px] md:h-[320px] lg:h-[500px] xl:h-[600px] bg-[#1C1B19] overflow-hidden select-none flex items-center">
-        {/* Background Image */}
-        <div className="absolute inset-0 z-0">
-          <img
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
+        className="relative w-full h-[260px] sm:h-[280px] md:h-[320px] lg:h-[500px] xl:h-[600px] bg-[#1C1B19] overflow-hidden select-none flex items-center group"
+      >
+        {/* Background Image with Premium Apple/Nike Entrance */}
+        <div className="absolute inset-0 z-0 overflow-hidden">
+          <motion.img
             src={currentHero.image}
             alt={currentHero.title}
+            initial={{ scale: 1.15, opacity: 0, filter: "blur(6px)" }}
+            animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
+            whileHover={{ scale: 1.03, filter: "brightness(1.03)" }}
+            transition={{
+              scale: { duration: 1.4, ease: [0.23, 1, 0.32, 1] },
+              opacity: { duration: 1.4, ease: [0.23, 1, 0.32, 1] },
+              filter: { duration: 1.4, ease: [0.23, 1, 0.32, 1] },
+              default: { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }
+            }}
+            style={{ willChange: "transform, opacity, filter" }}
             className="w-full h-full object-cover object-[70%_center]"
           />
 
           {/* Soft Luxury Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/10 to-black/40"></div>
+          {selectedCategory !== "sale-discount" && (
+            <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/15 to-black/50 pointer-events-none"></div>
+          )}
         </div>
 
-        {/* Content */}
-        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 text-center text-white w-full flex flex-col items-center">
-          <span className="text-[10px] md:text-xs font-poppins tracking-[0.3em] text-[#C5A880] font-black uppercase mb-3 block">
-            CURATED SELECTION
-          </span>
+        {/* Content Staggered Reveal on Page Load */}
+        {selectedCategory !== "sale-discount" && (
+          <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 text-center text-white w-full flex flex-col items-center pointer-events-auto">
+            {/* Breadcrumbs */}
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="flex items-center justify-center gap-2 text-[11px] md:text-xs font-poppins text-stone-300 mb-3 tracking-wider uppercase"
+            >
+              <button onClick={() => onSelectCategory && onSelectCategory("all")} className="hover:text-white transition-colors cursor-pointer bg-transparent border-none p-0">Home</button>
+              <span>&gt;</span>
+              {["kurta-pajama", "kurta-shalwar", "waistcoat"].includes(selectedCategory) ? (
+                <>
+                  <button onClick={() => onSelectCategory && onSelectCategory("stitched")} className="hover:text-white transition-colors cursor-pointer bg-transparent border-none p-0">Stitched</button>
+                  <span>&gt;</span>
+                  <span className="text-[#C5A880] font-semibold">{currentHero.title}</span>
+                </>
+              ) : selectedCategory === "stitched" ? (
+                <span className="text-[#C5A880] font-semibold">Stitched</span>
+              ) : (
+                <span className="text-[#C5A880] font-semibold">{currentHero.title}</span>
+              )}
+            </motion.div>
 
-          <h1 className="font-poppins text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-medium tracking-tight mb-5 text-white">
-            {currentHero.title}
-          </h1>
+            <motion.span
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.3, ease: [0.23, 1, 0.32, 1] }}
+              className="text-[10px] md:text-xs font-poppins tracking-[0.3em] text-[#C5A880] font-black uppercase mb-3 block"
+            >
+              CURATED SELECTION
+            </motion.span>
 
-          <div className="w-16 h-[2px] bg-[#C5A880] mb-5"></div>
-        </div>
-      </div>
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.4, ease: [0.23, 1, 0.32, 1] }}
+              className="font-poppins text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-medium tracking-tight mb-5 text-white drop-shadow-lg"
+            >
+              {currentHero.title}
+            </motion.h1>
+
+            <motion.div
+              initial={{ scaleX: 0, opacity: 0 }}
+              animate={{ scaleX: 1, opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.5, ease: [0.23, 1, 0.32, 1] }}
+              className="w-16 h-[2px] bg-[#C5A880] mb-5 origin-center shadow-[0_0_10px_#C5A880]"
+            ></motion.div>
+          </div>
+        )}
+      </motion.div>
       )}
 
       <section
@@ -355,7 +414,7 @@ export default function Catalog({
           )}
 
           {/* COLLECTION DESCRIPTION */}
-          {currentHero.desc && (
+          {currentHero.desc && selectedCategory !== "sale-discount" && (
             <div className="mt-16 pt-10 border-t border-[#F0EAE1] max-w-4xl mx-auto text-center">
               <h3 className="font-poppins text-xl font-bold text-[#1C1B19] mb-4">
                 About {currentHero.title}
@@ -363,6 +422,45 @@ export default function Catalog({
               <p className="text-sm font-sans text-[#666666] leading-relaxed">
                 {currentHero.desc}
               </p>
+            </div>
+          )}
+
+          {/* RELATED COLLECTIONS */}
+          {["stitched", "kurta-pajama", "kurta-shalwar", "waistcoat"].includes(selectedCategory) && (
+            <div className="mt-16 pt-10 border-t border-[#F0EAE1] max-w-5xl mx-auto text-center">
+              <span className="text-[10px] font-poppins tracking-[0.25em] text-[#C5A880] font-bold uppercase block mb-2">
+                EXPLORE MORE
+              </span>
+              <h3 className="font-poppins text-xl md:text-2xl font-bold text-[#1C1B19] mb-6">
+                Related Stitched Collections
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {[
+                  { label: "Kurta Pajama", handle: "kurta-pajama", desc: "Egyptian Cotton & Luxury Weaves" },
+                  { label: "Kurta Shalwar", handle: "kurta-shalwar", desc: "Artisanal Tailored Suits" },
+                  { label: "Waistcoat", handle: "waistcoat", desc: "Bespoke Structured Elegance" },
+                ]
+                  .filter((item) => selectedCategory === "stitched" || item.handle !== selectedCategory)
+                  .map((item) => (
+                    <button
+                      key={item.handle}
+                      onClick={() => onSelectCategory && onSelectCategory(item.handle)}
+                      className="group p-6 bg-stone-50 border border-stone-200/80 rounded-xl hover:border-[#C5A880] hover:shadow-lg transition-all duration-300 text-left cursor-pointer flex flex-col justify-between"
+                    >
+                      <div>
+                        <h4 className="font-poppins text-base font-bold text-stone-800 group-hover:text-[#C5A880] transition-colors mb-1">
+                          {item.label}
+                        </h4>
+                        <p className="font-sans text-xs text-stone-500">
+                          {item.desc}
+                        </p>
+                      </div>
+                      <span className="mt-4 text-[11px] font-poppins font-semibold text-[#C5A880] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                        Explore Collection &rarr;
+                      </span>
+                    </button>
+                  ))}
+              </div>
             </div>
           )}
         </div>
@@ -381,7 +479,7 @@ export default function Catalog({
       />
 
       {/* GLOBAL FAQ INTEGRATION */}
-      <FAQSection />
+      <FAQSection selectedCategory={selectedCategory} />
     </div>
   );
 }

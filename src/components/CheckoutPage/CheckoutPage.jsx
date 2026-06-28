@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { ChevronRight, ShieldCheck, CreditCard, Wallet, Banknote, Truck } from "lucide-react";
 import { useCustomer } from "../../hooks/useCustomer";
 import { useCart } from "../../hooks/useCart";
-import { createCart } from "../../services/cart";
+import { createCart, getShopPrimaryDomain } from "../../services/cart";
 
 export default function CheckoutPage() {
   const { customer } = useCustomer();
@@ -105,6 +105,14 @@ export default function CheckoutPage() {
           } else {
             throw new Error("Global cart checkout URL not ready.");
           }
+        }
+        // Dynamically fetch Shopify primary domain to override origin-based checkoutUrl host
+        const shopDomain = await getShopPrimaryDomain();
+        if (shopDomain) {
+          const checkoutUrlObj = new URL(redirectUrl);
+          const shopDomainObj = new URL(shopDomain.startsWith('http') ? shopDomain : `https://${shopDomain}`);
+          checkoutUrlObj.hostname = shopDomainObj.hostname;
+          redirectUrl = checkoutUrlObj.toString();
         }
 
         // Prefill checkout with the captured details
@@ -484,7 +492,7 @@ export default function CheckoutPage() {
               )}
             </div>
 
-            <div className="flex gap-3 my-6">
+            {/* <div className="flex gap-3 my-6 ">
               <input 
                 type="text" 
                 placeholder="Discount code" 
@@ -493,7 +501,7 @@ export default function CheckoutPage() {
               <button className="bg-stone-200 text-stone-600 px-6 py-3 rounded-md text-sm font-semibold tracking-wider hover:bg-stone-300 transition-colors">
                 Apply
               </button>
-            </div>
+            </div> */}
 
             <div className="flex flex-col gap-3 py-6 border-y border-stone-100">
               <div className="flex justify-between items-center text-sm">

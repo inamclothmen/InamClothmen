@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { getCollectionByHandle } from "../services/collections";
 import { getCollectionHandle } from "../lib/collectionMap";
-import { getAllProducts } from "../services/products";
+import { getAllProducts, FALLBACK_STITCHED_PRODUCTS } from "../services/products";
 
 export const useCollections = (categoryKey) => {
   const [collection, setCollection] = useState(null);
@@ -28,8 +28,24 @@ export const useCollections = (categoryKey) => {
           console.log("URL Handle:", handle);
           console.log("Shopify Collection Handle Requested:", handle);
 
-          const data = await getCollectionByHandle(handle);
+          let data = await getCollectionByHandle(handle);
           
+          const stitchedHandles = ["stitched", "kurta-pajama", "kurta-shalwar", "waistcoat"];
+          if ((!data || !data.products || data.products.length === 0) && stitchedHandles.includes(handle)) {
+            const matchedProducts = FALLBACK_STITCHED_PRODUCTS.filter(p => {
+              if (handle === "stitched") return true;
+              return p.subcategory === handle || p.tags?.some(t => t.toLowerCase().includes(handle));
+            });
+            data = {
+              id: `fallback-${handle}`,
+              handle: handle,
+              title: handle === "stitched" ? "Stitched Collection" : handle === "kurta-pajama" ? "Kurta Pajama" : handle === "kurta-shalwar" ? "Kurta Shalwar" : "Waistcoat Collection",
+              description: "",
+              image: null,
+              products: matchedProducts
+            };
+          }
+
           if (data) {
             console.log("Collection found/not found: FOUND");
             console.log("Collection Title Returned:", data.title);

@@ -6,6 +6,7 @@ export default function Footer({ onSelectCategory }) {
   const [email, setEmail] = useState("");
   const [signedOk, setSignedOk] = useState(false);
   const [unstitchedExpanded, setUnstitchedExpanded] = useState(false);
+  const [stitchedExpanded, setStitchedExpanded] = useState(false);
   const footerRef = useRef(null);
 
   const handleSubscribe = (e) => {
@@ -139,6 +140,44 @@ export default function Footer({ onSelectCategory }) {
                 )}
               </AnimatePresence>
             </div>
+
+            {/* Stitched Dropdown Toggle */}
+            <div className="flex flex-col w-full">
+              <button 
+                onClick={() => setStitchedExpanded(!stitchedExpanded)} 
+                className="hover:text-white transition-colors flex items-center justify-between w-full text-left bg-transparent border-none p-0 cursor-pointer outline-none font-sans text-xs text-[#DDD2BE]/80"
+              >
+                <span>Stitched Collection</span>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${stitchedExpanded ? "rotate-180 text-white" : ""}`} />
+              </button>
+              
+              <AnimatePresence>
+                {stitchedExpanded && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.3, ease: "easeInOut" }}
+                    className="overflow-hidden flex flex-col gap-2.5 mt-2.5 ml-3 border-l border-stone-800 pl-3"
+                  >
+                    {[
+                      { label: "Kurta Pajama", handle: "kurta-pajama" },
+                      { label: "Kurta Shalwar", handle: "kurta-shalwar" },
+                      { label: "Waistcoat", handle: "waistcoat" },
+                    ].map((item) => (
+                      <button
+                        key={item.handle}
+                        onClick={() => onSelectCategory && onSelectCategory(item.handle)}
+                        className="hover:text-white hover:translate-x-1 transition-all duration-300 block text-left bg-transparent border-none p-0 cursor-pointer outline-none font-sans text-[11.5px] text-[#DDD2BE]/60"
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
             <button 
               onClick={() => onSelectCategory && onSelectCategory("all-season-fabrics")} 
               className="hover:text-white hover:underline transition-colors block text-left bg-transparent border-none p-0 cursor-pointer outline-none font-sans text-xs text-[#DDD2BE]/80"

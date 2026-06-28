@@ -483,3 +483,14 @@ export const CART_BUYER_IDENTITY_UPDATE = `
   }
 `;
 
+
+export const GET_SHOP_DOMAIN = `
+  query getShopDomain {
+    shop {
+      primaryDomain {
+        url
+        host
+      }
+    }
+  }
+`;

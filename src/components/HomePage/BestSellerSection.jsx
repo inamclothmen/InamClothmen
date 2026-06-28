@@ -27,10 +27,11 @@ export default function BestSellerSection({
   const [collectionsData, setCollectionsData] = useState({
     allSeason: [],
     unstitched: [],
+    stitched: [],
     ihrams: []
   });
 
-  const TABS = ["All Season Fabrics", "Unstitched", "Ihrams"];
+  const TABS = ["All Season Fabrics", "Unstitched", "Stitched", "Ihrams"];
 
   useEffect(() => {
     const fetchCollections = async () => {
@@ -43,6 +44,14 @@ export default function BestSellerSection({
         // Fetch Ihrams
         const ihramsColl = await getCollectionByHandle("ihrams");
         const ihrams = ihramsColl?.products?.slice(0, 5) || [];
+
+        // Fetch Stitched
+        const stitchedColl = await getCollectionByHandle("stitched");
+        let stitched = stitchedColl?.products?.slice(0, 5) || [];
+        if (stitched.length === 0) {
+          stitched = FALLBACK_STITCHED_PRODUCTS.filter(p => p.isBestSeller).slice(0, 5);
+          if (stitched.length === 0) stitched = FALLBACK_STITCHED_PRODUCTS.slice(0, 5);
+        }
 
         // Fetch Unstitched: 1 from each of 6 specific collections
         const unstitchedHandles = [
@@ -67,6 +76,7 @@ export default function BestSellerSection({
         setCollectionsData({
           allSeason,
           unstitched,
+          stitched,
           ihrams
         });
       } catch (err) {
@@ -83,6 +93,8 @@ export default function BestSellerSection({
     ? collectionsData.allSeason
     : activeTab === "Unstitched"
     ? collectionsData.unstitched
+    : activeTab === "Stitched"
+    ? collectionsData.stitched
     : activeTab === "Ihrams"
     ? collectionsData.ihrams
     : [];

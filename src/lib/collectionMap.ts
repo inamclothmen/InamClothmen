@@ -19,6 +19,11 @@ export const COLLECTION_MAP: Record<string, string> = {
 
   new_arrivals: "new-arrivals-2",
   sale_discount: "sale-discount",
+
+  stitched: "stitched",
+  "kurta-pajama": "kurta-pajama",
+  "kurta-shalwar": "kurta-shalwar",
+  waistcoat: "waistcoat",
 };
 
 export const getCollectionHandle = (key: string): string => {

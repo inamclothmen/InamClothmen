@@ -12,6 +12,9 @@ export async function shopifyFetch({ query, variables = {} }) {
   const endpoint = `https://${domain}/api/2024-01/graphql.json`;
 
   try {
+    console.log("GraphQL Query:", query);
+    console.log("GraphQL Variables:", variables);
+
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {

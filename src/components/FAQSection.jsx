@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { Plus, Minus } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
-export default function FAQSection() {
+export default function FAQSection({ selectedCategory }) {
   const [openIndex, setOpenIndex] = useState(null);
 
-  const faqs = [
+  const generalFaqs = [
     {
       q: "Do you have Allow To Open policy?",
       a: "Yes, we allow our customers to inspect their parcels upon delivery to ensure 100% satisfaction before finalizing their payment with the courier."
@@ -31,6 +31,36 @@ export default function FAQSection() {
       a: "We accept Cash on Delivery (COD) across India, as well as direct bank transfers and major credit/debit cards via secure payment gateways."
     }
   ];
+
+  const stitchedFaqs = [
+    {
+      q: "What is the difference between Stitched and Unstitched collections?",
+      a: "Our Stitched collection consists of ready-to-wear, immaculately crafted garments tailored by master artisans to exact specifications, whereas Unstitched offers premium fabric lengths for custom tailoring."
+    },
+    {
+      q: "How do I choose the correct size for Kurta Pajama or Kurta Shalwar?",
+      a: "Our ready-to-wear ensembles follow standard regular executive fits. We recommend reviewing chest and shoulder measurements. Each garment includes generous seam allowance for minor bespoke alterations if required."
+    },
+    {
+      q: "What fabric quality is used in the ready-to-wear Stitched collection?",
+      a: "We use only superlative fabrics—including 100% Giza Cotton, luxury Egyptian spun silk blends, and dense wrinkle-resistant wash & wear—ensuring superior comfort, structural integrity, and regal drape."
+    },
+    {
+      q: "Are the waistcoats suitable for formal wedding and Eid occasions?",
+      a: "Yes, our bespoke-grade Waistcoats are engineered with structured shoulders, rich textured weaves, and metallic or mother-of-pearl button detailing, making them the ultimate centerpiece for formal gatherings and celebrations."
+    },
+    {
+      q: "Can I inspect the stitched garments upon delivery before payment?",
+      a: "Absolutely! Under our Allow To Open policy, you can inspect the quality and stitching finish of your parcel upon delivery before finalizing payment."
+    },
+    {
+      q: "What is the return and exchange policy for ready-to-wear stitched items?",
+      a: "We offer a 7-day hassle-free return and exchange policy. Garments must remain unworn, unwashed, and with all original brand tags intact."
+    }
+  ];
+
+  const isStitchedPage = ["stitched", "kurta-pajama", "kurta-shalwar", "waistcoat"].includes(selectedCategory);
+  const faqs = isStitchedPage ? stitchedFaqs : generalFaqs;
 
   const toggle = (index) => {
     setOpenIndex(openIndex === index ? null : index);

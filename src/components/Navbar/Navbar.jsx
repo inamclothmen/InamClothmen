@@ -74,6 +74,21 @@ const NAV_STRUCTURE = [
       },
     ],
   },
+  {
+    label: "Stitched",
+    id: "stitched",
+    hasChildren: true,
+    columns: [
+      {
+        title: "Stitched",
+        items: [
+          { label: "Kurta Pajama", id: "kurta-pajama" },
+          { label: "Kurta Shalwar", id: "kurta-shalwar" },
+          { label: "Waistcoat", id: "waistcoat" },
+        ],
+      },
+    ],
+  },
   { label: "All Season Fabrics", id: "all-season-fabrics", hasChildren: false },
   { label: "Premium Suiting", id: "premium-suiting", hasChildren: false },
   { label: "Ihrams", id: "ihrams", hasChildren: false },
@@ -186,36 +201,321 @@ const MagneticSocial = ({ children }) => {
   );
 };
 
-const MobileNavItemButton = ({ label, onClick, hasSub, isExpanded }) => {
-  const [isLHovered, setIsLHovered] = useState(false);
+// const SaleBadge = ({ className = "-top-2.5 right-0", isHovered = false }) => {
+//   const [badgeHovered, setBadgeHovered] = useState(false);
+//   const activeHover = isHovered || badgeHovered;
+
+//   return (
+//     <motion.span
+//       onMouseEnter={() => setBadgeHovered(true)}
+//       onMouseLeave={() => setBadgeHovered(false)}
+//       animate={
+//         activeHover
+//           ? {
+//               scale: [1, 1.18, 1.15, 1.05, 1],
+//               rotate: [0, -12, 12, -6, 6, 0],
+//               x: 0,
+//               y: 0,
+//             }
+//           : {
+//               scale: 1,
+//               rotate: 0,
+//               x: [0, 0, -7, -5, 0, 5, 7, 5, 0, -5, 0],
+//               y: [0, 0, 0, -5, -7, -5, 0, 5, 7, 5, 0],
+//             }
+//       }
+//       transition={
+//         activeHover
+//           ? { duration: 0.65, ease: "easeOut" }
+//           : {
+//               duration: 7,
+//               repeat: Infinity,
+//               ease: "easeInOut",
+//               times: [
+//                 0, 0.75, 0.78, 0.81, 0.84, 0.87, 0.9, 0.93, 0.96, 0.98, 1,
+//               ],
+//             }
+//       }
+//       style={{ willChange: "transform" }}
+//       className={`absolute ${className} z-30 pointer-events-auto inline-block cursor-pointer `}
+//     >
+//       <motion.span
+//         animate={{
+//           y: [0, -2.5, 0],
+//           boxShadow: activeHover
+//             ? "0 8px 20px rgba(231,0,11,0.85), inset 0 1px 2px rgba(255,255,255,0.6)"
+//             : [
+//                 "0 2px 8px rgba(231,0,11,0.45), inset 0 1px 1px rgba(255,255,255,0.3)",
+//                 "0 6px 14px rgba(231,0,11,0.7), inset 0 1px 2px rgba(255,255,255,0.5)",
+//                 "0 2px 8px rgba(231,0,11,0.45), inset 0 1px 1px rgba(255,255,255,0.3)",
+//               ],
+//         }}
+//         transition={{
+//           y: { duration: 3.2, repeat: Infinity, ease: "easeInOut" },
+//           boxShadow: activeHover
+//             ? { duration: 0.3 }
+//             : { duration: 3.2, repeat: Infinity, ease: "easeInOut" },
+//         }}
+//         style={{ willChange: "transform, box-shadow" }}
+//         className="bg-[#E7000B] text-white font-bold text-[14px] sm:text-[12px] px-2 py-0.5 rounded-full uppercase tracking-widest border border-white/30 backdrop-blur-[2px] leading-none flex items-center justify-center overflow-hidden relative"
+//       >
+//         <motion.span
+//           key={activeHover ? "hover" : "normal"}
+//           initial={{ x: "-200%" }}
+//           animate={{ x: "200%" }}
+//           transition={
+//             activeHover
+//               ? { duration: 0.5, ease: "easeOut" }
+//               : {
+//                   duration: 2,
+//                   repeat: Infinity,
+//                   ease: "easeInOut",
+//                   repeatDelay: 1.5,
+//                 }
+//           }
+//           style={{ willChange: "transform" }}
+//           className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/45 to-transparent transform -skew-x-12 pointer-events-none"
+//         />
+//         <span className="relative z-10 drop-shadow-[0_1px_1px_rgba(0,0,0,0.4)]">
+//           SALE
+//         </span>
+//       </motion.span>
+//     </motion.span>
+//   );
+// };
+// const SaleBadge = ({ className = "-top-2.5 right-0", isHovered = false }) => {
+//   const [badgeHovered, setBadgeHovered] = useState(false);
+//   const activeHover = isHovered || badgeHovered;
+
+//   return (
+//     <motion.span
+//       onMouseEnter={() => setBadgeHovered(true)}
+//       onMouseLeave={() => setBadgeHovered(false)}
+//       animate={
+//         activeHover
+//           ? {
+//               scale: [1, 1.12, 1],
+//               rotate: 0,
+//               x: [-2, 2, -2, 2, 0], // Hover zig-zag
+//               y: 0,
+//             }
+//           : {
+//               scale: 1,
+//               rotate: 0,
+//               x: 0,
+//               y: [0, -3, 0], // Floating only
+//             }
+//       }
+//       transition={
+//         activeHover
+//           ? {
+//               duration: 0.35,
+//               ease: "easeInOut",
+//             }
+//           : {
+//               y: {
+//                 duration: 2.8,
+//                 repeat: Infinity,
+//                 ease: "easeInOut",
+//               },
+//             }
+//       }
+//       style={{ willChange: "transform" }}
+//       className={`absolute ${className} z-30 pointer-events-auto inline-block cursor-pointer`}
+//     >
+//       <motion.span
+//         animate={{
+//           boxShadow: activeHover
+//             ? "0 8px 20px rgba(231,0,11,0.85), inset 0 1px 2px rgba(255,255,255,0.6)"
+//             : [
+//                 "0 2px 8px rgba(231,0,11,0.45), inset 0 1px 1px rgba(255,255,255,0.3)",
+//                 "0 6px 14px rgba(231,0,11,0.7), inset 0 1px 2px rgba(255,255,255,0.5)",
+//                 "0 2px 8px rgba(231,0,11,0.45), inset 0 1px 1px rgba(255,255,255,0.3)",
+//               ],
+//         }}
+//         transition={{
+//           boxShadow: activeHover
+//             ? { duration: 0.3 }
+//             : {
+//                 duration: 2.8,
+//                 repeat: Infinity,
+//                 ease: "easeInOut",
+//               },
+//         }}
+//         style={{ willChange: "box-shadow" }}
+//         className="bg-[#E7000B] text-white font-bold text-[14px] sm:text-[12px] px-2 py-0.5 rounded-full uppercase tracking-widest border border-white/30 backdrop-blur-[2px] leading-none flex items-center justify-center overflow-hidden relative"
+//       >
+//         <motion.span
+//           key={activeHover ? "hover" : "normal"}
+//           initial={{ x: "-200%" }}
+//           animate={{ x: "200%" }}
+//           transition={
+//             activeHover
+//               ? {
+//                   duration: 0.5,
+//                   ease: "easeOut",
+//                 }
+//               : {
+//                   duration: 2,
+//                   repeat: Infinity,
+//                   ease: "easeInOut",
+//                   repeatDelay: 1.5,
+//                 }
+//           }
+//           style={{ willChange: "transform" }}
+//           className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/45 to-transparent -skew-x-12 pointer-events-none"
+//         />
+
+//         <span className="relative z-10 drop-shadow-[0_1px_1px_rgba(0,0,0,0.4)]">
+//           SALE
+//         </span>
+//       </motion.span>
+//     </motion.span>
+//   );
+// };
+
+const SaleBadge = ({
+  className = "bottom-full mb-1 -right-3",
+  sizeClassName = "w-[78px] sm:w-[64px]",
+  isHovered = false,
+}) => {
+  const [badgeHovered, setBadgeHovered] = useState(false);
+  const activeHover = isHovered || badgeHovered;
+
   return (
-    <button
-      onClick={onClick}
-      onMouseEnter={() => setIsLHovered(true)}
-      onMouseLeave={() => setIsLHovered(false)}
-      onTouchStart={() => setIsLHovered(true)}
-      onTouchEnd={() => setIsLHovered(false)}
-      className="relative w-full text-left font-sans text-[14.5px] font-bold tracking-wide py-3 px-5 flex items-center justify-between overflow-hidden rounded-full select-none outline-none mt-1 transition-all"
+    <motion.span
+      onMouseEnter={() => setBadgeHovered(true)}
+      onMouseLeave={() => setBadgeHovered(false)}
+      animate={
+        activeHover
+          ? {
+              scale: [1, 1.08, 1],
+              rotate: 0,
+            }
+          : {
+              scale: 1,
+              y: [0, -4, 0],
+            }
+      }
+      transition={
+        activeHover
+          ? {
+              duration: 0.35,
+              ease: "easeInOut",
+            }
+          : {
+              y: {
+                duration: 2.8,
+                repeat: Infinity,
+                ease: "easeInOut",
+              },
+            }
+      }
+      style={{ willChange: "transform" }}
+      className={`absolute ${className} z-30 cursor-pointer pointer-events-auto`}
     >
-      <motion.div
-        initial={{ y: "100%" }}
-        animate={{ y: isLHovered ? "0%" : "100%" }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute inset-0 bg-[#111111] rounded-full -z-10"
+      <motion.img
+        src="/images/banners/sale_Badge_result.webp"
+        alt="Sale Badge"
+        draggable={false}
+        className={`${sizeClassName} h-auto select-none`}
+        animate={{
+          filter: activeHover
+            ? "drop-shadow(0 8px 18px rgba(231,0,11,0.45))"
+            : [
+                "drop-shadow(0 2px 6px rgba(231,0,11,0.25))",
+                "drop-shadow(0 6px 12px rgba(231,0,11,0.45))",
+                "drop-shadow(0 2px 6px rgba(231,0,11,0.25))",
+              ],
+        }}
+        transition={{
+          filter: activeHover
+            ? { duration: 0.3 }
+            : {
+                duration: 2.8,
+                repeat: Infinity,
+                ease: "easeInOut",
+              },
+        }}
       />
-      <span
-        className={`relative z-10 transition-colors duration-250 ${isLHovered ? "text-white" : "text-neutral-900"}`}
-      >
-        {label}
-      </span>
-      {hasSub && (
-        <ChevronRight
-          className={`relative z-10 w-4 h-4 stroke-[1.8] transition-all duration-200 ${
-            isLHovered ? "text-white" : "text-stone-400"
-          } ${isExpanded ? "rotate-90 text-white" : ""}`}
+    </motion.span>
+  );
+};
+
+const SaleButtonContainer = ({
+  isSale,
+  badgeClassName = "bottom-full mb-1 -right-3",
+  sizeClassName = "w-[78px] sm:w-[64px]",
+  containerClassName = "relative inline-block w-fit mt-1 overflow-visible",
+  children,
+}) => {
+  const [isHovered, setIsHovered] = useState(false);
+  if (!isSale) return <div className={containerClassName}>{children}</div>;
+  return (
+    <div
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onTouchStart={() => setIsHovered(true)}
+      onTouchEnd={() => setIsHovered(false)}
+      className={containerClassName}
+    >
+      <SaleBadge
+        className={badgeClassName}
+        sizeClassName={sizeClassName}
+        isHovered={isHovered}
+      />
+      {children}
+    </div>
+  );
+};
+
+const MobileNavItemButton = ({
+  label,
+  onClick,
+  hasSub,
+  isExpanded,
+  isActive,
+}) => {
+  const [isLHovered, setIsLHovered] = useState(false);
+  const isSale = label === "Sale / Discount";
+  return (
+    <div className="relative mt-1 overflow-visible">
+      {isSale && (
+        <SaleBadge
+          className="bottom-[9px] left-[120px]"
+          isHovered={isLHovered}
         />
       )}
-    </button>
+      <button
+        onClick={onClick}
+        onMouseEnter={() => setIsLHovered(true)}
+        onMouseLeave={() => setIsLHovered(false)}
+        onTouchStart={() => setIsLHovered(true)}
+        onTouchEnd={() => setIsLHovered(false)}
+        className="relative w-full text-left font-sans text-[14.5px] font-bold tracking-wide py-3 px-5 flex items-center justify-between overflow-hidden rounded-full select-none outline-none transition-all duration-300"
+      >
+        <motion.div
+          initial={{ y: "100%" }}
+          animate={{ y: isLHovered ? "0%" : "100%" }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          className="absolute inset-0 bg-[#111111] rounded-full -z-10"
+        />
+        <span
+          className={`relative z-10 transition-colors duration-250 ${
+            isLHovered ? "text-white" : "text-neutral-900"
+          }`}
+        >
+          {label}
+        </span>
+        {hasSub && (
+          <ChevronRight
+            className={`relative z-10 w-4 h-4 stroke-[1.8] transition-all duration-200 ${
+              isLHovered ? "text-white" : "text-stone-400"
+            } ${isExpanded ? "rotate-90 text-white" : ""}`}
+          />
+        )}
+      </button>
+    </div>
   );
 };
 
@@ -224,36 +524,48 @@ const MobileBottomSheetItemButton = ({
   onClick,
   hasSub,
   isExpanded,
+  isActive,
 }) => {
   const [isLHovered, setIsLHovered] = useState(false);
+  const isSale = label === "Sale / Discount";
   return (
-    <button
-      onClick={onClick}
-      onMouseEnter={() => setIsLHovered(true)}
-      onMouseLeave={() => setIsLHovered(false)}
-      onTouchStart={() => setIsLHovered(true)}
-      onTouchEnd={() => setIsLHovered(false)}
-      className="relative w-full text-left font-sans text-[14px] font-bold tracking-wide py-2.5 px-4 flex items-center justify-between overflow-hidden rounded-full select-none outline-none mt-1 transition-all"
-    >
-      <motion.div
-        initial={{ y: "100%" }}
-        animate={{ y: isLHovered ? "0%" : "100%" }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute inset-0 bg-[#111111] rounded-full -z-10"
-      />
-      <span
-        className={`relative z-10 transition-colors duration-250 ${isLHovered ? "text-white" : "text-stone-900"}`}
-      >
-        {label}
-      </span>
-      {hasSub && (
-        <ChevronRight
-          className={`relative z-10 w-3.5 h-3.5 stroke-[2] transition-all duration-250 ${
-            isLHovered ? "text-white" : "text-stone-400"
-          } ${isExpanded ? "rotate-90 text-white" : ""}`}
+    <div className="relative mt-1 overflow-visible">
+      {isSale && (
+        <SaleBadge
+          className="bottom-[5px] left-[105px]"
+          isHovered={isLHovered}
         />
       )}
-    </button>
+      <button
+        onClick={onClick}
+        onMouseEnter={() => setIsLHovered(true)}
+        onMouseLeave={() => setIsLHovered(false)}
+        onTouchStart={() => setIsLHovered(true)}
+        onTouchEnd={() => setIsLHovered(false)}
+        className="relative w-full text-left font-sans text-[14px] font-bold tracking-wide py-2.5 px-4 flex items-center justify-between overflow-hidden rounded-full select-none outline-none transition-all duration-300"
+      >
+        <motion.div
+          initial={{ y: "100%" }}
+          animate={{ y: isLHovered ? "0%" : "100%" }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          className="absolute inset-0 bg-[#111111] rounded-full -z-10"
+        />
+        <span
+          className={`relative z-10 transition-colors duration-250 ${
+            isLHovered ? "text-white" : "text-stone-900"
+          }`}
+        >
+          {label}
+        </span>
+        {hasSub && (
+          <ChevronRight
+            className={`relative z-10 w-3.5 h-3.5 stroke-[2] transition-all duration-250 ${
+              isLHovered ? "text-white" : "text-stone-400"
+            } ${isExpanded ? "rotate-90 text-white" : ""}`}
+          />
+        )}
+      </button>
+    </div>
   );
 };
 
@@ -272,17 +584,24 @@ export default function Navbar({
   const { isAdmin, signOut } = useSupabaseAuth();
 
   const dynamicNavStructure = React.useMemo(() => {
-    const isAdminRoute = selectedCategory === "admin" || selectedCategory === "admin-reviews";
+    const isAdminRoute =
+      selectedCategory === "admin" || selectedCategory === "admin-reviews";
     if (isAdmin && isAdminRoute) {
-      const contactIndex = NAV_STRUCTURE.findIndex(item => item.id === "contact");
+      const contactIndex = NAV_STRUCTURE.findIndex(
+        (item) => item.id === "contact",
+      );
       if (contactIndex !== -1) {
         const updatedNav = [...NAV_STRUCTURE];
-        updatedNav.splice(contactIndex + 1, 0, { label: "Reviews", id: "admin-reviews", hasChildren: false });
+        updatedNav.splice(contactIndex + 1, 0, {
+          label: "Reviews",
+          id: "admin-reviews",
+          hasChildren: false,
+        });
         return updatedNav;
       }
       return [
-        ...NAV_STRUCTURE, 
-        { label: "Reviews", id: "admin-reviews", hasChildren: false }
+        ...NAV_STRUCTURE,
+        { label: "Reviews", id: "admin-reviews", hasChildren: false },
       ];
     }
     return NAV_STRUCTURE;
@@ -293,9 +612,15 @@ export default function Navbar({
     if (!searchTerm || searchTerm.trim() === "") return [];
     const query = searchTerm.toLowerCase().trim();
     return products.filter((prod) => {
-      const matchName = prod.name ? prod.name.toLowerCase().includes(query) : false;
-      const matchCat = prod.category ? prod.category.toLowerCase().includes(query) : false;
-      const matchDesc = prod.description ? prod.description.toLowerCase().includes(query) : false;
+      const matchName = prod.name
+        ? prod.name.toLowerCase().includes(query)
+        : false;
+      const matchCat = prod.category
+        ? prod.category.toLowerCase().includes(query)
+        : false;
+      const matchDesc = prod.description
+        ? prod.description.toLowerCase().includes(query)
+        : false;
       return matchName || matchCat || matchDesc;
     });
   }, [searchTerm, products]);
@@ -412,7 +737,9 @@ export default function Navbar({
             <Phone size={11} className="shrink-0 text-stone-300" />
             <span>
               Need product video? WhatsApp{" "}
-              <strong className="text-white font-semibold">+91 8510809293</strong>
+              <strong className="text-white font-semibold">
+                +91 8510809293
+              </strong>
             </span>
           </div>
 
@@ -565,12 +892,14 @@ export default function Navbar({
         </div>
 
         <div className="hidden lg:block w-full border-t border-neutral-100/90 pt-2 mt-0.5">
-          <motion.nav 
+          <motion.nav
             initial="hidden"
             animate="visible"
             variants={{
-              visible: { transition: { staggerChildren: 0.05, delayChildren: 0.1 } },
-              hidden: {}
+              visible: {
+                transition: { staggerChildren: 0.05, delayChildren: 0.1 },
+              },
+              hidden: {},
             }}
             className="max-w-[1400px] mx-auto px-8 flex flex-wrap justify-center items-center gap-x-1 gap-y-2 relative"
           >
@@ -580,18 +909,25 @@ export default function Navbar({
               const isOpen = dropdownOpenId === item.id;
               const isActive =
                 (item.id === "all" && selectedCategory === "all") ||
-                (item.id === "shop_by_collection" && selectedCategory.startsWith("col_")) ||
-                (item.id === "unstitched" && selectedCategory.startsWith("unstitched_")) ||
+                (item.id === "shop_by_collection" &&
+                  selectedCategory.startsWith("col_")) ||
+                (item.id === "unstitched" &&
+                  selectedCategory.startsWith("unstitched_")) ||
                 item.id === selectedCategory;
+              const isSale = item.id === "sale-discount";
 
               return (
                 <motion.div
                   key={item.id}
                   variants={{
                     hidden: { y: 20, opacity: 0 },
-                    visible: { y: 0, opacity: 1, transition: { duration: 0.4, ease: "easeOut" } }
+                    visible: {
+                      y: 0,
+                      opacity: 1,
+                      transition: { duration: 0.4, ease: "easeOut" },
+                    },
                   }}
-                  className="relative"
+                  className="relative overflow-visible"
                   onMouseEnter={() => {
                     setHoveredId(item.id);
                     if (hasChildren) setDropdownOpenId(item.id);
@@ -601,6 +937,12 @@ export default function Navbar({
                     if (hasChildren) setDropdownOpenId(null);
                   }}
                 >
+                  {isSale && (
+                    <SaleBadge
+                      className="bottom-[20%] -right-7"
+                      isHovered={isHovered}
+                    />
+                  )}
                   <button
                     onClick={() => {
                       if (item.id === "admin-reviews") {
@@ -614,18 +956,22 @@ export default function Navbar({
                         handleCategoryNav(item.id);
                       }
                     }}
-                    className="relative px-3 lg:px-4 py-1.5 cursor-pointer rounded-full outline-none select-none overflow-hidden"
+                  className="relative px-2 lg:px-2.5 xl:px-3 py-1.5 cursor-pointer rounded-full outline-none select-none overflow-hidden transition-all duration-300"
                   >
-                    {/* Active Pill (persistent black indicator) */}
+                    {/* Active Pill */}
                     {isActive && (
                       <motion.span
                         layoutId="activeNavIndicator"
                         className="absolute inset-0 bg-[#1C1B19] rounded-full z-0"
-                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 380,
+                          damping: 30,
+                        }}
                       />
                     )}
 
-                    {/* Rising Hover Pill (black pill rises from bottom on hover) */}
+                    {/* Rising Hover Pill */}
                     {isHovered && !isActive && (
                       <motion.span
                         layoutId="hoverNavIndicator"
@@ -633,7 +979,11 @@ export default function Navbar({
                         animate={{ y: 0, opacity: 1 }}
                         exit={{ y: "80%", opacity: 0 }}
                         className="absolute inset-0 bg-[#1C1B19] rounded-full z-0"
-                        transition={{ type: "spring", stiffness: 300, damping: 24 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 300,
+                          damping: 24,
+                        }}
                       />
                     )}
 
@@ -669,39 +1019,86 @@ export default function Navbar({
                                   {col.title}
                                 </h4>
                                 <div className="flex flex-col gap-2">
-                                  {col.items.map((subItem, sIdx) => (
-                                    <motion.button
-                                      initial={{ opacity: 0, y: 5 }}
-                                      animate={{ opacity: 1, y: 0 }}
-                                      transition={{ delay: sIdx * 0.03, duration: 0.2 }}
-                                      key={subItem.id}
-                                      onClick={() => {
-                                        handleCategoryNav(subItem.id);
-                                        setDropdownOpenId(null);
-                                      }}
-                                      className="text-left font-sans text-[13.5px] text-stone-700 hover:text-[#C5A880] py-0.5 transition-colors duration-200 block cursor-pointer"
-                                    >
-                                      {subItem.label}
-                                    </motion.button>
-                                  ))}
+                                  {col.items.map((subItem, sIdx) => {
+                                    const isSubSale =
+                                      subItem.id === "sale-discount";
+                                    const isNewArrivals =
+                                      subItem.id === "new-arrivals";
+                                    const isSubActive =
+                                      selectedCategory === subItem.id;
+                                    return (
+                                      <SaleButtonContainer
+                                        key={subItem.id}
+                                        isSale={isSubSale}
+                                        badgeClassName="bottom-[70%] -right-[22px]"
+                                        sizeClassName={
+                                          isNewArrivals
+                                            ? "w-[88px] sm:w-[74px]"
+                                            : "w-[78px] sm:w-[64px]"
+                                        }
+                                        containerClassName="relative inline-block w-fit overflow-visible"
+                                      >
+                                        <motion.button
+                                          initial={{ opacity: 0, y: 5 }}
+                                          animate={{ opacity: 1, y: 0 }}
+                                          transition={{
+                                            delay: sIdx * 0.03,
+                                            duration: 0.2,
+                                          }}
+                                          onClick={() => {
+                                            handleCategoryNav(subItem.id);
+                                            setDropdownOpenId(null);
+                                          }}
+                                          className="text-left font-sans text-[13.5px] py-0.5 px-2.5 rounded-full transition-all duration-300 block cursor-pointer relative overflow-hidden text-stone-700 hover:text-[#C5A880]"
+                                        >
+                                          <span className="relative z-10">
+                                            {subItem.label}
+                                          </span>
+                                        </motion.button>
+                                      </SaleButtonContainer>
+                                    );
+                                  })}
                                 </div>
                               </div>
                             ))
-                          : item.columns[0].items.map((subItem, sIdx) => (
-                              <motion.button
-                                initial={{ opacity: 0, y: 5 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: sIdx * 0.03, duration: 0.2 }}
-                                key={subItem.id}
-                                onClick={() => {
-                                  handleCategoryNav(subItem.id);
-                                  setDropdownOpenId(null);
-                                }}
-                                className="text-left font-sans text-[13.5px] text-stone-700 hover:text-[#C5A880] py-0.5 transition-colors duration-200 block cursor-pointer"
-                              >
-                                {subItem.label}
-                              </motion.button>
-                            ))}
+                          : item.columns[0].items.map((subItem, sIdx) => {
+                              const isSubSale = subItem.id === "sale-discount";
+                              const isNewArrivals =
+                                subItem.id === "new-arrivals";
+                              const isSubActive =
+                                selectedCategory === subItem.id;
+                              return (
+                                <SaleButtonContainer
+                                  key={subItem.id}
+                                  isSale={isSubSale}
+                                  badgeClassName="bottom-[20%] -right-[32px]"
+                                  sizeClassName={
+                                    isNewArrivals
+                                      ? "w-[88px] sm:w-[74px]"
+                                      : "w-[78px] sm:w-[64px]"
+                                  }
+                                  containerClassName="relative inline-block w-fit overflow-visible"
+                                >
+                                  <motion.button
+                                    initial={{ opacity: 0, y: 5 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{
+                                      delay: sIdx * 0.03,
+                                      duration: 0.2,
+                                    }}
+                                    onClick={() => {
+                                      handleCategoryNav(subItem.id);
+                                      setDropdownOpenId(null);
+                                    }}
+                                    className="text-left font-sans text-[13.5px] py-0.5 px-2.5 rounded-full transition-all duration-300 block cursor-pointer relative overflow-hidden text-stone-700 hover:text-[#C5A880]"
+                                  >
+                                    <span className="relative z-10">
+                                      {subItem.label}
+                                    </span>
+                                  </motion.button>
+                                </SaleButtonContainer>
+                              );
+                            })}
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -754,29 +1151,48 @@ export default function Navbar({
 
               {/* Core list of categories (Includes subcategories) */}
               <div className="flex-1 overflow-y-auto py-4 px-2">
-                <motion.div 
+                <motion.div
                   initial="hidden"
                   animate="visible"
                   variants={{
                     visible: { transition: { staggerChildren: 0.05 } },
-                    hidden: {}
+                    hidden: {},
                   }}
                   className="flex flex-col gap-0.5"
                 >
                   {/* HOME */}
-                  <motion.div variants={{ hidden: { y: 20, opacity: 0 }, visible: { y: 0, opacity: 1, transition: { duration: 0.3 } } }}>
+                  <motion.div
+                    variants={{
+                      hidden: { y: 20, opacity: 0 },
+                      visible: {
+                        y: 0,
+                        opacity: 1,
+                        transition: { duration: 0.3 },
+                      },
+                    }}
+                  >
                     <MobileNavItemButton
-                      label="HOME"
+                      label="Home"
                       onClick={() => handleCategoryNav("all")}
                       hasSub={false}
                       isExpanded={false}
+                      isActive={selectedCategory === "all"}
                     />
                   </motion.div>
 
                   {/* SHOP BY COLLECTION */}
-                  <motion.div variants={{ hidden: { y: 20, opacity: 0 }, visible: { y: 0, opacity: 1, transition: { duration: 0.3 } } }}>
+                  <motion.div
+                    variants={{
+                      hidden: { y: 20, opacity: 0 },
+                      visible: {
+                        y: 0,
+                        opacity: 1,
+                        transition: { duration: 0.3 },
+                      },
+                    }}
+                  >
                     <MobileNavItemButton
-                      label="SHOP BY COLLECTION"
+                      label="Shop By Collection"
                       onClick={() =>
                         setActiveMobileSubMenu(
                           activeMobileSubMenu === "shop_by_collection"
@@ -788,200 +1204,329 @@ export default function Navbar({
                       isExpanded={activeMobileSubMenu === "shop_by_collection"}
                     />
                     {activeMobileSubMenu === "shop_by_collection" && (
-                      <div className="bg-stone-50/70 border-y border-stone-100 pl-8 pr-4 py-2 flex flex-col gap-3">
+                      <div className="bg-stone-50/70 border-y border-stone-100 pl-8 pr-4 py-2 flex flex-col gap-3 my-1 rounded-md">
                         <button
                           onClick={() => handleCategoryNav("white-collection")}
-                          className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
+                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                         >
                           White Collection
                         </button>
                         <button
                           onClick={() => handleCategoryNav("boutique-work")}
-                          className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
+                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                         >
                           Boutique Work
                         </button>
-                        <button
-                          onClick={() => handleCategoryNav("sale-discount")}
-                          className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
-                        >
-                          Sale / Discount
-                        </button>
+
                         <button
                           onClick={() => handleCategoryNav("new-arrivals")}
-                          className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
+                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                         >
                           New Arrivals
                         </button>
+
+                        <SaleButtonContainer
+                          isSale={true}
+                          badgeClassName="bottom-[20%] -right-[40px]"
+                          containerClassName="relative inline-block w-fit mt-1 overflow-visible"
+                        >
+                          <button
+                            onClick={() => handleCategoryNav("sale-discount")}
+                            className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+                          >
+                            Sale / Discount
+                          </button>
+                        </SaleButtonContainer>
                       </div>
                     )}
                   </motion.div>
 
-                  {/* MEN */}
-                  <motion.div variants={{ hidden: { y: 20, opacity: 0 }, visible: { y: 0, opacity: 1, transition: { duration: 0.3 } } }}>
+                  {/* NEW ARRIVALS */}
+                  <motion.div
+                    variants={{
+                      hidden: { y: 20, opacity: 0 },
+                      visible: {
+                        y: 0,
+                        opacity: 1,
+                        transition: { duration: 0.3 },
+                      },
+                    }}
+                  >
                     <MobileNavItemButton
-                      label="MEN"
+                      label="New Arrivals"
+                      onClick={() => handleCategoryNav("new-arrivals")}
+                      hasSub={false}
+                      isExpanded={false}
+                      isActive={selectedCategory === "new-arrivals"}
+                    />
+                  </motion.div>
+
+                  {/* SALE / DISCOUNT */}
+                  <motion.div
+                    variants={{
+                      hidden: { y: 20, opacity: 0 },
+                      visible: {
+                        y: 0,
+                        opacity: 1,
+                        transition: { duration: 0.3 },
+                      },
+                    }}
+                  >
+                    <MobileNavItemButton
+                      label="Sale / Discount"
+                      onClick={() => handleCategoryNav("sale-discount")}
+                      hasSub={false}
+                      isExpanded={false}
+                      isActive={selectedCategory === "sale-discount"}
+                    />
+                  </motion.div>
+
+                  {/* UNSTITCHED */}
+                  <motion.div
+                    variants={{
+                      hidden: { y: 20, opacity: 0 },
+                      visible: {
+                        y: 0,
+                        opacity: 1,
+                        transition: { duration: 0.3 },
+                      },
+                    }}
+                  >
+                    <MobileNavItemButton
+                      label="Unstitched"
                       onClick={() =>
                         setActiveMobileSubMenu(
-                          activeMobileSubMenu === "men" ? null : "men",
+                          activeMobileSubMenu === "unstitched"
+                            ? null
+                            : "unstitched",
                         )
                       }
                       hasSub={true}
-                      isExpanded={activeMobileSubMenu === "men"}
+                      isExpanded={activeMobileSubMenu === "unstitched"}
                     />
-                    {activeMobileSubMenu === "men" && (
-                      <div className="bg-stone-50/70 border-y border-stone-100 pl-8 pr-4 py-2 flex flex-col gap-3">
+                    {activeMobileSubMenu === "unstitched" && (
+                      <div className="bg-stone-50/70 border-y border-stone-100 pl-8 pr-4 py-2 flex flex-col gap-3 my-1 rounded-md">
+                        <span className="font-sans text-[11px] tracking-wider text-[#C5A880] font-bold uppercase mt-1">
+                          Cotton
+                        </span>
                         <button
-                          onClick={() => handleCategoryNav("new-arrivals")}
-                          className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
+                          onClick={() => handleCategoryNav("cotton-plain")}
+                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                         >
-                          New Arrivals
-                        </button>
-                        <button
-                          onClick={() => handleCategoryNav("sale-discount")}
-                          className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
-                        >
-                          Sale / Discount
-                        </button>
-                        <button
-                          onClick={() => handleCategoryNav("cotton-embroidered")}
-                          className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
-                        >
-                          Catalog Embroidery Collection
-                        </button>
-
-                        {/* Nested Unstitched Accordion */}
-                        <div>
-                          <button
-                            onClick={() =>
-                              setUnstitchedExpanded(!unstitchedExpanded)
-                            }
-                            className="w-full flex items-center justify-between text-left font-sans text-[13.5px] font-bold text-stone-800 py-1"
-                          >
-                            <span>Unstitched</span>
-                            <span className="text-xs font-sans">
-                              {unstitchedExpanded ? "−" : "+"}
-                            </span>
-                          </button>
-                          {unstitchedExpanded && (
-                            <div className="pl-4 border-l border-stone-200 mt-1.5 flex flex-col gap-2.5 pb-1">
-                              <button
-                                onClick={() =>
-                                  handleCategoryNav(
-                                    "cotton-plain",
-                                  )
-                                }
-                                className="text-left font-sans text-[13px] text-stone-600 hover:text-black"
-                              >
-                                Cotton - Plain
-                              </button>
-                              <button
-                                onClick={() =>
-                                  handleCategoryNav(
-                                    "cotton-embroidered",
-                                  )
-                                }
-                                className="text-left font-sans text-[13px] text-stone-600 hover:text-black"
-                              >
-                                Cotton - Embroidered
-                              </button>
-                              <button
-                                onClick={() =>
-                                  handleCategoryNav(
-                                    "plain-boski",
-                                  )
-                                }
-                                className="text-left font-sans text-[13px] text-stone-600 hover:text-black"
-                              >
-                                Boski - Plain
-                              </button>
-                              <button
-                                onClick={() =>
-                                  handleCategoryNav(
-                                    "boski-embroidered",
-                                  )
-                                }
-                                className="text-left font-sans text-[13px] text-stone-600 hover:text-black"
-                              >
-                                Boski - Embroidered
-                              </button>
-                              <button
-                                onClick={() =>
-                                  handleCategoryNav(
-                                    "plain-wash-wear",
-                                  )
-                                }
-                                className="text-left font-sans text-[13px] text-stone-600 hover:text-black"
-                              >
-                                Plain Wash & Wear
-                              </button>
-                              <button
-                                onClick={() =>
-                                  handleCategoryNav(
-                                    "embroidered-wash-wear",
-                                  )
-                                }
-                                className="text-left font-sans text-[13px] text-stone-600 hover:text-black"
-                              >
-                                Wash & Wear - Embroidered
-                              </button>
-                            </div>
-                          )}
-                        </div>
-
-                        <button
-                          onClick={() => handleCategoryNav("all-season-fabrics")}
-                          className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
-                        >
-                          All Season Fabrics
+                          Plain Cotton
                         </button>
                         <button
                           onClick={() =>
-                            handleCategoryNav("premium-suiting")
+                            handleCategoryNav("cotton-embroidered")
                           }
-                          className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
+                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                         >
-                          Premium Suiting
+                          Embroidered Cotton
+                        </button>
+
+                        <span className="font-sans text-[11px] tracking-wider text-[#C5A880] font-bold uppercase mt-2">
+                          Boski
+                        </span>
+                        <button
+                          onClick={() => handleCategoryNav("plain-boski")}
+                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+                        >
+                          Plain Boski
                         </button>
                         <button
-                          onClick={() => handleCategoryNav("ihrams")}
-                          className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1"
+                          onClick={() => handleCategoryNav("boski-embroidered")}
+                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                         >
-                          Ihrams
+                          Embroidered Boski
+                        </button>
+
+                        <span className="font-sans text-[11px] tracking-wider text-[#C5A880] font-bold uppercase mt-2">
+                          Wash & Wear
+                        </span>
+                        <button
+                          onClick={() => handleCategoryNav("plain-wash-wear")}
+                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+                        >
+                          Plain Wash & Wear
+                        </button>
+                        <button
+                          onClick={() =>
+                            handleCategoryNav("embroidered-wash-wear")
+                          }
+                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+                        >
+                          Embroidered Wash & Wear
                         </button>
                       </div>
                     )}
                   </motion.div>
 
-                  {/* CONTACT */}
-                  <motion.div variants={{ hidden: { y: 20, opacity: 0 }, visible: { y: 0, opacity: 1, transition: { duration: 0.3 } } }}>
+                  {/* STITCHED */}
+                  <motion.div
+                    variants={{
+                      hidden: { y: 20, opacity: 0 },
+                      visible: {
+                        y: 0,
+                        opacity: 1,
+                        transition: { duration: 0.3 },
+                      },
+                    }}
+                  >
                     <MobileNavItemButton
-                      label="CONTACT"
+                      label="Stitched"
+                      onClick={() =>
+                        setActiveMobileSubMenu(
+                          activeMobileSubMenu === "stitched"
+                            ? null
+                            : "stitched",
+                        )
+                      }
+                      hasSub={true}
+                      isExpanded={activeMobileSubMenu === "stitched"}
+                    />
+                    {activeMobileSubMenu === "stitched" && (
+                      <div className="bg-stone-50/70 border-y border-stone-100 pl-8 pr-4 py-2 flex flex-col gap-3 my-1 rounded-md">
+                        <span className="font-sans text-[11px] tracking-wider text-[#C5A880] font-bold uppercase mt-1">
+                          Stitched Collection
+                        </span>
+                        <button
+                          onClick={() => handleCategoryNav("kurta-pajama")}
+                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+                        >
+                          Kurta Pajama
+                        </button>
+                        <button
+                          onClick={() => handleCategoryNav("kurta-shalwar")}
+                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+                        >
+                          Kurta Shalwar
+                        </button>
+                        <button
+                          onClick={() => handleCategoryNav("waistcoat")}
+                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+                        >
+                          Waistcoat
+                        </button>
+                      </div>
+                    )}
+                  </motion.div>
+
+                  {/* ALL SEASON FABRICS */}
+                  <motion.div
+                    variants={{
+                      hidden: { y: 20, opacity: 0 },
+                      visible: {
+                        y: 0,
+                        opacity: 1,
+                        transition: { duration: 0.3 },
+                      },
+                    }}
+                  >
+                    <MobileNavItemButton
+                      label="All Season Fabrics"
+                      onClick={() => handleCategoryNav("all-season-fabrics")}
+                      hasSub={false}
+                      isExpanded={false}
+                      isActive={selectedCategory === "all-season-fabrics"}
+                    />
+                  </motion.div>
+
+                  {/* PREMIUM SUITING */}
+                  <motion.div
+                    variants={{
+                      hidden: { y: 20, opacity: 0 },
+                      visible: {
+                        y: 0,
+                        opacity: 1,
+                        transition: { duration: 0.3 },
+                      },
+                    }}
+                  >
+                    <MobileNavItemButton
+                      label="Premium Suiting"
+                      onClick={() => handleCategoryNav("premium-suiting")}
+                      hasSub={false}
+                      isExpanded={false}
+                      isActive={selectedCategory === "premium-suiting"}
+                    />
+                  </motion.div>
+
+                  {/* IHRAMS */}
+                  <motion.div
+                    variants={{
+                      hidden: { y: 20, opacity: 0 },
+                      visible: {
+                        y: 0,
+                        opacity: 1,
+                        transition: { duration: 0.3 },
+                      },
+                    }}
+                  >
+                    <MobileNavItemButton
+                      label="Ihrams"
+                      onClick={() => handleCategoryNav("ihrams")}
+                      hasSub={false}
+                      isExpanded={false}
+                      isActive={selectedCategory === "ihrams"}
+                    />
+                  </motion.div>
+
+                  {/* CONTACT */}
+                  <motion.div
+                    variants={{
+                      hidden: { y: 20, opacity: 0 },
+                      visible: {
+                        y: 0,
+                        opacity: 1,
+                        transition: { duration: 0.3 },
+                      },
+                    }}
+                  >
+                    <MobileNavItemButton
+                      label="Contact"
                       onClick={() => {
                         setIsSideDrawerOpen(false);
                         handleCategoryNav("contact");
                       }}
                       hasSub={false}
                       isExpanded={false}
+                      isActive={selectedCategory === "contact"}
                     />
                   </motion.div>
-                  
-                  {isAdmin && (selectedCategory === "admin" || selectedCategory === "admin-reviews") && (
-                    <>
-                      <motion.div variants={{ hidden: { y: 20, opacity: 0 }, visible: { y: 0, opacity: 1, transition: { duration: 0.3 } } }}>
-                        <MobileNavItemButton
-                          label="REVIEWS"
-                          onClick={() => {
-                            setIsSideDrawerOpen(false);
-                            window.history.pushState({}, "", "/admin/reviews");
-                            window.dispatchEvent(new PopStateEvent("popstate"));
+
+                  {isAdmin &&
+                    (selectedCategory === "admin" ||
+                      selectedCategory === "admin-reviews") && (
+                      <>
+                        <motion.div
+                          variants={{
+                            hidden: { y: 20, opacity: 0 },
+                            visible: {
+                              y: 0,
+                              opacity: 1,
+                              transition: { duration: 0.3 },
+                            },
                           }}
-                          hasSub={false}
-                          isExpanded={false}
-                        />
-                      </motion.div>
-                    </>
-                  )}
+                        >
+                          <MobileNavItemButton
+                            label="REVIEWS"
+                            onClick={() => {
+                              setIsSideDrawerOpen(false);
+                              window.history.pushState(
+                                {},
+                                "",
+                                "/admin/reviews",
+                              );
+                              window.dispatchEvent(
+                                new PopStateEvent("popstate"),
+                              );
+                            }}
+                            hasSub={false}
+                            isExpanded={false}
+                          />
+                        </motion.div>
+                      </>
+                    )}
                 </motion.div>
               </div>
 
@@ -1115,7 +1660,9 @@ export default function Navbar({
                       {activeMobileSubMenu === "shop_by_collection" && (
                         <div className="bg-stone-50/70 border-y border-stone-100 pl-8 pr-4 py-2 flex flex-col gap-3 my-1 rounded-md">
                           <button
-                            onClick={() => handleCategoryNav("white-collection")}
+                            onClick={() =>
+                              handleCategoryNav("white-collection")
+                            }
                             className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                           >
                             White Collection
@@ -1126,18 +1673,26 @@ export default function Navbar({
                           >
                             Boutique Work
                           </button>
+
                           <button
                             onClick={() => handleCategoryNav("new-arrivals")}
                             className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                           >
                             New Arrivals
                           </button>
-                          <button
-                            onClick={() => handleCategoryNav("sale-discount")}
-                            className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+
+                          <SaleButtonContainer
+                            isSale={true}
+                            badgeClassName="bottom-[15%] -right-[50%] "
+                            containerClassName="relative inline-block w-fit mt-1 overflow-visible"
                           >
-                            Sale / Discount
-                          </button>
+                            <button
+                              onClick={() => handleCategoryNav("sale-discount")}
+                              className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+                            >
+                              Sale / Discount
+                            </button>
+                          </SaleButtonContainer>
                         </div>
                       )}
                     </div>
@@ -1154,6 +1709,7 @@ export default function Navbar({
                       onClick={() => handleCategoryNav("sale-discount")}
                       hasSub={false}
                       isExpanded={false}
+                      isActive={selectedCategory === "sale-discount"}
                     />
 
                     {/* UNSTITCHED */}
@@ -1176,9 +1732,7 @@ export default function Navbar({
                             Cotton
                           </span>
                           <button
-                            onClick={() =>
-                              handleCategoryNav("cotton-plain")
-                            }
+                            onClick={() => handleCategoryNav("cotton-plain")}
                             className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                           >
                             Plain Cotton
@@ -1196,9 +1750,7 @@ export default function Navbar({
                             Boski
                           </span>
                           <button
-                            onClick={() =>
-                              handleCategoryNav("plain-boski")
-                            }
+                            onClick={() => handleCategoryNav("plain-boski")}
                             className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                           >
                             Plain Boski
@@ -1216,22 +1768,59 @@ export default function Navbar({
                             Wash & Wear
                           </span>
                           <button
-                            onClick={() =>
-                              handleCategoryNav("plain-wash-wear")
-                            }
+                            onClick={() => handleCategoryNav("plain-wash-wear")}
                             className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                           >
                             Plain Wash & Wear
                           </button>
                           <button
                             onClick={() =>
-                              handleCategoryNav(
-                                "embroidered-wash-wear",
-                              )
+                              handleCategoryNav("embroidered-wash-wear")
                             }
                             className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                           >
                             Embroidered Wash & Wear
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* STITCHED */}
+                    <div>
+                      <MobileBottomSheetItemButton
+                        label="Stitched"
+                        onClick={() =>
+                          setActiveMobileSubMenu(
+                            activeMobileSubMenu === "stitched"
+                              ? null
+                              : "stitched",
+                          )
+                        }
+                        hasSub={true}
+                        isExpanded={activeMobileSubMenu === "stitched"}
+                      />
+                      {activeMobileSubMenu === "stitched" && (
+                        <div className="bg-stone-50/70 border-y border-stone-100 pl-8 pr-4 py-2 flex flex-col gap-3 my-1 rounded-md">
+                          <span className="font-sans text-[10px] tracking-wider text-[#C5A880] font-bold uppercase mt-1">
+                            Stitched Collection
+                          </span>
+                          <button
+                            onClick={() => handleCategoryNav("kurta-pajama")}
+                            className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+                          >
+                            Kurta Pajama
+                          </button>
+                          <button
+                            onClick={() => handleCategoryNav("kurta-shalwar")}
+                            className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+                          >
+                            Kurta Shalwar
+                          </button>
+                          <button
+                            onClick={() => handleCategoryNav("waistcoat")}
+                            className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+                          >
+                            Waistcoat
                           </button>
                         </div>
                       )}
@@ -1268,21 +1857,29 @@ export default function Navbar({
                       hasSub={false}
                       isExpanded={false}
                     />
-                    
-                    {isAdmin && (selectedCategory === "admin" || selectedCategory === "admin-reviews") && (
-                      <>
-                        <MobileBottomSheetItemButton
-                          label="Reviews"
-                          onClick={() => {
-                            setIsBottomSheetOpen(false);
-                            window.history.pushState({}, "", "/admin/reviews");
-                            window.dispatchEvent(new PopStateEvent("popstate"));
-                          }}
-                          hasSub={false}
-                          isExpanded={false}
-                        />
-                      </>
-                    )}
+
+                    {isAdmin &&
+                      (selectedCategory === "admin" ||
+                        selectedCategory === "admin-reviews") && (
+                        <>
+                          <MobileBottomSheetItemButton
+                            label="Reviews"
+                            onClick={() => {
+                              setIsBottomSheetOpen(false);
+                              window.history.pushState(
+                                {},
+                                "",
+                                "/admin/reviews",
+                              );
+                              window.dispatchEvent(
+                                new PopStateEvent("popstate"),
+                              );
+                            }}
+                            hasSub={false}
+                            isExpanded={false}
+                          />
+                        </>
+                      )}
                   </div>
                 </div>
 

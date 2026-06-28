@@ -1,5 +1,5 @@
 import { shopifyFetch } from "../lib/shopifyClient";
-import { CREATE_CART, GET_CART, ADD_TO_CART, UPDATE_CART_LINE, REMOVE_CART_LINE, CART_BUYER_IDENTITY_UPDATE } from "../lib/graphql";
+import { CREATE_CART, GET_CART, ADD_TO_CART, UPDATE_CART_LINE, REMOVE_CART_LINE, CART_BUYER_IDENTITY_UPDATE, GET_SHOP_DOMAIN } from "../lib/graphql";
 
 // Helper to transform Shopify Cart to Local Cart format
 export const transformShopifyCart = (shopifyCart) => {
@@ -111,4 +111,11 @@ export const removeCartLine = async (cartId, lineId) => {
     }
   });
   return transformShopifyCart(data?.cartLinesRemove?.cart);
+};
+
+export const getShopPrimaryDomain = async () => {
+  const data = await shopifyFetch({
+    query: GET_SHOP_DOMAIN
+  });
+  return data?.shop?.primaryDomain?.url;
 };

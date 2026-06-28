@@ -115,29 +115,39 @@ export default function CategoryShowcaseGrid({ onSelectCategory }) {
                 key={idx}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.6, delay: idx * 0.1 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 1.0, delay: idx * 0.12, ease: [0.23, 1, 0.32, 1] }}
                 whileHover={{
-                  y: -4,
-                  scale: 1.01,
-                  boxShadow: "0 15px 30px rgba(28,27,25,0.06)",
+                  y: -6,
+                  boxShadow: "0 20px 40px rgba(28,27,25,0.08)",
+                  transition: { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }
                 }}
                 onClick={() => {
                   onSelectCategory && onSelectCategory(product.handle);
                 }}
-                className="group relative cursor-pointer overflow-hidden aspect-[4/5] bg-stone-100 shadow-[0_4px_20px_rgba(28,27,25,0.02)] border border-stone-200/40 rounded-2xl transition-all duration-300 ease-out"
+                className="group relative cursor-pointer overflow-hidden aspect-[4/5] bg-stone-100 shadow-[0_4px_20px_rgba(28,27,25,0.02)] border border-stone-200/40 rounded-2xl transition-colors duration-400 ease-out"
                 id={`category-card-${product.handle}-${idx}`}
               >
-                {/* Image with hover scale and zoom effect */}
+                {/* Image with premium hover zoom and brightness effect */}
                 <div className="absolute inset-0 w-full h-full overflow-hidden">
-                  <img
+                  <motion.img
                     src={product.image || "https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?q=80&w=600&auto=format&fit=crop"}
                     alt={product.name}
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-center scale-100 group-hover:scale-103 transition-transform duration-700 ease-out"
+                    initial={{ scale: 1.1 }}
+                    whileInView={{ scale: 1 }}
+                    whileHover={{ scale: 1.03, filter: "brightness(1.03)" }}
+                    viewport={{ once: true, margin: "-40px" }}
+                    transition={{
+                      scale: { duration: 1.0, delay: idx * 0.12, ease: [0.23, 1, 0.32, 1] },
+                      filter: { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] },
+                      default: { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }
+                    }}
+                    style={{ willChange: "transform, filter" }}
+                    className="w-full h-full object-cover object-center"
                   />
                   {/* Advanced Gradient Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950/95 via-stone-900/40 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-500" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950/95 via-stone-900/40 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-500 pointer-events-none" />
                 </div>
 
                 {/* White Typography Content */}

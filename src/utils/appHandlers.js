@@ -1,4 +1,4 @@
-import { createCart, addToCart as apiAddToCart } from "../services/cart";
+import { createCart, addToCart as apiAddToCart, getShopPrimaryDomain } from "../services/cart";
 
 export const useAppHandlers = ({
   setActiveProductHandle,
@@ -162,9 +162,19 @@ export const useAppHandlers = ({
         throw new Error(`Shopify API error: ${updatedCart.userErrors[0].message}`);
       }
 
+      const shopDomain = await getShopPrimaryDomain();
+      console.log("Shop Domain:", shopDomain);
       console.log("Checkout URL:", updatedCart?.checkoutUrl);
 
-      if (updatedCart && updatedCart.checkoutUrl) {
+      if (updatedCart && updatedCart.checkoutUrl && shopDomain) {
+        // Construct the final checkout URL using the API-provided primary domain
+        const checkoutUrlObj = new URL(updatedCart.checkoutUrl);
+        const shopDomainObj = new URL(shopDomain.startsWith('http') ? shopDomain : `https://${shopDomain}`);
+        
+        checkoutUrlObj.hostname = shopDomainObj.hostname;
+        
+        window.location.href = checkoutUrlObj.toString();
+      } else if (updatedCart && updatedCart.checkoutUrl) {
         window.location.href = updatedCart.checkoutUrl;
       } else {
         throw new Error("checkoutUrl missing from Shopify response.");

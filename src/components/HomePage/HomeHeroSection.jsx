@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
+import gsap from "gsap";
 
 import imgWhite from "../../assets/images/Banners/White_Collection_Home_result.webp";
 import imgNewArrivals from "../../assets/images/Banners/New_Arrivals_result.webp";
@@ -103,6 +104,8 @@ const textVariants = {
 export default function HomeHeroSection({ onSelectCategory }) {
   const [[page, direction], setPage] = useState([0, 0]);
   const [isHovered, setIsHovered] = useState(false);
+  const containerRef = useRef(null);
+  const isFirstLoad = useRef(true);
 
   const bannerIndex = wrap(0, banners.length, page);
 
@@ -118,11 +121,88 @@ export default function HomeHeroSection({ onSelectCategory }) {
     return () => clearInterval(timer);
   }, [page, isHovered]);
 
+  // First-load animation (matches HeroBanner's GSAP intro sequence exactly)
+  useEffect(() => {
+    if (containerRef.current) {
+      const img = containerRef.current.querySelector(".hero-bg-img");
+      const titles = containerRef.current.querySelectorAll(".hero-title-part");
+      const button = containerRef.current.querySelector(".hero-button");
+
+      const tl = gsap.timeline({
+        defaults: { ease: "power4.out" },
+      });
+
+      gsap.set(containerRef.current, { opacity: 0 });
+
+      if (img) {
+        gsap.set(img, {
+          scale: 1.15,
+          opacity: 0,
+          filter: "blur(6px)",
+        });
+      }
+
+      if (titles.length) {
+        gsap.set(titles, {
+          y: 20,
+          opacity: 0,
+        });
+      }
+
+      if (button) {
+        gsap.set(button, {
+          scale: 0.95,
+          opacity: 0,
+        });
+      }
+
+      tl.to(containerRef.current, {
+        opacity: 1,
+        duration: 0.3,
+      })
+        .to(
+          img,
+          {
+            scale: 1,
+            opacity: 1,
+            filter: "blur(0px)",
+            duration: 1.4,
+            ease: "power4.out",
+          },
+          "-=0.2",
+        )
+        .to(
+          titles,
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.8,
+            stagger: 0.1,
+          },
+          "-=0.9",
+        )
+        .to(
+          button,
+          {
+            scale: 1,
+            opacity: 1,
+            duration: 0.8,
+          },
+          "-=0.7",
+        )
+        .call(() => {
+          isFirstLoad.current = false;
+        });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const swipeConfidenceThreshold = 10000;
   const swipePower = (offset, velocity) => Math.abs(offset) * velocity;
 
   return (
     <div
+      ref={containerRef}
       className="relative w-full h-[280px] sm:h-[380px] md:h-[520px] lg:h-[650px] xl:h-[760px] overflow-hidden bg-[#111] select-none group"
       id="home-hero-stacked-banners"
       onMouseEnter={() => setIsHovered(true)}
@@ -157,7 +237,7 @@ export default function HomeHeroSection({ onSelectCategory }) {
             variants={imageVariants}
             src={banners[bannerIndex].image}
             alt={banners[bannerIndex].main}
-            className="absolute inset-0 w-full h-full object-cover object-center will-change-transform"
+            className="hero-bg-img absolute inset-0 w-full h-full object-cover object-center will-change-transform"
           />
 
           {/* Banner Content */}
@@ -170,7 +250,7 @@ export default function HomeHeroSection({ onSelectCategory }) {
                 animate="show"
                 className="flex justify-between items-center w-full mt-5"
               >
-                <span className="hero-tagline text-[10px] uppercase font-poppins tracking-[0.25em] text-[#C5A880] font-bold bg-[#1C1B19]/35 backdrop-blur-xs px-3.5 py-1 rounded-sm">
+                <span className="hero-tagline hero-title-part text-[10px] uppercase font-poppins tracking-[0.25em] text-[#C5A880] font-bold bg-[#1C1B19]/35 backdrop-blur-xs px-3.5 py-1 rounded-sm">
                   {banners[bannerIndex].tagline}
                 </span>
               </motion.div>
