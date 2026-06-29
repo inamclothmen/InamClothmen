@@ -5,14 +5,23 @@ import { useUser } from "@clerk/clerk-react";
 export default function ProtectedRoute({ customer, loading, onSelectCategory, targetRoute, children }) {
   const { isSignedIn, isLoaded: clerkLoaded } = useUser();
 
+  const hasActiveClerkSession = isSignedIn === true || (typeof window !== "undefined" && window.Clerk && !!(window.Clerk.session || window.Clerk.user));
+  const isUserAuthenticated = hasActiveClerkSession || !!customer;
+
   useEffect(() => {
-    if (clerkLoaded && !loading && !customer && !isSignedIn) {
+    if (clerkLoaded && !loading && !isUserAuthenticated) {
+      console.log("[Debug - ProtectedRoute] Verification failed (isSignedIn is false and no customer). Redirecting to /login");
       if (targetRoute) {
         sessionStorage.setItem("inam_return_url", targetRoute);
       }
-      onSelectCategory("login");
+      if (onSelectCategory) {
+        onSelectCategory("login");
+      } else {
+        window.history.pushState(null, "", "/login");
+        window.dispatchEvent(new Event("popstate"));
+      }
     }
-  }, [customer, loading, isSignedIn, clerkLoaded, onSelectCategory, targetRoute]);
+  }, [customer, loading, isSignedIn, clerkLoaded, isUserAuthenticated, onSelectCategory, targetRoute]);
 
   if (!clerkLoaded || loading) {
     return (
@@ -23,7 +32,7 @@ export default function ProtectedRoute({ customer, loading, onSelectCategory, ta
     );
   }
 
-  if (isSignedIn || customer) {
+  if (isUserAuthenticated) {
     return <>{children}</>;
   }
 

@@ -21,9 +21,11 @@ export default function SignUpPage({ onSelectCategory, register, login }) {
   // Verification code state required by Clerk
   const [pendingVerification, setPendingVerification] = useState(false);
 
+  const hasClerkSession = isSignedIn || (typeof window !== "undefined" && window.Clerk && (window.Clerk.user || window.Clerk.session));
+
   useEffect(() => {
-    console.log("[Debug - SignUpPage] Clerk Loaded:", isLoaded, "| Signed In:", isSignedIn, "| Session:", sessionId, "| User:", user?.id);
-    if (isLoaded && isSignedIn) {
+    console.log("[Debug - SignUpPage] Redirect execution check -> isLoaded:", isLoaded, "| isSignedIn:", isSignedIn, "| user:", user?.id || window.Clerk?.user?.id, "| sessionId:", sessionId || window.Clerk?.session?.id);
+    if (isLoaded && hasClerkSession) {
       console.log("[Debug - SignUpPage] Redirect execution -> User already authenticated, redirecting to /account");
       if (onSelectCategory) onSelectCategory("account");
       else {
@@ -31,7 +33,7 @@ export default function SignUpPage({ onSelectCategory, register, login }) {
         window.dispatchEvent(new Event("popstate"));
       }
     }
-  }, [isLoaded, isSignedIn, sessionId, user, onSelectCategory]);
+  }, [isLoaded, isSignedIn, sessionId, user, hasClerkSession, onSelectCategory]);
   const [code, setCode] = useState("");
 
   const isGoogleConfigured = true;
@@ -130,8 +132,16 @@ export default function SignUpPage({ onSelectCategory, register, login }) {
     } catch (err) {
       console.error("[Debug - SignUpPage] Sign up error:", err);
       const errMsg = err.errors?.[0]?.message || err.message || "";
-      if (errMsg.toLowerCase().includes("session already exists") || err.errors?.[0]?.code === "session_exists") {
-        console.log("[Debug - SignUpPage] Redirect execution -> Session already exists detected, redirecting immediately");
+      const isSessionConflict = 
+        errMsg.toLowerCase().includes("session already exists") || 
+        errMsg.toLowerCase().includes("already signed in") || 
+        errMsg.toLowerCase().includes("already active") ||
+        err.errors?.[0]?.code === "session_exists" || 
+        err.errors?.[0]?.code === "identifier_already_signed_in" ||
+        err.errors?.[0]?.code === "already_signed_in";
+
+      if (isSessionConflict) {
+        console.log("[Debug - SignUpPage] Redirect execution -> Session conflict detected (already signed in), redirecting immediately. State:", { isLoaded, isSignedIn, user: user?.id, sessionId });
         if (onSelectCategory) onSelectCategory("account");
         else {
           window.history.pushState(null, "", "/account");
@@ -165,8 +175,16 @@ export default function SignUpPage({ onSelectCategory, register, login }) {
     } catch (err) {
       console.error("[Debug - SignUpPage] Verification error:", err);
       const errMsg = err.errors?.[0]?.message || err.message || "";
-      if (errMsg.toLowerCase().includes("session already exists") || err.errors?.[0]?.code === "session_exists") {
-        console.log("[Debug - SignUpPage] Redirect execution -> Session already exists detected during OTP, redirecting immediately");
+      const isSessionConflict = 
+        errMsg.toLowerCase().includes("session already exists") || 
+        errMsg.toLowerCase().includes("already signed in") || 
+        errMsg.toLowerCase().includes("already active") ||
+        err.errors?.[0]?.code === "session_exists" || 
+        err.errors?.[0]?.code === "identifier_already_signed_in" ||
+        err.errors?.[0]?.code === "already_signed_in";
+
+      if (isSessionConflict) {
+        console.log("[Debug - SignUpPage] Redirect execution -> Session conflict detected during OTP (already signed in), redirecting immediately. State:", { isLoaded, isSignedIn, user: user?.id, sessionId });
         if (onSelectCategory) onSelectCategory("account");
         else {
           window.history.pushState(null, "", "/account");
@@ -180,7 +198,7 @@ export default function SignUpPage({ onSelectCategory, register, login }) {
     }
   };
 
-  if (isLoaded && isSignedIn) {
+  if (isLoaded && hasClerkSession) {
     return (
       <div className="min-h-[85vh] flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8 bg-[#FAFAFA]">
         <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.06)] border border-stone-100 text-center flex flex-col items-center">

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useUser } from "@clerk/clerk-react";
 import {
   Search,
   ShoppingCart,
@@ -583,6 +584,8 @@ export default function Navbar({
   customerLoading = false,
   onLogout,
 }) {
+  const { isSignedIn, user: clerkUser } = useUser();
+  const isUserLoggedIn = isSignedIn === true || !!customer;
   const { products } = useProducts();
   const { isAdmin, signOut } = useSupabaseAuth();
 
@@ -806,30 +809,50 @@ export default function Navbar({
             </button>
           </div>
           <div className="hidden lg:flex items-center justify-end gap-3 w-1/4">
-            <MagneticIcon 
-              onClick={onOpenProfile} 
-              ariaLabel={customer ? `Account (${customer.firstName || "Client"})` : "Sign In"}
-              badge={
-                customer && (
-                  <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[#C5A880] rounded-full ring-2 ring-white" title="Authenticated Session" />
-                )
-              }
-            >
-              <User className={`w-[21px] h-[21px] stroke-[1.5] ${customer ? "text-[#C5A880]" : ""}`} />
-            </MagneticIcon>
-            <MagneticIcon
-              onClick={onOpenWishlist}
-              ariaLabel="Wishlist"
-              badge={
-                wishlistCount > 0 && (
-                  <span className="absolute -top-1 -right-1 font-sans text-[11px] font-bold text-stone-900 bg-white shadow-sm border border-stone-100 rounded-full w-4.5 h-4.5 flex items-center justify-center">
-                    {wishlistCount}
-                  </span>
-                )
-              }
-            >
-              <Heart className="w-[21px] h-[21px] stroke-[1.5]" />
-            </MagneticIcon>
+            {isUserLoggedIn ? (
+              <>
+                <MagneticIcon
+                  onClick={onOpenProfile}
+                  ariaLabel={`Account (${customer?.firstName || clerkUser?.firstName || "Client"})`}
+                  badge={
+                    <span
+                      className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[#C5A880] rounded-full ring-2 ring-white"
+                      title="Authenticated Session"
+                    />
+                  }
+                >
+                  <User className="w-[21px] h-[21px] stroke-[1.5] text-[#C5A880]" />
+                </MagneticIcon>
+                <MagneticIcon
+                  onClick={onOpenWishlist}
+                  ariaLabel="Wishlist"
+                  badge={
+                    wishlistCount > 0 && (
+                      <span className="absolute -top-1 -right-1 font-sans text-[11px] font-bold text-stone-900 bg-white shadow-sm border border-stone-100 rounded-full w-4.5 h-4.5 flex items-center justify-center">
+                        {wishlistCount}
+                      </span>
+                    )
+                  }
+                >
+                  <Heart className="w-[21px] h-[21px] stroke-[1.5]" />
+                </MagneticIcon>
+              </>
+            ) : (
+              <div className="flex items-center gap-2 mr-1">
+                <button
+                  onClick={() => onSelectCategory("login")}
+                  className="px-3 py-1.5 text-xs font-poppins font-semibold text-stone-700 hover:text-[#C5A880] transition-colors cursor-pointer"
+                >
+                  Login
+                </button>
+                <button
+                  onClick={() => onSelectCategory("signup")}
+                  className="px-3 py-1.5 text-xs font-poppins font-semibold text-stone-700 hover:text-[#C5A880] transition-colors cursor-pointer"
+                >
+                  Signup
+                </button>
+              </div>
+            )}
             <MagneticIcon
               onClick={onOpenCart}
               ariaLabel="Cart"
@@ -1543,19 +1566,42 @@ export default function Navbar({
 
               {/* Bottom Stamp Area inside side drawer */}
               <div className="p-5 bg-stone-50 border-t border-stone-200 flex items-center justify-between">
-                <button
-                  onClick={() => {
-                    setIsSideDrawerOpen(false);
-                    onOpenProfile();
-                  }}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-black hover:bg-neutral-800 text-white rounded-full text-xs font-semibold tracking-wider transition-colors cursor-pointer"
-                >
-                  <User
-                    className="w-4 h-4 text-white fill-none"
-                    strokeWidth={1.8}
-                  />
-                  <span>{customer ? `Account (${customer.firstName || "Client"})` : "Sign In"}</span>
-                </button>
+                {isUserLoggedIn ? (
+                  <button
+                    onClick={() => {
+                      setIsSideDrawerOpen(false);
+                      onOpenProfile();
+                    }}
+                    className="flex items-center gap-2 px-5 py-2.5 bg-black hover:bg-neutral-800 text-white rounded-full text-xs font-semibold tracking-wider transition-colors cursor-pointer"
+                  >
+                    <User
+                      className="w-4 h-4 text-white fill-none"
+                      strokeWidth={1.8}
+                    />
+                    <span>{`Account (${customer?.firstName || clerkUser?.firstName || "Client"})`}</span>
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        setIsSideDrawerOpen(false);
+                        onSelectCategory("login");
+                      }}
+                      className="px-4 py-2 bg-stone-200 hover:bg-stone-300 text-stone-900 rounded-full text-xs font-semibold tracking-wider transition-colors cursor-pointer"
+                    >
+                      Login
+                    </button>
+                    <button
+                      onClick={() => {
+                        setIsSideDrawerOpen(false);
+                        onSelectCategory("signup");
+                      }}
+                      className="px-4 py-2 bg-stone-200 hover:bg-stone-300 text-stone-900 rounded-full text-xs font-semibold tracking-wider transition-colors cursor-pointer"
+                    >
+                      Signup
+                    </button>
+                  </div>
+                )}
 
                 {/* Social icons */}
                 <div className="flex items-center gap-4 text-neutral-500 mt-2">
@@ -1900,19 +1946,42 @@ export default function Navbar({
                     ACCOUNT
                   </span>
                   <div className="px-2">
-                    <button
-                      onClick={() => {
-                        setIsBottomSheetOpen(false);
-                        onOpenProfile();
-                      }}
-                      className="w-full flex items-center justify-center gap-2 py-3 bg-black text-white hover:bg-neutral-800 text-[13px] font-semibold tracking-wider transition-colors cursor-pointer rounded-full"
-                    >
-                      <User
-                        className="w-4 h-4 text-white fill-none"
-                        strokeWidth={2}
-                      />
-                      <span>{customer ? `Account (${customer.firstName || "Client"})` : "Sign In / Register"}</span>
-                    </button>
+                    {isUserLoggedIn ? (
+                      <button
+                        onClick={() => {
+                          setIsBottomSheetOpen(false);
+                          onOpenProfile();
+                        }}
+                        className="w-full flex items-center justify-center gap-2 py-3 bg-black text-white hover:bg-neutral-800 text-[13px] font-semibold tracking-wider transition-colors cursor-pointer rounded-full"
+                      >
+                        <User
+                          className="w-4 h-4 text-white fill-none"
+                          strokeWidth={2}
+                        />
+                        <span>{`Account (${customer?.firstName || clerkUser?.firstName || "Client"})`}</span>
+                      </button>
+                    ) : (
+                      <div className="flex items-center gap-3">
+                        <button
+                          onClick={() => {
+                            setIsBottomSheetOpen(false);
+                            onSelectCategory("login");
+                          }}
+                          className="flex-1 py-3 bg-stone-200 hover:bg-stone-300 text-stone-900 font-semibold text-[13px] tracking-wider transition-colors cursor-pointer rounded-full"
+                        >
+                          Login
+                        </button>
+                        <button
+                          onClick={() => {
+                            setIsBottomSheetOpen(false);
+                            onSelectCategory("signup");
+                          }}
+                          className="flex-1 py-3 bg-stone-200 hover:bg-stone-300 text-stone-900 font-semibold text-[13px] tracking-wider transition-colors cursor-pointer rounded-full"
+                        >
+                          Signup
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
 

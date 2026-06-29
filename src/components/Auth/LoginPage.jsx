@@ -7,7 +7,7 @@ import { useSignIn, useUser, useAuth } from "@clerk/clerk-react";
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
 export default function LoginPage({ onSelectCategory, login }) {
-  const { signIn, isLoaded } = useSignIn();
+  const { signIn, isLoaded, setActive } = useSignIn();
   const { isSignedIn, user } = useUser();
   const { sessionId } = useAuth();
   const [email, setEmail] = useState("");
@@ -17,9 +17,11 @@ export default function LoginPage({ onSelectCategory, login }) {
   const [isLoading, setIsLoading] = useState(false);
   const [emailError, setEmailError] = useState("");
 
+  const hasClerkSession = isSignedIn || (typeof window !== "undefined" && window.Clerk && (window.Clerk.user || window.Clerk.session));
+
   useEffect(() => {
-    console.log("[Debug - LoginPage] Clerk Loaded:", isLoaded, "| Signed In:", isSignedIn, "| Session:", sessionId, "| User:", user?.id);
-    if (isLoaded && isSignedIn) {
+    console.log("[Debug - LoginPage] Redirect execution check -> isLoaded:", isLoaded, "| isSignedIn:", isSignedIn, "| user:", user?.id || window.Clerk?.user?.id, "| sessionId:", sessionId || window.Clerk?.session?.id);
+    if (isLoaded && hasClerkSession) {
       console.log("[Debug - LoginPage] Redirect execution -> User already authenticated, redirecting to /account");
       if (onSelectCategory) onSelectCategory("account");
       else {
@@ -27,7 +29,7 @@ export default function LoginPage({ onSelectCategory, login }) {
         window.dispatchEvent(new Event("popstate"));
       }
     }
-  }, [isLoaded, isSignedIn, sessionId, user, onSelectCategory]);
+  }, [isLoaded, isSignedIn, sessionId, user, hasClerkSession, onSelectCategory]);
 
   const isGoogleConfigured = true;
   const isFacebookConfigured = true;
@@ -86,12 +88,22 @@ export default function LoginPage({ onSelectCategory, login }) {
     setIsLoading(true);
     try {
       if (isLoaded && signIn) {
+        console.log("[Debug - LoginPage] Attempting signIn.create with identifier:", cleanEmail);
         const result = await signIn.create({
           identifier: cleanEmail,
           password: password,
         });
+        console.log("[Debug - LoginPage] Exact response from signIn.create():", {
+          status: result.status,
+          createdSessionId: result.createdSessionId,
+          errors: result.errors || null
+        });
         if (result.status === "COMPLETE") {
+          console.log("[Debug - LoginPage] Executing setActive with createdSessionId:", result.createdSessionId);
           await setActive({ session: result.createdSessionId });
+          console.log("[Debug - LoginPage] setActive executed successfully. window.Clerk session:", window.Clerk?.session?.id);
+        } else {
+          console.warn("[Debug - LoginPage] signIn.create status not COMPLETE:", result.status);
         }
       } else if (login) {
         await login(cleanEmail, password);
@@ -108,8 +120,16 @@ export default function LoginPage({ onSelectCategory, login }) {
     } catch (err) {
       console.error("[Debug - LoginPage] Login error:", err);
       const errMsg = err.errors?.[0]?.message || err.message || "";
-      if (errMsg.toLowerCase().includes("session already exists") || err.errors?.[0]?.code === "session_exists") {
-        console.log("[Debug - LoginPage] Redirect execution -> Session already exists detected, redirecting immediately");
+      const isSessionConflict = 
+        errMsg.toLowerCase().includes("session already exists") || 
+        errMsg.toLowerCase().includes("already signed in") || 
+        errMsg.toLowerCase().includes("already active") ||
+        err.errors?.[0]?.code === "session_exists" || 
+        err.errors?.[0]?.code === "identifier_already_signed_in" ||
+        err.errors?.[0]?.code === "already_signed_in";
+
+      if (isSessionConflict) {
+        console.log("[Debug - LoginPage] Redirect execution -> Session conflict detected (already signed in), redirecting immediately. State:", { isLoaded, isSignedIn, user: user?.id, sessionId });
         if (onSelectCategory) onSelectCategory("account");
         else {
           window.history.pushState(null, "", "/account");
@@ -123,7 +143,7 @@ export default function LoginPage({ onSelectCategory, login }) {
     }
   };
 
-  if (isLoaded && isSignedIn) {
+  if (isLoaded && hasClerkSession) {
     return (
       <div className="min-h-[85vh] flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8 bg-[#FAFAFA]">
         <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.06)] border border-stone-100 text-center flex flex-col items-center">

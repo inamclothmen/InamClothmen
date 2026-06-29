@@ -39,6 +39,7 @@ export default function SSOCallbackPage({ onSelectCategory }) {
 
       const checkAndRedirect = () => {
         setStatusText("Redirecting...");
+        console.log("[Debug - SSOCallbackPage] Redirecting to account -> isLoaded:", isLoaded, "| isSignedIn:", isSignedIn, "| user:", user?.id, "| sessionId:", window.Clerk?.session?.id);
         if (onSelectCategory) {
           onSelectCategory("account");
         } else {

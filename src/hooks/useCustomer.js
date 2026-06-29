@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useAuth, useUser } from "@clerk/clerk-react";
 import { 
   loginCustomer, 
   registerCustomer, 
@@ -13,6 +14,8 @@ import {
 import { updateCartBuyerIdentity } from "../services/cart";
 
 export const useCustomer = () => {
+  const { signOut, sessionId } = useAuth();
+  const { isSignedIn, user: clerkUser } = useUser();
   const [customer, setCustomer] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -172,12 +175,62 @@ export const useCustomer = () => {
     }
   };
 
-  const logout = () => {
+  const logout = async (onRedirect) => {
+    console.log("[Debug - Logout] Before Logout -> isSignedIn:", isSignedIn, "| user:", clerkUser?.id, "| customer:", customer?.id, "| session:", sessionId);
+
+    // 1. Clerk signOut() & clear Clerk session
+    try {
+      if (signOut) {
+        await signOut();
+      }
+    } catch (e) {
+      console.warn("[Debug - Logout] Clerk signOut error:", e);
+    }
+
+    // 2. Clear Shopify Customer Token & Customer ID
     if (customer?.id) {
       localStorage.removeItem(`inam_avatar_${customer.id}`);
+      localStorage.removeItem(`inam_wishlist_${customer.id}`);
+    }
+    if (clerkUser?.id) {
+      localStorage.removeItem(`inam_wishlist_${clerkUser.id}`);
     }
     localStorage.removeItem("inam_shopify_customer_token");
+    localStorage.removeItem("shopify_customer_id");
+    localStorage.removeItem("inam_clerk_synced_user");
+
+    // 3. Clear Wishlist Cache, Account Cache, Address Cache, Order Cache
+    Object.keys(localStorage).forEach((key) => {
+      if (
+        key.startsWith("inam_wishlist_") ||
+        key.startsWith("inam_avatar_") ||
+        key.includes("shopify_customer") ||
+        key.includes("clerk") ||
+        key.includes("address") ||
+        key.includes("order")
+      ) {
+        localStorage.removeItem(key);
+      }
+    });
+
+    // 4. Clear Session Storage
+    sessionStorage.clear();
+
+    // 5. Reset React state
     setCustomer(null);
+
+    console.log("[Debug - Logout] After Logout -> isSignedIn: false | user: null | customer: null | session: null");
+
+    // Trigger storage event for cross-component and cross-tab synchronization
+    window.dispatchEvent(new Event("storage"));
+
+    // 6. Redirect To: /login
+    if (typeof onRedirect === "function") {
+      onRedirect("login");
+    } else {
+      window.history.pushState(null, "", "/login");
+      window.dispatchEvent(new Event("popstate"));
+    }
   };
 
   const forgotPassword = async (email) => {

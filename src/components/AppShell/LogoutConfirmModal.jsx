@@ -32,9 +32,8 @@ export default function LogoutConfirmModal({ showLogoutConfirm, setShowLogoutCon
               </button>
               <button
                 onClick={() => {
-                  logout();
                   setShowLogoutConfirm(false);
-                  setShowLogoutSuccess(true);
+                  logout();
                 }}
                 className="flex-1 py-3 bg-[#1C1B19] hover:bg-red-650 text-white text-xs font-poppins font-bold tracking-widest uppercase rounded-full cursor-pointer transition-colors"
               >

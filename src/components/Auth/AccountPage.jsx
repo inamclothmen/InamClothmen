@@ -22,7 +22,7 @@ export default function AccountPage({
   onLogout,
   initialTab = "overview"
 }) {
-  const { user: clerkUser } = useUser();
+  const { isSignedIn, isLoaded, user: clerkUser } = useUser();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [isEditing, setIsEditing] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -70,6 +70,11 @@ export default function AccountPage({
       setEditPhone(displayUser.phone || "");
     }
   }, [displayUser]);
+
+  const hasActiveClerkSession = isSignedIn === true || (typeof window !== "undefined" && window.Clerk && !!(window.Clerk.session || window.Clerk.user));
+  if ((user == null && !clerkUser && !hasActiveClerkSession)) {
+    return null;
+  }
 
   if (!displayUser) {
     return (

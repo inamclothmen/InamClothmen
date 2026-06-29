@@ -272,7 +272,7 @@ export default function App() {
       <LogoutConfirmModal
         showLogoutConfirm={showLogoutConfirm}
         setShowLogoutConfirm={setShowLogoutConfirm}
-        logout={logout}
+        logout={() => logout(handlers.handleSelectCategory)}
         setShowLogoutSuccess={setShowLogoutSuccess}
       />
 
