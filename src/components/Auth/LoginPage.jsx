@@ -19,6 +19,16 @@ export default function LoginPage({ onSelectCategory, login }) {
 
   const hasClerkSession = isSignedIn || authSignedIn || (typeof window !== "undefined" && window.Clerk && (window.Clerk.user || window.Clerk.session));
 
+  const waitForShopifySync = async () => {
+    const startTime = Date.now();
+    while (Date.now() - startTime < 3500) {
+      if (localStorage.getItem("shopify_customer_id") || localStorage.getItem("inam_shopify_customer_token")) {
+        break;
+      }
+      await new Promise(r => setTimeout(r, 150));
+    }
+  };
+
   const checkAlreadySignedInAndRedirect = () => {
     if (hasClerkSession) {
       console.log("[Debug - LoginPage] Active session detected before login -> Redirecting immediately to /account");
@@ -137,7 +147,9 @@ export default function LoginPage({ onSelectCategory, login }) {
         await login(cleanEmail, password);
       }
       toast.success("Welcome back! Signed in successfully.");
-      
+      console.log("[Debug - LoginPage] Waiting for Shopify sync completion...");
+      await waitForShopifySync();
+
       const returnUrl = sessionStorage.getItem("inam_return_url");
       if (returnUrl) {
         sessionStorage.removeItem("inam_return_url");
@@ -157,7 +169,8 @@ export default function LoginPage({ onSelectCategory, login }) {
         err.errors?.[0]?.code === "already_signed_in";
 
       if (isSessionConflict) {
-        console.log("[Debug - LoginPage] Redirect execution -> Session conflict detected (already signed in), redirecting immediately. State:", { isLoaded, isSignedIn, user: user?.id, sessionId });
+        console.log("[Debug - LoginPage] Redirect execution -> Session conflict detected (already signed in), waiting for sync and redirecting immediately. State:", { isLoaded, isSignedIn, user: user?.id, sessionId });
+        await waitForShopifySync();
         const returnUrl = sessionStorage.getItem("inam_return_url");
         if (returnUrl) {
           sessionStorage.removeItem("inam_return_url");

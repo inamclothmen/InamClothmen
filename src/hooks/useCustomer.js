@@ -41,6 +41,9 @@ export const useCustomer = () => {
           }
         }
         
+        if (data.id) {
+          localStorage.setItem("shopify_customer_id", data.id);
+        }
         // Now safely set customer so useCart hook reads the migrated local storage
         setCustomer(data);
         
@@ -96,14 +99,17 @@ export const useCustomer = () => {
 
     const handleStorage = () => {
       const token = localStorage.getItem("inam_shopify_customer_token");
-      if (token && !customer) {
-        setLoading(true);
+      if (token) {
         fetchCustomerProfile(token);
       }
     };
 
     window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
+    window.addEventListener("inam_shopify_sync_complete", handleStorage);
+    return () => {
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("inam_shopify_sync_complete", handleStorage);
+    };
   }, [customer]);
 
   const login = async (email, password) => {
@@ -128,6 +134,9 @@ export const useCustomer = () => {
           localStorage.removeItem(guestCartKey);
         }
 
+        if (profile.id) {
+          localStorage.setItem("shopify_customer_id", profile.id);
+        }
         // Now safely set customer
         setCustomer(profile);
 

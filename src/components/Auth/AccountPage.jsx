@@ -78,12 +78,17 @@ export default function AccountPage({
     return null;
   }
 
-  if (!displayUser) {
+  const isShopifySyncing = !displayUser || displayUser.isFallback || loading;
+  if (isShopifySyncing) {
     return (
       <div className="min-h-[75vh] flex flex-col items-center justify-center py-20 px-4 bg-[#FAFAFA]">
-        <Loader2 className="w-8 h-8 text-[#C5A880] animate-spin mb-4" />
-        <h3 className="font-poppins text-lg font-bold text-[#1C1B19]">Preparing your account...</h3>
-        <p className="font-poppins text-xs uppercase tracking-widest text-stone-500 mt-1">Loading your dashboard...</p>
+        <Loader2 className="w-8 h-8 text-[#C5A880] animate-spin mb-6" />
+        <h3 className="font-poppins text-xl font-bold text-[#1C1B19] mb-4">Preparing your account...</h3>
+        <div className="flex flex-col items-center gap-2 font-poppins text-xs uppercase tracking-widest text-stone-500">
+          <span className="animate-pulse">Loading orders...</span>
+          <span className="animate-pulse delay-150">Loading wishlist...</span>
+          <span className="animate-pulse delay-300">Loading addresses...</span>
+        </div>
       </div>
     );
   }

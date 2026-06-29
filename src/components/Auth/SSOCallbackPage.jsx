@@ -49,26 +49,31 @@ export default function SSOCallbackPage({ onSelectCategory }) {
         }
       };
 
+      const isSynced = () => localStorage.getItem("shopify_customer_id") || (localStorage.getItem("inam_clerk_synced_user") === user.id && localStorage.getItem("inam_shopify_customer_token"));
+
       // Check if already synced
-      if (localStorage.getItem("inam_clerk_synced_user") === user.id) {
+      if (isSynced()) {
         checkAndRedirect();
         return;
       }
 
       // Listen for storage update when ClerkShopifySync finishes
       const handleStorage = () => {
-        if (localStorage.getItem("inam_clerk_synced_user") === user.id) {
+        if (isSynced()) {
           window.removeEventListener("storage", handleStorage);
+          window.removeEventListener("inam_shopify_sync_complete", handleStorage);
           checkAndRedirect();
         }
       };
       window.addEventListener("storage", handleStorage);
+      window.addEventListener("inam_shopify_sync_complete", handleStorage);
 
       // Polling check in case event missed in same window
       const interval = setInterval(() => {
-        if (localStorage.getItem("inam_clerk_synced_user") === user.id) {
+        if (isSynced()) {
           clearInterval(interval);
           window.removeEventListener("storage", handleStorage);
+          window.removeEventListener("inam_shopify_sync_complete", handleStorage);
           checkAndRedirect();
         }
       }, 150);
@@ -77,14 +82,16 @@ export default function SSOCallbackPage({ onSelectCategory }) {
       const timeout = setTimeout(() => {
         clearInterval(interval);
         window.removeEventListener("storage", handleStorage);
+        window.removeEventListener("inam_shopify_sync_complete", handleStorage);
         console.warn("Shopify sync timed out or took >3s, redirecting to account anyway.");
         checkAndRedirect();
-      }, 3000);
+      }, 3500);
 
       return () => {
         clearInterval(interval);
         clearTimeout(timeout);
         window.removeEventListener("storage", handleStorage);
+        window.removeEventListener("inam_shopify_sync_complete", handleStorage);
       };
     }
   }, [isLoaded, isSignedIn, user, onSelectCategory]);

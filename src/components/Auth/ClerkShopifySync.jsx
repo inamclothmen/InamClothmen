@@ -34,6 +34,8 @@ export default function ClerkShopifySync() {
           const profile = await getCustomer(currentToken);
           if (profile) {
             console.log("[Debug - ClerkShopifySync] Shopify sync status -> Already synced and token valid for:", email);
+            if (profile.id) localStorage.setItem("shopify_customer_id", profile.id);
+            window.dispatchEvent(new CustomEvent("inam_shopify_sync_complete"));
             return;
           }
         } catch (e) {
@@ -52,7 +54,10 @@ export default function ClerkShopifySync() {
           console.log("[Debug - ClerkShopifySync] Shopify sync status -> Login successful!");
           localStorage.setItem("inam_shopify_customer_token", token);
           localStorage.setItem("inam_clerk_synced_user", clerkId);
+          const profile = await getCustomer(token);
+          if (profile?.id) localStorage.setItem("shopify_customer_id", profile.id);
           window.dispatchEvent(new Event("storage"));
+          window.dispatchEvent(new CustomEvent("inam_shopify_sync_complete"));
           return;
         }
       } catch (loginErr) {
@@ -66,12 +71,16 @@ export default function ClerkShopifySync() {
           console.log("[Debug - ClerkShopifySync] Shopify sync status -> Registration & Login successful!");
           localStorage.setItem("inam_shopify_customer_token", token);
           localStorage.setItem("inam_clerk_synced_user", clerkId);
+          const profile = await getCustomer(token);
+          if (profile?.id) localStorage.setItem("shopify_customer_id", profile.id);
           window.dispatchEvent(new Event("storage"));
+          window.dispatchEvent(new CustomEvent("inam_shopify_sync_complete"));
         }
       } catch (regErr) {
         console.warn("[Debug - ClerkShopifySync] Shopify registration/sync fallback:", regErr.message);
         localStorage.setItem("inam_clerk_synced_user", clerkId);
         window.dispatchEvent(new Event("storage"));
+        window.dispatchEvent(new CustomEvent("inam_shopify_sync_complete"));
       }
     };
 
