@@ -1,16 +1,18 @@
 import React, { useEffect } from "react";
 import { Loader2 } from "lucide-react";
-import { useUser } from "@clerk/clerk-react";
+import { useUser, useAuth } from "@clerk/clerk-react";
 
 export default function ProtectedRoute({ customer, loading, onSelectCategory, targetRoute, children }) {
   const { isSignedIn, isLoaded: clerkLoaded } = useUser();
+  const { sessionId, userId, isLoaded: authLoaded } = useAuth();
 
+  const isFullyLoaded = clerkLoaded && authLoaded && !loading;
   const hasActiveClerkSession = isSignedIn === true || (typeof window !== "undefined" && window.Clerk && !!(window.Clerk.session || window.Clerk.user));
   const isUserAuthenticated = hasActiveClerkSession || !!customer;
 
   useEffect(() => {
-    if (clerkLoaded && !loading && !isUserAuthenticated) {
-      console.log("[Debug - ProtectedRoute] Verification failed (isSignedIn is false and no customer). Redirecting to /login");
+    if (isFullyLoaded && !isUserAuthenticated) {
+      console.log("[Debug - ProtectedRoute] Before redirect -> isLoaded:", isFullyLoaded, "| isSignedIn:", isSignedIn, "| userId:", userId || window.Clerk?.user?.id, "| sessionId:", sessionId || window.Clerk?.session?.id);
       if (targetRoute) {
         sessionStorage.setItem("inam_return_url", targetRoute);
       }
@@ -21,9 +23,9 @@ export default function ProtectedRoute({ customer, loading, onSelectCategory, ta
         window.dispatchEvent(new Event("popstate"));
       }
     }
-  }, [customer, loading, isSignedIn, clerkLoaded, isUserAuthenticated, onSelectCategory, targetRoute]);
+  }, [isFullyLoaded, isUserAuthenticated, isSignedIn, userId, sessionId, onSelectCategory, targetRoute]);
 
-  if (!clerkLoaded || loading) {
+  if (!isFullyLoaded) {
     return (
       <div className="min-h-[75vh] flex flex-col items-center justify-center py-20 px-4 bg-[#FAFAFA]">
         <Loader2 className="w-8 h-8 text-[#C5A880] animate-spin mb-4" />

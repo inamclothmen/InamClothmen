@@ -9,7 +9,7 @@ const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 export default function LoginPage({ onSelectCategory, login }) {
   const { signIn, isLoaded, setActive } = useSignIn();
   const { isSignedIn, user } = useUser();
-  const { sessionId } = useAuth();
+  const { sessionId, isSignedIn: authSignedIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -17,16 +17,41 @@ export default function LoginPage({ onSelectCategory, login }) {
   const [isLoading, setIsLoading] = useState(false);
   const [emailError, setEmailError] = useState("");
 
-  const hasClerkSession = isSignedIn || (typeof window !== "undefined" && window.Clerk && (window.Clerk.user || window.Clerk.session));
+  const hasClerkSession = isSignedIn || authSignedIn || (typeof window !== "undefined" && window.Clerk && (window.Clerk.user || window.Clerk.session));
+
+  const checkAlreadySignedInAndRedirect = () => {
+    if (hasClerkSession) {
+      console.log("[Debug - LoginPage] Active session detected before login -> Redirecting immediately to /account");
+      const returnUrl = sessionStorage.getItem("inam_return_url");
+      if (returnUrl) {
+        sessionStorage.removeItem("inam_return_url");
+        if (onSelectCategory) onSelectCategory(returnUrl);
+      } else {
+        if (onSelectCategory) onSelectCategory("account");
+        else {
+          window.history.pushState(null, "", "/account");
+          window.dispatchEvent(new Event("popstate"));
+        }
+      }
+      return true;
+    }
+    return false;
+  };
 
   useEffect(() => {
     console.log("[Debug - LoginPage] Redirect execution check -> isLoaded:", isLoaded, "| isSignedIn:", isSignedIn, "| user:", user?.id || window.Clerk?.user?.id, "| sessionId:", sessionId || window.Clerk?.session?.id);
     if (isLoaded && hasClerkSession) {
       console.log("[Debug - LoginPage] Redirect execution -> User already authenticated, redirecting to /account");
-      if (onSelectCategory) onSelectCategory("account");
-      else {
-        window.history.pushState(null, "", "/account");
-        window.dispatchEvent(new Event("popstate"));
+      const returnUrl = sessionStorage.getItem("inam_return_url");
+      if (returnUrl) {
+        sessionStorage.removeItem("inam_return_url");
+        if (onSelectCategory) onSelectCategory(returnUrl);
+      } else {
+        if (onSelectCategory) onSelectCategory("account");
+        else {
+          window.history.pushState(null, "", "/account");
+          window.dispatchEvent(new Event("popstate"));
+        }
       }
     }
   }, [isLoaded, isSignedIn, sessionId, user, hasClerkSession, onSelectCategory]);
@@ -35,6 +60,7 @@ export default function LoginPage({ onSelectCategory, login }) {
   const isFacebookConfigured = true;
 
   const handleGoogleLogin = () => {
+    if (checkAlreadySignedInAndRedirect()) return;
     if (!isLoaded || !signIn) return;
     try {
       signIn.authenticateWithRedirect({
@@ -48,6 +74,7 @@ export default function LoginPage({ onSelectCategory, login }) {
   };
 
   const handleFacebookLogin = () => {
+    if (checkAlreadySignedInAndRedirect()) return;
     if (!isLoaded || !signIn) return;
     try {
       signIn.authenticateWithRedirect({
@@ -72,6 +99,7 @@ export default function LoginPage({ onSelectCategory, login }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (checkAlreadySignedInAndRedirect()) return;
     const cleanEmail = email.trim();
 
     if (!cleanEmail || !password) {
@@ -130,10 +158,16 @@ export default function LoginPage({ onSelectCategory, login }) {
 
       if (isSessionConflict) {
         console.log("[Debug - LoginPage] Redirect execution -> Session conflict detected (already signed in), redirecting immediately. State:", { isLoaded, isSignedIn, user: user?.id, sessionId });
-        if (onSelectCategory) onSelectCategory("account");
-        else {
-          window.history.pushState(null, "", "/account");
-          window.dispatchEvent(new Event("popstate"));
+        const returnUrl = sessionStorage.getItem("inam_return_url");
+        if (returnUrl) {
+          sessionStorage.removeItem("inam_return_url");
+          if (onSelectCategory) onSelectCategory(returnUrl);
+        } else {
+          if (onSelectCategory) onSelectCategory("account");
+          else {
+            window.history.pushState(null, "", "/account");
+            window.dispatchEvent(new Event("popstate"));
+          }
         }
         return;
       }
