@@ -3,6 +3,7 @@ import ProductCard from "../Cards/ProductCard";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { getCollectionByHandle } from "../../services/collections";
+import { FALLBACK_STITCHED_PRODUCTS } from "../../services/products";
 
 export default function BestSellerSection({
   wishlist,
