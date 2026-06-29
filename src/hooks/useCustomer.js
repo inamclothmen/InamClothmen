@@ -322,6 +322,9 @@ export const useCustomer = () => {
   return { 
     customer, 
     loading, 
+    orders: customer?.orders || [],
+    addresses: customer?.addresses || [],
+    wishlist: customer?.wishlist || [],
     login, 
     register, 
     logout, 

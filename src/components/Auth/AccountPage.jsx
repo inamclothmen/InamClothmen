@@ -6,16 +6,18 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import { toast } from "react-hot-toast";
 import { useUser } from "@clerk/clerk-react";
+import { useCustomer } from "../../hooks/useCustomer";
 import AddressManager from "../AccountModal/AddressManager";
 
 export default function AccountPage({ 
   user, 
+  loading: propLoading,
   onSelectCategory,
   onUpdateProfile,
   onAddAddress,
   onEditAddress,
   onDeleteAddress,
-  wishlist = [], 
+  wishlist: wishlistProp = [], 
   products = [],
   onSelectProduct, 
   onRemoveWishlist,
@@ -23,20 +25,36 @@ export default function AccountPage({
   initialTab = "overview"
 }) {
   const { isSignedIn, isLoaded, user: clerkUser } = useUser();
+  const {
+    customer,
+    loading: hookLoading,
+    orders: hookOrders,
+    addresses: hookAddresses,
+    wishlist: hookWishlist
+  } = useCustomer();
+
+  const loading = propLoading !== undefined ? propLoading : hookLoading;
+  const wishlist = (wishlistProp && wishlistProp.length > 0) ? wishlistProp : (hookWishlist || []);
+
   const [activeTab, setActiveTab] = useState(initialTab);
   const [isEditing, setIsEditing] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const activeClerkUser = clerkUser || (typeof window !== "undefined" && window.Clerk?.user);
-  const displayUser = user || (activeClerkUser ? {
+  const baseUser = user || customer;
+  const displayUser = baseUser ? {
+    ...baseUser,
+    orders: baseUser.orders || hookOrders || [],
+    addresses: baseUser.addresses || hookAddresses || []
+  } : (activeClerkUser ? {
     id: activeClerkUser.id,
     firstName: activeClerkUser.firstName || activeClerkUser.username || "Executive",
     lastName: activeClerkUser.lastName || "Client",
     name: `${activeClerkUser.firstName || "Executive"} ${activeClerkUser.lastName || "Client"}`.trim(),
     email: activeClerkUser.primaryEmailAddress?.emailAddress || "",
     phone: activeClerkUser.primaryPhoneNumber?.phoneNumber || "",
-    orders: [],
-    addresses: [],
+    orders: hookOrders || [],
+    addresses: hookAddresses || [],
     createdAt: activeClerkUser.createdAt || Date.now(),
     isFallback: true,
   } : null);
