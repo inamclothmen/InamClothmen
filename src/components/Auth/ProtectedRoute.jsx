@@ -3,16 +3,21 @@ import { Loader2 } from "lucide-react";
 import { useUser, useAuth } from "@clerk/clerk-react";
 
 export default function ProtectedRoute({ customer, loading, onSelectCategory, targetRoute, children }) {
-  const { isSignedIn, isLoaded: clerkLoaded } = useUser();
-  const { sessionId, userId, isLoaded: authLoaded } = useAuth();
+  const { isSignedIn, isLoaded: clerkLoaded, user } = useUser();
+  const { sessionId, isLoaded: authLoaded } = useAuth();
 
-  const isFullyLoaded = clerkLoaded && authLoaded && !loading;
-  const hasActiveClerkSession = isSignedIn === true || (typeof window !== "undefined" && window.Clerk && !!(window.Clerk.session || window.Clerk.user));
-  const isUserAuthenticated = hasActiveClerkSession || !!customer;
+  const hasWindowClerkSession = typeof window !== "undefined" && window.Clerk && !!(window.Clerk.session || window.Clerk.user || window.Clerk.client?.activeSessions?.length > 0);
+  const isUserAuthenticated = isSignedIn === true || hasWindowClerkSession || !!customer;
+
+  // Hydration is incomplete if Clerk SDKs aren't loaded, or user/sessionId are still resolving (undefined), or window session exists before React state syncs
+  const isHydrating = !clerkLoaded || !authLoaded || user === undefined || sessionId === undefined || (hasWindowClerkSession && isSignedIn !== true);
+
+  // Guest state is confirmed ONLY when fully loaded, resolved to null, and no active session exists
+  const isConfirmedGuest = clerkLoaded && authLoaded && user === null && sessionId === null && isSignedIn === false && !hasWindowClerkSession && !customer;
 
   useEffect(() => {
-    if (isFullyLoaded && !isUserAuthenticated) {
-      console.log("[Debug - ProtectedRoute] Before redirect -> isLoaded:", isFullyLoaded, "| isSignedIn:", isSignedIn, "| userId:", userId || window.Clerk?.user?.id, "| sessionId:", sessionId || window.Clerk?.session?.id);
+    if (isConfirmedGuest) {
+      console.log("[Debug - ProtectedRoute] Hydration complete. User confirmed guest (isSignedIn: false). Redirecting to /login.");
       if (targetRoute) {
         sessionStorage.setItem("inam_return_url", targetRoute);
       }
@@ -23,21 +28,25 @@ export default function ProtectedRoute({ customer, loading, onSelectCategory, ta
         window.dispatchEvent(new Event("popstate"));
       }
     }
-  }, [isFullyLoaded, isUserAuthenticated, isSignedIn, userId, sessionId, onSelectCategory, targetRoute]);
+  }, [isConfirmedGuest, onSelectCategory, targetRoute]);
 
-  if (!isFullyLoaded) {
+  // State 1: Loading State (Clerk still initializing / hydrating)
+  if (isHydrating && !isUserAuthenticated) {
     return (
       <div className="min-h-[75vh] flex flex-col items-center justify-center py-20 px-4 bg-[#FAFAFA]">
         <Loader2 className="w-8 h-8 text-[#C5A880] animate-spin mb-4" />
-        <p className="font-poppins text-xs uppercase tracking-widest text-stone-500">Verifying Executive Session...</p>
+        <h3 className="font-poppins text-lg font-bold text-[#1C1B19]">Preparing your account...</h3>
+        <p className="font-poppins text-xs uppercase tracking-widest text-stone-500 mt-1">Loading your dashboard...</p>
       </div>
     );
   }
 
+  // State 2: Authenticated State
   if (isUserAuthenticated) {
     return <>{children}</>;
   }
 
+  // State 3: Guest State (Redirecting)
   return (
     <div className="min-h-[75vh] flex flex-col items-center justify-center py-20 px-4 bg-[#FAFAFA]">
       <Loader2 className="w-8 h-8 text-[#C5A880] animate-spin mb-4" />

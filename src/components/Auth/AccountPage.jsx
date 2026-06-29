@@ -27,16 +27,17 @@ export default function AccountPage({
   const [isEditing, setIsEditing] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const displayUser = user || (clerkUser ? {
-    id: clerkUser.id,
-    firstName: clerkUser.firstName || clerkUser.username || "Executive",
-    lastName: clerkUser.lastName || "Client",
-    name: `${clerkUser.firstName || "Executive"} ${clerkUser.lastName || "Client"}`.trim(),
-    email: clerkUser.primaryEmailAddress?.emailAddress || "",
-    phone: clerkUser.primaryPhoneNumber?.phoneNumber || "",
+  const activeClerkUser = clerkUser || (typeof window !== "undefined" && window.Clerk?.user);
+  const displayUser = user || (activeClerkUser ? {
+    id: activeClerkUser.id,
+    firstName: activeClerkUser.firstName || activeClerkUser.username || "Executive",
+    lastName: activeClerkUser.lastName || "Client",
+    name: `${activeClerkUser.firstName || "Executive"} ${activeClerkUser.lastName || "Client"}`.trim(),
+    email: activeClerkUser.primaryEmailAddress?.emailAddress || "",
+    phone: activeClerkUser.primaryPhoneNumber?.phoneNumber || "",
     orders: [],
     addresses: [],
-    createdAt: clerkUser.createdAt || Date.now(),
+    createdAt: activeClerkUser.createdAt || Date.now(),
     isFallback: true,
   } : null);
 
@@ -72,18 +73,17 @@ export default function AccountPage({
   }, [displayUser]);
 
   const hasActiveClerkSession = isSignedIn === true || (typeof window !== "undefined" && window.Clerk && !!(window.Clerk.session || window.Clerk.user));
-  if ((user == null && !clerkUser && !hasActiveClerkSession)) {
+  const isConfirmedGuest = isLoaded && isSignedIn === false && user == null && !activeClerkUser && !hasActiveClerkSession;
+  if (isConfirmedGuest) {
     return null;
   }
 
   if (!displayUser) {
     return (
       <div className="min-h-[75vh] flex flex-col items-center justify-center py-20 px-4 bg-[#FAFAFA]">
-        <div className="w-16 h-16 bg-stone-100 rounded-full flex items-center justify-center mb-4 text-stone-400">
-          <User className="w-8 h-8 animate-pulse" />
-        </div>
-        <h3 className="font-poppins text-xl font-bold text-[#1C1B19]">Loading Dossier...</h3>
-        <p className="text-sm text-stone-500 mt-1 mb-6 font-sans">Retrieving your executive client data.</p>
+        <Loader2 className="w-8 h-8 text-[#C5A880] animate-spin mb-4" />
+        <h3 className="font-poppins text-lg font-bold text-[#1C1B19]">Preparing your account...</h3>
+        <p className="font-poppins text-xs uppercase tracking-widest text-stone-500 mt-1">Loading your dashboard...</p>
       </div>
     );
   }
