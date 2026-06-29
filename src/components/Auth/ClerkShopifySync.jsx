@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { useUser, useAuth } from "@clerk/clerk-react";
+import toast from "react-hot-toast";
 import { loginCustomer, registerCustomer, getCustomer } from "../../services/customers";
 import { useCustomer } from "../../hooks/useCustomer";
 
@@ -77,10 +78,8 @@ export default function ClerkShopifySync() {
           window.dispatchEvent(new CustomEvent("inam_shopify_sync_complete"));
         }
       } catch (regErr) {
-        console.warn("[Debug - ClerkShopifySync] Shopify registration/sync fallback:", regErr.message);
-        localStorage.setItem("inam_clerk_synced_user", clerkId);
-        window.dispatchEvent(new Event("storage"));
-        window.dispatchEvent(new CustomEvent("inam_shopify_sync_complete"));
+        console.error("[Debug - ClerkShopifySync] Shopify token creation failed:", regErr.message);
+        toast.error("Shopify Sync Error: " + (regErr.message || "Failed to create customer token."));
       }
     };
 

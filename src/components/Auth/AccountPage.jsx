@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { 
   User, Mail, Phone, MapPin, ClipboardList, Settings, 
-  LogOut, Heart, Check, ShieldCheck, Trash2, ArrowRight, Package, Calendar, ChevronRight, Menu, X, Sparkles, ExternalLink
+  LogOut, Heart, Check, ShieldCheck, Trash2, ArrowRight, Package, Calendar, ChevronRight, Menu, X, Sparkles, ExternalLink, Loader2
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { toast } from "react-hot-toast";

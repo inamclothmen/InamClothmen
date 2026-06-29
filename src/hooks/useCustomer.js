@@ -20,6 +20,11 @@ export const useCustomer = () => {
   const [loading, setLoading] = useState(true);
 
   const fetchCustomerProfile = async (token) => {
+    if (!token || typeof token !== "string" || token.trim() === "" || token === "undefined" || token === "null" || token === "[object Object]") {
+      console.warn("[Debug - useCustomer] Aborting fetchCustomerProfile due to invalid token:", token);
+      setLoading(false);
+      return;
+    }
     try {
       const data = await getCustomer(token);
       if (data) {
@@ -88,9 +93,12 @@ export const useCustomer = () => {
   useEffect(() => {
     const checkAndFetch = () => {
       const token = localStorage.getItem("inam_shopify_customer_token");
-      if (token) {
+      if (token && token !== "undefined" && token !== "null" && token !== "[object Object]") {
         fetchCustomerProfile(token);
       } else {
+        if (token === "undefined" || token === "null" || token === "[object Object]") {
+          localStorage.removeItem("inam_shopify_customer_token");
+        }
         setLoading(false);
       }
     };
@@ -99,7 +107,7 @@ export const useCustomer = () => {
 
     const handleStorage = () => {
       const token = localStorage.getItem("inam_shopify_customer_token");
-      if (token) {
+      if (token && token !== "undefined" && token !== "null" && token !== "[object Object]") {
         fetchCustomerProfile(token);
       }
     };
@@ -115,9 +123,9 @@ export const useCustomer = () => {
   const login = async (email, password) => {
     setLoading(true);
     try {
-      const tokenObj = await loginCustomer(email, password);
-      localStorage.setItem("inam_shopify_customer_token", tokenObj.accessToken);
-      const profile = await getCustomer(tokenObj.accessToken);
+      const tokenStr = await loginCustomer(email, password);
+      localStorage.setItem("inam_shopify_customer_token", tokenStr);
+      const profile = await getCustomer(tokenStr);
       if (profile) {
         // Cart Migration Logic (execute before React state update)
         const guestCartKey = `inam_shopify_cart_id_guest`; 
@@ -142,7 +150,7 @@ export const useCustomer = () => {
 
         if (targetCartId) {
           // Construct Full Buyer Identity
-          const identityData = { customerAccessToken: tokenObj.accessToken, email: profile.email };
+          const identityData = { customerAccessToken: tokenStr, email: profile.email };
           if (profile.phone) identityData.phone = profile.phone;
           if (profile.defaultAddress) {
             identityData.deliveryAddressPreferences = [{

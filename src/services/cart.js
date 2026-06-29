@@ -40,7 +40,10 @@ export const createCart = async (buyerIdentityData = null, lines = null) => {
     if (typeof buyerIdentityData === "string") {
       input.buyerIdentity = { customerAccessToken: buyerIdentityData };
     } else {
-      input.buyerIdentity = buyerIdentityData;
+      input.buyerIdentity = { ...buyerIdentityData };
+    }
+    if (input.buyerIdentity && (!input.buyerIdentity.customerAccessToken || input.buyerIdentity.customerAccessToken === "undefined" || input.buyerIdentity.customerAccessToken === "null" || input.buyerIdentity.customerAccessToken === "[object Object]")) {
+      delete input.buyerIdentity.customerAccessToken;
     }
   }
   if (lines) {
@@ -61,9 +64,9 @@ export const createCart = async (buyerIdentityData = null, lines = null) => {
 };
 
 export const updateCartBuyerIdentity = async (cartId, buyerIdentityData) => {
-  let buyerIdentity = buyerIdentityData;
-  if (typeof buyerIdentityData === "string") {
-    buyerIdentity = { customerAccessToken: buyerIdentityData };
+  let buyerIdentity = typeof buyerIdentityData === "string" ? { customerAccessToken: buyerIdentityData } : { ...buyerIdentityData };
+  if (buyerIdentity && (!buyerIdentity.customerAccessToken || buyerIdentity.customerAccessToken === "undefined" || buyerIdentity.customerAccessToken === "null" || buyerIdentity.customerAccessToken === "[object Object]")) {
+    delete buyerIdentity.customerAccessToken;
   }
   
   const data = await shopifyFetch({
