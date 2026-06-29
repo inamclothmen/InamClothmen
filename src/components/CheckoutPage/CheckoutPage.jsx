@@ -31,10 +31,10 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    const source = sessionStorage.getItem("inam_checkout_source");
+    const source = sessionStorage.getItem("inam_checkout_source") || localStorage.getItem("inam_checkout_source");
     if (source === "buy_now") {
       setCheckoutSource("buy_now");
-      const itemData = sessionStorage.getItem("inam_buy_now_item");
+      const itemData = sessionStorage.getItem("inam_buy_now_item") || localStorage.getItem("inam_buy_now_item");
       if (itemData) {
         setBuyNowItem(JSON.parse(itemData));
       }
@@ -67,7 +67,8 @@ export default function CheckoutPage() {
           image: buyNowItem.product.images?.[0] || buyNowItem.product.image || "",
           variantId: buyNowItem.product.variants?.[0]?.id || buyNowItem.product.variantId,
         },
-        selectedColor: buyNowItem.color
+        selectedColor: buyNowItem.color,
+        selectedSize: buyNowItem.size
       }]
     : globalCart;
 
@@ -84,14 +85,13 @@ export default function CheckoutPage() {
         let redirectUrl = "";
 
         if (checkoutSource === "buy_now" && buyNowItem) {
-          // Create a new cart for this single item
+          // Create a new isolated cart for this single item without merging existing items
           const variantId = buyNowItem.product.variants?.[0]?.id || buyNowItem.product.variantId;
           if (!variantId) throw new Error("Variant ID not found for buy now product");
 
           const lines = [{ merchandiseId: variantId, quantity: buyNowItem.quantity }];
           
-          const token = localStorage.getItem("inam_shopify_customer_token");
-          const newCart = await createCart(token, lines);
+          const newCart = await createCart(null, lines);
           
           if (newCart && newCart.checkoutUrl) {
             redirectUrl = newCart.checkoutUrl;
@@ -166,7 +166,29 @@ export default function CheckoutPage() {
               
               {/* Contact Information */}
               <section className="bg-white p-6 sm:p-8 rounded-xl shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)] border border-stone-100">
-                <h2 className="text-lg font-medium text-[#1C1B19] mb-5 tracking-wide">Contact</h2>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                  <h2 className="text-lg font-medium text-[#1C1B19] tracking-wide">Contact Information</h2>
+                  {!customer ? (
+                    <p className="text-xs text-stone-500 font-sans">
+                      Checking out as guest.{" "}
+                      <a 
+                        href="/login" 
+                        onClick={(e) => { 
+                          e.preventDefault(); 
+                          window.history.pushState(null, "", "/login"); 
+                          window.dispatchEvent(new Event("popstate")); 
+                        }} 
+                        className="text-[#C5A880] font-bold underline underline-offset-4 hover:text-[#1C1B19] transition-colors cursor-pointer"
+                      >
+                        Sign in for fast checkout
+                      </a>
+                    </p>
+                  ) : (
+                    <span className="text-xs font-poppins text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full font-semibold border border-emerald-200">
+                      Authenticated Session
+                    </span>
+                  )}
+                </div>
                 <div className="relative">
                   <input 
                     type="email" 
@@ -475,12 +497,15 @@ export default function CheckoutPage() {
                     </div>
                     <div className="flex flex-col flex-grow min-w-0">
                       <h4 className="text-xs sm:text-sm font-semibold text-[#1C1B19] truncate pr-4">{item.product.name}</h4>
-                      <div className="text-[10px] sm:text-xs text-stone-500 mt-1 flex items-center gap-2">
-                        {item.selectedColor && (
+                      <div className="text-[10px] sm:text-xs text-stone-500 mt-1 flex flex-wrap items-center gap-3">
+                        {item.selectedColor && item.selectedColor.name !== "Default" && (
                           <div className="flex items-center gap-1.5">
-                            <span className="w-2.5 h-2.5 rounded-full border border-stone-300" style={{ backgroundColor: item.selectedColor.hex }}></span>
+                            <span className="w-2.5 h-2.5 rounded-full border border-stone-300" style={{ backgroundColor: item.selectedColor.hex || "#000" }}></span>
                             <span>{item.selectedColor.name}</span>
                           </div>
+                        )}
+                        {item.selectedSize && item.selectedSize !== "Default" && (
+                          <span className="bg-stone-100 px-2 py-0.5 rounded text-[10px] font-semibold text-stone-700">Size: {item.selectedSize}</span>
                         )}
                       </div>
                     </div>
@@ -554,15 +579,28 @@ export default function CheckoutPage() {
               <button
                 onClick={() => {
                   setShowSuccessModal(false);
-                  window.close();
+                  sessionStorage.removeItem("inam_buy_now_item");
+                  localStorage.removeItem("inam_buy_now_item");
+                  localStorage.setItem("inam_checkout_source", "cart");
+                  sessionStorage.setItem("inam_checkout_source", "cart");
+                  window.history.pushState(null, "", "/");
+                  window.dispatchEvent(new Event("popstate"));
                 }}
-                className="w-full py-3.5 bg-[#1C1B19] text-white rounded-md font-bold tracking-widest uppercase transition-all duration-300 hover:bg-[#C5A880] shadow-md"
+                className="w-full py-3.5 bg-[#1C1B19] text-white rounded-md font-bold tracking-widest uppercase transition-all duration-300 hover:bg-[#C5A880] shadow-md cursor-pointer"
               >
                 Continue Shopping
               </button>
               <button
-                onClick={() => setShowSuccessModal(false)}
-                className="w-full py-3.5 bg-transparent border border-stone-200 text-stone-600 rounded-md font-bold tracking-widest uppercase transition-all duration-300 hover:bg-stone-50"
+                onClick={() => {
+                  setShowSuccessModal(false);
+                  sessionStorage.removeItem("inam_buy_now_item");
+                  localStorage.removeItem("inam_buy_now_item");
+                  localStorage.setItem("inam_checkout_source", "cart");
+                  sessionStorage.setItem("inam_checkout_source", "cart");
+                  window.history.pushState(null, "", "/");
+                  window.dispatchEvent(new Event("popstate"));
+                }}
+                className="w-full py-3.5 bg-transparent border border-stone-200 text-stone-600 rounded-md font-bold tracking-widest uppercase transition-all duration-300 hover:bg-stone-50 cursor-pointer"
               >
                 Close
               </button>

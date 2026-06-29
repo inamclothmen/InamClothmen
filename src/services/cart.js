@@ -53,7 +53,11 @@ export const createCart = async (buyerIdentityData = null, lines = null) => {
     query: CREATE_CART,
     variables: { input }
   });
-  return transformShopifyCart(data?.cartCreate?.cart);
+  const res = transformShopifyCart(data?.cartCreate?.cart);
+  if (data?.cartCreate?.userErrors && data.cartCreate.userErrors.length > 0) {
+    res.userErrors = data.cartCreate.userErrors;
+  }
+  return res;
 };
 
 export const updateCartBuyerIdentity = async (cartId, buyerIdentityData) => {

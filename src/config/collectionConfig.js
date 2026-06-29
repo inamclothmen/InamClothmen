@@ -83,28 +83,22 @@ export const collectionConfig = {
       "Premium pure cotton Ihrams. Exceptionally soft, highly absorbent, and designed for spiritual journeys.",
     bannerImage: "/images/banners/Ihrams_Banner_result.webp",
   },
-  stitched: {
-    title: "Stitched Collection",
-    description:
-      "Experience the epitome of Premium Pakistani Traditional Wear and Modern Islamic Fashion. Our master-crafted Stitched Collection represents traditional heritage combined with contemporary executive elegance. Every ensemble undergoes stringent premium stitching standards, featuring reinforced seams, impeccable handcrafted tailoring, and superlative fabric quality designed for unmatched comfort and regal presence.",
-    bannerImage: "/images/banners/Boutique_Work_result.webp",
-  },
   "kurta-pajama": {
     title: "Kurta Pajama",
     description:
       "Immaculately tailored Kurta Pajama sets crafted from supreme Egyptian cotton and luxury spun weaves. Embodying traditional heritage and modern Islamic fashion, these ready-to-wear coordinates offer exceptional comfort and elegance for formal gatherings, weddings, and celebratory occasions.",
-    bannerImage: "/images/banners/White_Collection_Home_result.webp",
+    bannerImage: "/images/banners/Kurta_Pajama_result.webp",
   },
   "kurta-shalwar": {
     title: "Kurta Shalwar",
     description:
       "The quintessential symbol of Pakistani traditional menswear. Our Kurta Shalwar suits feature artisanal handcrafted tailoring, relaxed executive drape, and premium breathable fabrics engineered to maintain their crisp luster and structural integrity throughout day-long wear.",
-    bannerImage: "/images/banners/All_Seasons_Fabrics_result.webp",
+    bannerImage: "/images/banners/Kurta_Shalwar_result.webp",
   },
   waistcoat: {
     title: "Waistcoat Collection",
     description:
       "Elevate your traditional wardrobe with our bespoke-grade Waistcoats. Designed with tailored precision, structured shoulders, and rich textured suiting fabrics, these waistcoat pieces add royal sophistication and executive polish to any Kurta ensemble.",
-    bannerImage: "/images/banners/Premium_Sutting_result.webp",
+    bannerImage: "/images/banners/WaistCoat_result.webp",
   },
 };

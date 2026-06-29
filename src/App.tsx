@@ -8,6 +8,7 @@ import ToastNotification from "./components/AppShell/ToastNotification";
 import LogoutConfirmModal from "./components/AppShell/LogoutConfirmModal";
 import LogoutSuccessModal from "./components/AppShell/LogoutSuccessModal";
 import WishlistModal from "./components/AppShell/WishlistModal";
+import ClerkShopifySync from "./components/Auth/ClerkShopifySync";
 
 // Lazy components
 const CartDrawer = React.lazy(
@@ -43,6 +44,7 @@ export default function App() {
   const { products } = useProducts();
   const {
     customer,
+    loading: customerLoading,
     login,
     register,
     logout,
@@ -140,6 +142,7 @@ export default function App() {
 
   return (
     <div className="bg-stone-50 min-h-screen font-sans selection:bg-[#C5A880] selection:text-[#1C1B19] overflow-x-hidden w-full relative">
+      <ClerkShopifySync />
       <Toaster
         position="top-center"
         toastOptions={{
@@ -161,12 +164,12 @@ export default function App() {
         onOpenCart={() => setIsCartOpen(true)}
         onOpenProfile={() => {
           if (!isLoggedIn) {
-            setIsLoginModalOpen(true);
+            handlers.handleSelectCategory("login");
           } else {
-            setIsProfileOpen(true);
+            handlers.handleSelectCategory("account");
           }
         }}
-        onOpenWishlist={() => setIsWishlistModalOpen(true)}
+        onOpenWishlist={() => handlers.handleSelectCategory("wishlist")}
         selectedCategory={selectedCategory}
         onSelectCategory={handlers.handleSelectCategory}
         searchTerm={searchTerm}
@@ -174,6 +177,9 @@ export default function App() {
           setActiveProductHandle(null);
           setSearchTerm(tm);
         }}
+        customer={customer}
+        customerLoading={customerLoading}
+        onLogout={() => setShowLogoutConfirm(true)}
       />
 
       <MainContentRouter
@@ -192,7 +198,17 @@ export default function App() {
         handleSelectCategory={handlers.handleSelectCategory}
         setIsConciergeOpen={setIsConciergeOpen}
         customer={customer}
-        onAuthRequired={() => setIsLoginModalOpen(true)}
+        customerLoading={customerLoading}
+        login={login}
+        register={register}
+        forgotPassword={forgotPassword}
+        updateProfile={updateProfile}
+        addAddress={addAddress}
+        editAddress={editAddress}
+        deleteAddress={deleteAddress}
+        onLogout={() => setShowLogoutConfirm(true)}
+        products={products}
+        onAuthRequired={() => handlers.handleSelectCategory("login")}
       />
 
       <React.Suspense fallback={null}>

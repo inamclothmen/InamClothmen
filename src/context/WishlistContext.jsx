@@ -8,15 +8,33 @@ export function WishlistProvider({ children }) {
 
   const getWishlistKey = (cId) => `inam_wishlist_${cId}`;
 
-  // Load wishlist from localStorage when active customer changes
+  // Load and migrate wishlist from localStorage when active customer changes
   useEffect(() => {
     try {
-      const cached = localStorage.getItem(getWishlistKey(activeCustomerId));
-      if (cached) {
-        setWishlist(JSON.parse(cached));
-      } else {
-        setWishlist([]); // Clear if none found
+      const currentKey = getWishlistKey(activeCustomerId);
+      let customerItems = [];
+      const cachedCustomer = localStorage.getItem(currentKey);
+      if (cachedCustomer) {
+        customerItems = JSON.parse(cachedCustomer);
       }
+
+      // If logging in (activeCustomerId !== "guest"), migrate guest items
+      if (activeCustomerId !== "guest") {
+        const guestKey = getWishlistKey("guest");
+        const cachedGuest = localStorage.getItem(guestKey);
+        if (cachedGuest) {
+          const guestItems = JSON.parse(cachedGuest);
+          if (Array.isArray(guestItems) && guestItems.length > 0) {
+            // Merge unique items
+            const merged = Array.from(new Set([...customerItems, ...guestItems]));
+            customerItems = merged;
+            localStorage.setItem(currentKey, JSON.stringify(merged));
+            localStorage.removeItem(guestKey);
+          }
+        }
+      }
+
+      setWishlist(customerItems);
     } catch (e) {
       console.error("Wishlist mount load error", e);
     }

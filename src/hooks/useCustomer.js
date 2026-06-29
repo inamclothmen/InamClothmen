@@ -80,13 +80,28 @@ export const useCustomer = () => {
   };
 
   useEffect(() => {
-    const token = localStorage.getItem("inam_shopify_customer_token");
-    if (token) {
-      fetchCustomerProfile(token);
-    } else {
-      setLoading(false);
-    }
-  }, []);
+    const checkAndFetch = () => {
+      const token = localStorage.getItem("inam_shopify_customer_token");
+      if (token) {
+        fetchCustomerProfile(token);
+      } else {
+        setLoading(false);
+      }
+    };
+
+    checkAndFetch();
+
+    const handleStorage = () => {
+      const token = localStorage.getItem("inam_shopify_customer_token");
+      if (token && !customer) {
+        setLoading(true);
+        fetchCustomerProfile(token);
+      }
+    };
+
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, [customer]);
 
   const login = async (email, password) => {
     setLoading(true);

@@ -579,6 +579,9 @@ export default function Navbar({
   onSelectCategory,
   searchTerm = "",
   onSearchChange,
+  customer = null,
+  customerLoading = false,
+  onLogout,
 }) {
   const { products } = useProducts();
   const { isAdmin, signOut } = useSupabaseAuth();
@@ -803,8 +806,16 @@ export default function Navbar({
             </button>
           </div>
           <div className="hidden lg:flex items-center justify-end gap-3 w-1/4">
-            <MagneticIcon onClick={onOpenProfile} ariaLabel="Account">
-              <User className="w-[21px] h-[21px] stroke-[1.5]" />
+            <MagneticIcon 
+              onClick={onOpenProfile} 
+              ariaLabel={customer ? `Account (${customer.firstName || "Client"})` : "Sign In"}
+              badge={
+                customer && (
+                  <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[#C5A880] rounded-full ring-2 ring-white" title="Authenticated Session" />
+                )
+              }
+            >
+              <User className={`w-[21px] h-[21px] stroke-[1.5] ${customer ? "text-[#C5A880]" : ""}`} />
             </MagneticIcon>
             <MagneticIcon
               onClick={onOpenWishlist}
@@ -956,7 +967,7 @@ export default function Navbar({
                         handleCategoryNav(item.id);
                       }
                     }}
-                  className="relative px-2 lg:px-2.5 xl:px-3 py-1.5 cursor-pointer rounded-full outline-none select-none overflow-hidden transition-all duration-300"
+                    className="relative px-2 lg:px-2.5 xl:px-3 py-1.5 cursor-pointer rounded-full outline-none select-none overflow-hidden transition-all duration-300"
                   >
                     {/* Active Pill */}
                     {isActive && (
@@ -1071,7 +1082,7 @@ export default function Navbar({
                                 <SaleButtonContainer
                                   key={subItem.id}
                                   isSale={isSubSale}
-                                  badgeClassName="bottom-[20%] -right-[32px]"
+                                  badgeClassName="bottom-[5%] -right-[32px]"
                                   sizeClassName={
                                     isNewArrivals
                                       ? "w-[88px] sm:w-[74px]"
@@ -1543,7 +1554,7 @@ export default function Navbar({
                     className="w-4 h-4 text-white fill-none"
                     strokeWidth={1.8}
                   />
-                  <span>Login</span>
+                  <span>{customer ? `Account (${customer.firstName || "Client"})` : "Sign In"}</span>
                 </button>
 
                 {/* Social icons */}
@@ -1900,7 +1911,7 @@ export default function Navbar({
                         className="w-4 h-4 text-white fill-none"
                         strokeWidth={2}
                       />
-                      <span>My Profile Panel</span>
+                      <span>{customer ? `Account (${customer.firstName || "Client"})` : "Sign In / Register"}</span>
                     </button>
                   </div>
                 </div>

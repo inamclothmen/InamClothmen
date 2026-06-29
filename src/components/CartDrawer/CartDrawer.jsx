@@ -21,14 +21,9 @@ export default function CartDrawer({
 
   const handleProceedToCheckout = () => {
     localStorage.setItem("inam_checkout_source", "cart");
-    
-    if (!customer) {
-      localStorage.setItem("inam_pending_checkout", "cart");
-      if (onLoginRequest) onLoginRequest();
-      onClose();
-      return;
-    }
-    
+    sessionStorage.setItem("inam_checkout_source", "cart");
+    localStorage.removeItem("inam_buy_now_item");
+    sessionStorage.removeItem("inam_buy_now_item");
     window.history.pushState(null, "", "/checkout");
     window.dispatchEvent(new Event("popstate"));
     onClose();

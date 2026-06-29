@@ -38,7 +38,7 @@ export default function Catalog({
   onSearchChange,
 }: CatalogProps) {
   const { collection, loading, error } = useCollections(selectedCategory);
-  
+
   React.useEffect(() => {
     window.scrollTo(0, 0);
   }, [selectedCategory]);
@@ -60,8 +60,8 @@ export default function Catalog({
   const availableColors = useMemo(() => {
     if (!collection?.products) return [];
     const colorSet = new Set<string>();
-    collection.products.forEach(p => {
-      p.colors?.forEach(c => colorSet.add(c.name));
+    collection.products.forEach((p) => {
+      p.colors?.forEach((c) => colorSet.add(c.name));
     });
     return Array.from(colorSet);
   }, [collection]);
@@ -69,7 +69,7 @@ export default function Catalog({
   const availableFabrics = useMemo(() => {
     if (!collection?.products) return [];
     const fabricSet = new Set<string>();
-    collection.products.forEach(p => {
+    collection.products.forEach((p) => {
       if (p.fabric && p.fabric !== "Unspecified") {
         fabricSet.add(p.fabric);
       }
@@ -80,54 +80,75 @@ export default function Catalog({
   const availablePriceRanges = useMemo(() => {
     if (!collection?.products) return [];
     const ranges = new Set<string>();
-    collection.products.forEach(p => {
+    collection.products.forEach((p) => {
       if (p.price >= 400 && p.price <= 1000) ranges.add("₹400 - ₹1000");
       if (p.price > 1000 && p.price <= 2000) ranges.add("₹1000 - ₹2000");
       if (p.price > 2000 && p.price <= 3000) ranges.add("₹2000 - ₹3000");
       if (p.price > 3000) ranges.add("₹3000+");
     });
     const order = ["₹400 - ₹1000", "₹1000 - ₹2000", "₹2000 - ₹3000", "₹3000+"];
-    return Array.from(ranges).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    return Array.from(ranges).sort(
+      (a, b) => order.indexOf(a) - order.indexOf(b),
+    );
   }, [collection]);
 
   // 1. ADDITIVE FILTER & SEARCH LOGIC
   const filteredProducts = useMemo(() => {
     if (!collection || !collection.products) return [];
-    
+
     return collection.products.filter((product) => {
       // 1. Price Range
       let priceMatch = filters.priceRanges.length === 0;
       if (!priceMatch) {
-        if (filters.priceRanges.includes("₹400 - ₹1000") && product.price >= 400 && product.price <= 1000) priceMatch = true;
-        if (filters.priceRanges.includes("₹1000 - ₹2000") && product.price > 1000 && product.price <= 2000) priceMatch = true;
-        if (filters.priceRanges.includes("₹2000 - ₹3000") && product.price > 2000 && product.price <= 3000) priceMatch = true;
-        if (filters.priceRanges.includes("₹3000+") && product.price > 3000) priceMatch = true;
+        if (
+          filters.priceRanges.includes("₹400 - ₹1000") &&
+          product.price >= 400 &&
+          product.price <= 1000
+        )
+          priceMatch = true;
+        if (
+          filters.priceRanges.includes("₹1000 - ₹2000") &&
+          product.price > 1000 &&
+          product.price <= 2000
+        )
+          priceMatch = true;
+        if (
+          filters.priceRanges.includes("₹2000 - ₹3000") &&
+          product.price > 2000 &&
+          product.price <= 3000
+        )
+          priceMatch = true;
+        if (filters.priceRanges.includes("₹3000+") && product.price > 3000)
+          priceMatch = true;
       }
 
       // 2. Fabric Match
-      const f_fabric = filters.fabricType.length === 0 || filters.fabricType.includes(product.fabric);
+      const f_fabric =
+        filters.fabricType.length === 0 ||
+        filters.fabricType.includes(product.fabric);
 
       // 3. Color Match
       let colorMatch = filters.colors.length === 0;
       if (!colorMatch && product.colors) {
-        colorMatch = product.colors.some(c => filters.colors.includes(c.name));
+        colorMatch = product.colors.some((c) =>
+          filters.colors.includes(c.name),
+        );
       }
 
       const keyword = searchTerm.toLowerCase().trim();
       const searchMatch =
         !keyword ||
         (product.name && product.name.toLowerCase().includes(keyword)) ||
-        (product.category && product.category.toLowerCase().includes(keyword)) ||
-        (product.subcategory && product.subcategory.toLowerCase().includes(keyword)) ||
-        (product.tags && product.tags.some(t => t.toLowerCase().includes(keyword))) ||
-        (product.description && product.description.toLowerCase().includes(keyword));
+        (product.category &&
+          product.category.toLowerCase().includes(keyword)) ||
+        (product.subcategory &&
+          product.subcategory.toLowerCase().includes(keyword)) ||
+        (product.tags &&
+          product.tags.some((t) => t.toLowerCase().includes(keyword))) ||
+        (product.description &&
+          product.description.toLowerCase().includes(keyword));
 
-      return (
-        priceMatch &&
-        f_fabric &&
-        colorMatch &&
-        searchMatch
-      );
+      return priceMatch && f_fabric && colorMatch && searchMatch;
     });
   }, [collection, filters, searchTerm]);
 
@@ -151,10 +172,10 @@ export default function Catalog({
   }, [filteredProducts, filters.sorting]);
 
   const removeFilter = (group: string, value: string) => {
-    setFilters(prev => ({
+    setFilters((prev) => ({
       ...prev,
       // @ts-ignore
-      [group]: prev[group].filter(item => item !== value)
+      [group]: prev[group].filter((item) => item !== value),
     }));
   };
 
@@ -167,25 +188,41 @@ export default function Catalog({
     });
   };
 
-  const activeFilterCount = filters.fabricType.length + filters.colors.length + filters.priceRanges.length;
+  const activeFilterCount =
+    filters.fabricType.length +
+    filters.colors.length +
+    filters.priceRanges.length;
 
   const getSelectedColor = (product: Product) => {
-    return productColorOverride[product.id] || (product.colors && product.colors[0]) || { name: "Default", hex: "#000" };
+    return (
+      productColorOverride[product.id] ||
+      (product.colors && product.colors[0]) || { name: "Default", hex: "#000" }
+    );
   };
 
   const configHero = collectionConfig[selectedCategory];
 
   const currentHero = {
     title: configHero?.title || collection?.title || "Collection",
-    desc: configHero?.description || collection?.description || "Explore our premium menswear fabrics.",
-    image: configHero?.bannerImage || collection?.image || "/images/narkins_hero_cotton_1781159750545.png"
+    desc:
+      configHero?.description ||
+      collection?.description ||
+      "Explore our premium menswear fabrics.",
+    image:
+      configHero?.bannerImage ||
+      collection?.image ||
+      "/images/narkins_hero_cotton_1781159750545.png",
   };
 
   if (loading) {
     return <CatalogSkeleton />;
   }
   if (error) {
-    return <div className="py-24 text-center text-lg text-red-500">Failed to load collection: {error}</div>;
+    return (
+      <div className="py-24 text-center text-lg text-red-500">
+        Failed to load collection: {error}
+      </div>
+    );
   }
 
   return (
@@ -195,88 +232,79 @@ export default function Catalog({
     >
       {/* 1. HERO BANNER */}
       {!(searchTerm && searchTerm.trim() !== "") && (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
-        className="relative w-full h-[260px] sm:h-[280px] md:h-[320px] lg:h-[500px] xl:h-[600px] bg-[#1C1B19] overflow-hidden select-none flex items-center group"
-      >
-        {/* Background Image with Premium Apple/Nike Entrance */}
-        <div className="absolute inset-0 z-0 overflow-hidden">
-          <motion.img
-            src={currentHero.image}
-            alt={currentHero.title}
-            initial={{ scale: 1.15, opacity: 0, filter: "blur(6px)" }}
-            animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
-            whileHover={{ scale: 1.03, filter: "brightness(1.03)" }}
-            transition={{
-              scale: { duration: 1.4, ease: [0.23, 1, 0.32, 1] },
-              opacity: { duration: 1.4, ease: [0.23, 1, 0.32, 1] },
-              filter: { duration: 1.4, ease: [0.23, 1, 0.32, 1] },
-              default: { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }
-            }}
-            style={{ willChange: "transform, opacity, filter" }}
-            className="w-full h-full object-cover object-[70%_center]"
-          />
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
+          className="relative w-full h-[260px] sm:h-[280px] md:h-[320px] lg:h-[500px] xl:h-[600px] bg-[#1C1B19] overflow-hidden select-none flex items-center group"
+        >
+          {/* Background Image with Premium Apple/Nike Entrance */}
+          <div className="absolute inset-0 z-0 overflow-hidden">
+            <motion.img
+              src={currentHero.image}
+              alt={currentHero.title}
+              initial={{ scale: 1.15, opacity: 0, filter: "blur(6px)" }}
+              animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
+              whileHover={{ scale: 1.03, filter: "brightness(1.03)" }}
+              transition={{
+                scale: { duration: 1.4, ease: [0.23, 1, 0.32, 1] },
+                opacity: { duration: 1.4, ease: [0.23, 1, 0.32, 1] },
+                filter: { duration: 1.4, ease: [0.23, 1, 0.32, 1] },
+                default: { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] },
+              }}
+              style={{ willChange: "transform, opacity, filter" }}
+              className="w-full h-full object-cover object-[70%_center]"
+            />
 
-          {/* Soft Luxury Overlay */}
-          {selectedCategory !== "sale-discount" && (
-            <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/15 to-black/50 pointer-events-none"></div>
-          )}
-        </div>
-
-        {/* Content Staggered Reveal on Page Load */}
-        {selectedCategory !== "sale-discount" && (
-          <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 text-center text-white w-full flex flex-col items-center pointer-events-auto">
-            {/* Breadcrumbs */}
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="flex items-center justify-center gap-2 text-[11px] md:text-xs font-poppins text-stone-300 mb-3 tracking-wider uppercase"
-            >
-              <button onClick={() => onSelectCategory && onSelectCategory("all")} className="hover:text-white transition-colors cursor-pointer bg-transparent border-none p-0">Home</button>
-              <span>&gt;</span>
-              {["kurta-pajama", "kurta-shalwar", "waistcoat"].includes(selectedCategory) ? (
-                <>
-                  <button onClick={() => onSelectCategory && onSelectCategory("stitched")} className="hover:text-white transition-colors cursor-pointer bg-transparent border-none p-0">Stitched</button>
-                  <span>&gt;</span>
-                  <span className="text-[#C5A880] font-semibold">{currentHero.title}</span>
-                </>
-              ) : selectedCategory === "stitched" ? (
-                <span className="text-[#C5A880] font-semibold">Stitched</span>
-              ) : (
-                <span className="text-[#C5A880] font-semibold">{currentHero.title}</span>
-              )}
-            </motion.div>
-
-            <motion.span
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.3, ease: [0.23, 1, 0.32, 1] }}
-              className="text-[10px] md:text-xs font-poppins tracking-[0.3em] text-[#C5A880] font-black uppercase mb-3 block"
-            >
-              CURATED SELECTION
-            </motion.span>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.4, ease: [0.23, 1, 0.32, 1] }}
-              className="font-poppins text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-medium tracking-tight mb-5 text-white drop-shadow-lg"
-            >
-              {currentHero.title}
-            </motion.h1>
-
-            <motion.div
-              initial={{ scaleX: 0, opacity: 0 }}
-              animate={{ scaleX: 1, opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.5, ease: [0.23, 1, 0.32, 1] }}
-              className="w-16 h-[2px] bg-[#C5A880] mb-5 origin-center shadow-[0_0_10px_#C5A880]"
-            ></motion.div>
+            {/* Soft Luxury Overlay */}
+            {selectedCategory !== "sale-discount" && (
+              <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/5 to-black/10 pointer-events-none"></div>
+            )}
           </div>
-        )}
-      </motion.div>
+
+          {/* Content Staggered Reveal on Page Load */}
+          {selectedCategory !== "sale-discount" && (
+            <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 text-center text-white w-full flex flex-col items-center pointer-events-auto">
+              {/* Breadcrumbs */}
+              <motion.span
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.8,
+                  delay: 0.3,
+                  ease: [0.23, 1, 0.32, 1],
+                }}
+                className="text-[10px] md:text-xs font-poppins tracking-[0.3em] text-[black] font-black uppercase mb-3 block"
+              >
+                CURATED SELECTION
+              </motion.span>
+
+              <motion.h1
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.8,
+                  delay: 0.4,
+                  ease: [0.23, 1, 0.32, 1],
+                }}
+                className="font-poppins text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-medium tracking-tight mb-5 text-white drop-shadow-lg"
+              >
+                {currentHero.title}
+              </motion.h1>
+
+              <motion.div
+                initial={{ scaleX: 0, opacity: 0 }}
+                animate={{ scaleX: 1, opacity: 1 }}
+                transition={{
+                  duration: 0.8,
+                  delay: 0.5,
+                  ease: [0.23, 1, 0.32, 1],
+                }}
+                className="w-16 h-[2px] bg-[#C5A880] mb-5 origin-center shadow-[0_0_10px_#C5A880]"
+              ></motion.div>
+            </div>
+          )}
+        </motion.div>
       )}
 
       <section
@@ -323,7 +351,7 @@ export default function Catalog({
           {/* ACTIVE FILTER CHIPS */}
           <AnimatePresence>
             {activeFilterCount > 0 && (
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, height: 0, marginBottom: 0 }}
                 animate={{ opacity: 1, height: "auto", marginBottom: 32 }}
                 exit={{ opacity: 0, height: 0, marginBottom: 0 }}
@@ -332,29 +360,65 @@ export default function Catalog({
                 <span className="text-[10px] font-poppins tracking-[0.1em] text-stone-400 font-medium uppercase mr-2">
                   Active Constraints:
                 </span>
-                
-                {filters.fabricType.map(f => (
-                  <motion.div key={`fab-${f}`} layout className="flex items-center gap-1.5 bg-[#FAF9F6] border border-[#EADFC7] px-3 py-1.5 rounded-full">
-                    <span className="text-[11px] font-poppins text-stone-700 font-medium">{f}</span>
-                    <button onClick={() => removeFilter('fabricType', f)} className="hover:text-black text-stone-400 transition-colors"><X className="w-3 h-3" /></button>
-                  </motion.div>
-                ))}
-                
-                {filters.colors.map(c => (
-                  <motion.div key={`col-${c}`} layout className="flex items-center gap-1.5 bg-[#FAF9F6] border border-[#EADFC7] px-3 py-1.5 rounded-full">
-                    <span className="text-[11px] font-poppins text-stone-700 font-medium">{c}</span>
-                    <button onClick={() => removeFilter('colors', c)} className="hover:text-black text-stone-400 transition-colors"><X className="w-3 h-3" /></button>
+
+                {filters.fabricType.map((f) => (
+                  <motion.div
+                    key={`fab-${f}`}
+                    layout
+                    className="flex items-center gap-1.5 bg-[#FAF9F6] border border-[#EADFC7] px-3 py-1.5 rounded-full"
+                  >
+                    <span className="text-[11px] font-poppins text-stone-700 font-medium">
+                      {f}
+                    </span>
+                    <button
+                      onClick={() => removeFilter("fabricType", f)}
+                      className="hover:text-black text-stone-400 transition-colors"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
                   </motion.div>
                 ))}
 
-                {filters.priceRanges.map(pr => (
-                  <motion.div key={`pr-${pr}`} layout className="flex items-center gap-1.5 bg-[#FAF9F6] border border-[#EADFC7] px-3 py-1.5 rounded-full">
-                    <span className="text-[11px] font-poppins text-stone-700 font-medium">{pr}</span>
-                    <button onClick={() => removeFilter('priceRanges', pr)} className="hover:text-black text-stone-400 transition-colors"><X className="w-3 h-3" /></button>
+                {filters.colors.map((c) => (
+                  <motion.div
+                    key={`col-${c}`}
+                    layout
+                    className="flex items-center gap-1.5 bg-[#FAF9F6] border border-[#EADFC7] px-3 py-1.5 rounded-full"
+                  >
+                    <span className="text-[11px] font-poppins text-stone-700 font-medium">
+                      {c}
+                    </span>
+                    <button
+                      onClick={() => removeFilter("colors", c)}
+                      className="hover:text-black text-stone-400 transition-colors"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
                   </motion.div>
                 ))}
 
-                <button onClick={clearAllFilters} className="text-[10px] font-poppins tracking-[0.1em] text-black font-bold uppercase underline ml-2 hover:text-[#C5A880] transition-colors cursor-pointer">
+                {filters.priceRanges.map((pr) => (
+                  <motion.div
+                    key={`pr-${pr}`}
+                    layout
+                    className="flex items-center gap-1.5 bg-[#FAF9F6] border border-[#EADFC7] px-3 py-1.5 rounded-full"
+                  >
+                    <span className="text-[11px] font-poppins text-stone-700 font-medium">
+                      {pr}
+                    </span>
+                    <button
+                      onClick={() => removeFilter("priceRanges", pr)}
+                      className="hover:text-black text-stone-400 transition-colors"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </motion.div>
+                ))}
+
+                <button
+                  onClick={clearAllFilters}
+                  className="text-[10px] font-poppins tracking-[0.1em] text-black font-bold uppercase underline ml-2 hover:text-[#C5A880] transition-colors cursor-pointer"
+                >
                   Clear All
                 </button>
               </motion.div>
@@ -389,7 +453,9 @@ export default function Catalog({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-10">
               {sortedAndFilteredProducts.map((product) => {
                 const currentSelColor = getSelectedColor(product);
-                const isWishlisted = wishlist.includes(product.id) || wishlist.includes(product.handle);
+                const isWishlisted =
+                  wishlist.includes(product.id) ||
+                  wishlist.includes(product.handle);
 
                 return (
                   <ProductCardAny
@@ -426,7 +492,9 @@ export default function Catalog({
           )}
 
           {/* RELATED COLLECTIONS */}
-          {["stitched", "kurta-pajama", "kurta-shalwar", "waistcoat"].includes(selectedCategory) && (
+          {["stitched", "kurta-pajama", "kurta-shalwar", "waistcoat"].includes(
+            selectedCategory,
+          ) && (
             <div className="mt-16 pt-10 border-t border-[#F0EAE1] max-w-5xl mx-auto text-center">
               <span className="text-[10px] font-poppins tracking-[0.25em] text-[#C5A880] font-bold uppercase block mb-2">
                 EXPLORE MORE
@@ -436,15 +504,33 @@ export default function Catalog({
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
-                  { label: "Kurta Pajama", handle: "kurta-pajama", desc: "Egyptian Cotton & Luxury Weaves" },
-                  { label: "Kurta Shalwar", handle: "kurta-shalwar", desc: "Artisanal Tailored Suits" },
-                  { label: "Waistcoat", handle: "waistcoat", desc: "Bespoke Structured Elegance" },
+                  {
+                    label: "Kurta Pajama",
+                    handle: "kurta-pajama",
+                    desc: "Egyptian Cotton & Luxury Weaves",
+                  },
+                  {
+                    label: "Kurta Shalwar",
+                    handle: "kurta-shalwar",
+                    desc: "Artisanal Tailored Suits",
+                  },
+                  {
+                    label: "Waistcoat",
+                    handle: "waistcoat",
+                    desc: "Bespoke Structured Elegance",
+                  },
                 ]
-                  .filter((item) => selectedCategory === "stitched" || item.handle !== selectedCategory)
+                  .filter(
+                    (item) =>
+                      selectedCategory === "stitched" ||
+                      item.handle !== selectedCategory,
+                  )
                   .map((item) => (
                     <button
                       key={item.handle}
-                      onClick={() => onSelectCategory && onSelectCategory(item.handle)}
+                      onClick={() =>
+                        onSelectCategory && onSelectCategory(item.handle)
+                      }
                       className="group p-6 bg-stone-50 border border-stone-200/80 rounded-xl hover:border-[#C5A880] hover:shadow-lg transition-all duration-300 text-left cursor-pointer flex flex-col justify-between"
                     >
                       <div>
