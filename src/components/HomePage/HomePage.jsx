@@ -3,6 +3,8 @@ import HomeHeroSection from "./HomeHeroSection";
 import CategoryShowcaseGrid from "./CategoryShowcaseGrid";
 import FeaturedProduct from "./FeaturedProduct";
 import BestSellerSection from "./BestSellerSection";
+import StyleInMotionSection from "./StyleInMotionSection";
+import TrustedBrandsSection from "./TrustedBrandsSection";
 
 export default function HomePage({
   selectedCategory,
@@ -45,6 +47,12 @@ export default function HomePage({
           onToggleWishlist={onToggleWishlist}
           wishlist={wishlist}
         />
+
+        {/* Style In Motion Video Showcase Section */}
+        <StyleInMotionSection />
+
+        {/* Trusted Fabric Partners Section (Directly Above Footer) */}
+        <TrustedBrandsSection />
       </div>
     </div>
   );

@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Search, Trash2, ShieldAlert, Star } from 'lucide-react';
+import { Search, Trash2, ShieldAlert, Star, MessageSquare, Video } from 'lucide-react';
 import { useSupabaseAuth } from '../../hooks/useSupabaseAuth';
 import { reviewService } from '../../services/reviewService';
+import AdminVideosSection from './AdminVideosSection';
 import toast from 'react-hot-toast';
 
 export default function AdminReviewsPage() {
   const { user, isAdmin, loading: authLoading, signOut } = useSupabaseAuth();
+  const [activeTab, setActiveTab] = useState('reviews'); // 'reviews' | 'videos'
   const [reviews, setReviews] = useState([]);
   const [stats, setStats] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -96,13 +98,13 @@ export default function AdminReviewsPage() {
   return (
     <div className="min-h-screen bg-[#FAF9F6] font-poppins py-12 px-4 md:px-10 lg:px-20 mt-10">
       <div className="max-w-[1400px] mx-auto">
-        <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-stone-200 pb-6">
+        <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-stone-200 pb-6">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold text-stone-900 tracking-wide uppercase mb-2">
-              Reviews Dashboard
+              Administrative Dashboard
             </h1>
             <p className="text-sm text-stone-500 font-sans">
-              Manage customer feedback, monitor product sentiment, and maintain quality standards.
+              Manage customer reviews, product feedback, and homepage video reels.
             </p>
           </div>
           {user && (
@@ -127,7 +129,37 @@ export default function AdminReviewsPage() {
           )}
         </div>
 
-        {/* Statistics Section */}
+        {/* Admin Navigation Tabs */}
+        <div className="flex items-center gap-4 mb-10 border-b border-stone-200 pb-4 overflow-x-auto">
+          <button
+            onClick={() => setActiveTab('reviews')}
+            className={`flex items-center gap-2.5 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-widest transition-all cursor-pointer ${
+              activeTab === 'reviews'
+                ? 'bg-[#1C1B19] text-white shadow-md'
+                : 'bg-white border border-stone-200 text-stone-600 hover:border-[#C5A880] hover:text-[#1C1B19]'
+            }`}
+          >
+            <MessageSquare className="w-4 h-4 text-[#C5A880]" />
+            Customer Reviews
+          </button>
+          <button
+            onClick={() => setActiveTab('videos')}
+            className={`flex items-center gap-2.5 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-widest transition-all cursor-pointer ${
+              activeTab === 'videos'
+                ? 'bg-[#1C1B19] text-white shadow-md'
+                : 'bg-white border border-stone-200 text-stone-600 hover:border-[#C5A880] hover:text-[#1C1B19]'
+            }`}
+          >
+            <Video className="w-4 h-4 text-[#C5A880]" />
+            Style In Motion Videos
+          </button>
+        </div>
+
+        {activeTab === 'videos' ? (
+          <AdminVideosSection />
+        ) : (
+          <>
+            {/* Statistics Section */}
         {stats && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
             <div className="bg-white border border-[#F0EAE1] rounded-3xl p-6 shadow-sm flex flex-col items-center justify-center">
@@ -272,6 +304,8 @@ export default function AdminReviewsPage() {
             Next
           </button>
         </div>
+        </>
+        )}
 
       </div>
     </div>

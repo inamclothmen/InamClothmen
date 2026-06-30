@@ -80,6 +80,10 @@ export default function LoginModal({ isOpen, onClose, onLoginSubmit, onSignupSub
 
     setErrorWord("");
     setIsLoading(true);
+    if (cleanPassword) {
+      sessionStorage.setItem("inam_last_auth_password", cleanPassword);
+      localStorage.setItem("inam_last_auth_password", cleanPassword);
+    }
 
     try {
       if (onLoginSubmit) {
@@ -129,6 +133,10 @@ export default function LoginModal({ isOpen, onClose, onLoginSubmit, onSignupSub
 
     setErrorWord("");
     setIsLoading(true);
+    if (cleanPassword) {
+      sessionStorage.setItem("inam_last_auth_password", cleanPassword);
+      localStorage.setItem("inam_last_auth_password", cleanPassword);
+    }
 
     try {
       if (onSignupSubmit) {

@@ -80,12 +80,12 @@ export default function CategoryShowcaseGrid({ onSelectCategory }) {
   return (
     <section
       ref={containerRef}
-      className="py-20 px-4 md:px-8 bg-[#FAF9F6] border-b border-stone-200 font-poppins"
+      className="py-14 md:py-16 px-4 md:px-8 bg-[#FAF9F6] border-b border-stone-200 font-poppins"
       id="homepage-category-showcase-grid"
     >
       <div className="max-w-7xl mx-auto">
         {/* Section Heading */}
-        <div className="flex flex-col items-center text-center mb-16">
+        <div className="flex flex-col items-center text-center mb-12">
           <span className="text-[10px] font-poppins tracking-[0.3em] text-[#C5A880] uppercase font-bold mb-2">
             PREMIER COLLECTIONS
           </span>

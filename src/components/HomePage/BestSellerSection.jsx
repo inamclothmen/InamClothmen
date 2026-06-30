@@ -113,7 +113,7 @@ export default function BestSellerSection({
   };
 
   return (
-    <section className="py-16 md:py-20 px-4 md:px-8 bg-[#FAF9F6]" id="homepage-bestsellers-area">
+    <section className="py-14 md:py-16 px-4 md:px-8 bg-[#FAF9F6]" id="homepage-bestsellers-area">
       <div className="max-w-7xl mx-auto">
         
         {/* Section Heading Titles & Scroll buttons */}
@@ -122,7 +122,7 @@ export default function BestSellerSection({
             <span className="text-[10px] font-poppins tracking-[0.3em] text-[#C5A880] uppercase font-bold mb-2 block">
               PRESTIGE CROWN FAVORITES
             </span>
-            <h2 className="font-poppins text-3xl md:text-3.5xl text-[#1C1B19] tracking-tight font-medium uppercase">
+            <h2 className="font-poppins text-3xl md:text-4xl text-[#1C1B19] tracking-tight font-medium uppercase">
               Best Sellers
             </h2>
           </div>

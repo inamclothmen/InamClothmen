@@ -107,6 +107,10 @@ export default function SignUpPage({ onSelectCategory, register, login }) {
 
     setIsLoading(true);
     try {
+      if (password) {
+        sessionStorage.setItem("inam_last_auth_password", password);
+        localStorage.setItem("inam_last_auth_password", password);
+      }
       if (isLoaded && signUp) {
         await signUp.create({
           emailAddress: cleanEmail,

@@ -71,20 +71,20 @@ export default function FeaturedProduct({ onAddToCart, onToggleWishlist, wishlis
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-10%" }}
       transition={{ duration: 0.7, ease: "easeOut" }}
-      className="py-24 px-4 md:px-8 bg-white border-b border-stone-200 font-poppins" 
+      className="py-14 md:py-18 px-4 md:px-8 bg-white border-b border-stone-200 font-poppins" 
       id="homepage-featured-product"
     >
       <div className="max-w-7xl mx-auto">
         
         {/* Section Title Heading */}
-        <div className="flex flex-col items-center text-center mb-16">
-          <span className="text-[10px] font-poppins tracking-[0.35em] text-[#C5A880] uppercase font-bold mb-2.5 block">
+        <div className="flex flex-col items-center text-center mb-12">
+          <span className="text-[10px] font-poppins tracking-[0.35em] text-[#C5A880] uppercase font-bold mb-2 block">
             FEATURED SPECIMEN
           </span>
-          <h2 className="font-poppins text-3.5xl md:text-4.5xl text-[#1C1B19] tracking-tight font-medium uppercase">
+          <h2 className="font-poppins text-3xl sm:text-4xl md:text-[2.5rem] text-[#1C1B19] tracking-tight font-medium uppercase leading-tight">
             Signature Artifact of the Season
           </h2>
-          <div className="w-16 h-[2px] bg-[#C5A880] mt-4"></div>
+          <div className="w-16 h-[2px] bg-[#C5A880] mt-3.5"></div>
         </div>
 
         {/* Multi-Column Responsive Layout */}

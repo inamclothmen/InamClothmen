@@ -21,13 +21,14 @@ export const useCustomer = () => {
 
   const fetchCustomerProfile = async (token) => {
     if (!token || typeof token !== "string" || token.trim() === "" || token === "undefined" || token === "null" || token === "[object Object]") {
-      console.warn("[Debug - useCustomer] Aborting fetchCustomerProfile due to invalid token:", token);
+      console.warn("Missing Shopify token");
       setLoading(false);
       return;
     }
     try {
       const data = await getCustomer(token);
       if (data) {
+        console.log("[Customer Profile Loaded]");
         const avatarUrl = localStorage.getItem(`inam_avatar_${data.id}`);
         if (avatarUrl) {
           data.profilePicture = avatarUrl;
@@ -52,8 +53,8 @@ export const useCustomer = () => {
         // Now safely set customer so useCart hook reads the migrated local storage
         setCustomer(data);
         
-        // Attach full buyer identity
-        if (cartId) {
+        // Attach full buyer identity strictly after token and cartId exist
+        if (cartId && token) {
           const identityData = { customerAccessToken: token, email: data.email };
           if (data.phone) identityData.phone = data.phone;
           if (data.defaultAddress) {
@@ -118,7 +119,7 @@ export const useCustomer = () => {
       window.removeEventListener("storage", handleStorage);
       window.removeEventListener("inam_shopify_sync_complete", handleStorage);
     };
-  }, [customer]);
+  }, []);
 
   const login = async (email, password) => {
     setLoading(true);

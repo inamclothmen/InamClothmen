@@ -1,10 +1,39 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useUser, useAuth } from "@clerk/clerk-react";
 
 export default function ProtectedRoute({ customer, loading, onSelectCategory, targetRoute, children }) {
   const { isSignedIn, isLoaded: clerkLoaded, user } = useUser();
   const { sessionId, isLoaded: authLoaded } = useAuth();
+
+  const [shopifySyncCompleted, setShopifySyncCompleted] = useState(() => {
+    return typeof window !== "undefined" && (
+      window.shopifySyncCompleted === true ||
+      localStorage.getItem("shopify_sync_completed") === "true" ||
+      !!localStorage.getItem("shopify_customer_id") ||
+      !!localStorage.getItem("inam_shopify_customer_token")
+    );
+  });
+
+  useEffect(() => {
+    const checkSync = () => {
+      if (
+        window.shopifySyncCompleted ||
+        localStorage.getItem("shopify_sync_completed") === "true" ||
+        localStorage.getItem("shopify_customer_id") ||
+        localStorage.getItem("inam_shopify_customer_token")
+      ) {
+        setShopifySyncCompleted(true);
+      }
+    };
+    checkSync();
+    window.addEventListener("inam_shopify_sync_complete", checkSync);
+    window.addEventListener("storage", checkSync);
+    return () => {
+      window.removeEventListener("inam_shopify_sync_complete", checkSync);
+      window.removeEventListener("storage", checkSync);
+    };
+  }, []);
 
   const hasWindowClerkSession = typeof window !== "undefined" && window.Clerk && !!(window.Clerk.session || window.Clerk.user || window.Clerk.client?.activeSessions?.length > 0);
   const isUserAuthenticated = isSignedIn === true || hasWindowClerkSession || !!customer;
@@ -43,6 +72,15 @@ export default function ProtectedRoute({ customer, loading, onSelectCategory, ta
 
   // State 2: Authenticated State
   if (isUserAuthenticated) {
+    if (!shopifySyncCompleted && !customer) {
+      return (
+        <div className="min-h-[75vh] flex flex-col items-center justify-center py-20 px-4 bg-[#FAFAFA]">
+          <Loader2 className="w-8 h-8 text-[#C5A880] animate-spin mb-4" />
+          <h3 className="font-poppins text-lg font-bold text-[#1C1B19]">Preparing your account...</h3>
+          <p className="font-poppins text-xs uppercase tracking-widest text-stone-500 mt-1">Synchronizing Shopify profile...</p>
+        </div>
+      );
+    }
     return <>{children}</>;
   }
 

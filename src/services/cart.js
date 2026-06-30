@@ -63,20 +63,55 @@ export const createCart = async (buyerIdentityData = null, lines = null) => {
   return res;
 };
 
-export const updateCartBuyerIdentity = async (cartId, buyerIdentityData) => {
+let globalCartMutationLock = false;
+
+export const updateCartBuyerIdentity = async (cartId, buyerIdentityData, isRetry = false) => {
+  const token = typeof buyerIdentityData === "string"
+    ? buyerIdentityData
+    : (buyerIdentityData?.customerAccessToken || localStorage.getItem("inam_shopify_customer_token"));
+
+  if (!token || token === "undefined" || token === "null" || token === "[object Object]") {
+    console.warn("Missing Shopify token");
+    return null;
+  }
+
+  if (globalCartMutationLock && !isRetry) {
+    console.warn("Cart mutation already running, returning immediately.");
+    return null;
+  }
+
   let buyerIdentity = typeof buyerIdentityData === "string" ? { customerAccessToken: buyerIdentityData } : { ...buyerIdentityData };
   if (buyerIdentity && (!buyerIdentity.customerAccessToken || buyerIdentity.customerAccessToken === "undefined" || buyerIdentity.customerAccessToken === "null" || buyerIdentity.customerAccessToken === "[object Object]")) {
     delete buyerIdentity.customerAccessToken;
   }
-  
-  const data = await shopifyFetch({
-    query: CART_BUYER_IDENTITY_UPDATE,
-    variables: {
-      cartId,
-      buyerIdentity
+
+  try {
+    globalCartMutationLock = true;
+    const data = await shopifyFetch({
+      query: CART_BUYER_IDENTITY_UPDATE,
+      variables: {
+        cartId,
+        buyerIdentity
+      }
+    });
+
+    const errors = data?.cartBuyerIdentityUpdate?.userErrors;
+    if (errors && errors.length > 0) {
+      const errorMsg = errors[0]?.message || "";
+      if (!isRetry && (errorMsg.toLowerCase().includes("conflicted") || errorMsg.toLowerCase().includes("cart conflicted"))) {
+        globalCartMutationLock = false;
+        console.warn("The cart conflicted with another request. Retrying once after 1000ms...");
+        await new Promise(r => setTimeout(r, 1000));
+        return await updateCartBuyerIdentity(cartId, buyerIdentityData, true);
+      }
+      console.error("Cart buyer identity update errors:", errors);
+    } else if (data?.cartBuyerIdentityUpdate?.cart) {
+      console.log("[Cart Identity Updated]");
     }
-  });
-  return transformShopifyCart(data?.cartBuyerIdentityUpdate?.cart);
+    return transformShopifyCart(data?.cartBuyerIdentityUpdate?.cart);
+  } finally {
+    globalCartMutationLock = false;
+  }
 };
 
 export const getCart = async (cartId) => {
