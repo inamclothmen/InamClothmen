@@ -42,11 +42,10 @@ export default function SSOCallbackPage({ onSelectCategory }) {
         console.log("[Debug - SSOCallbackPage] Redirecting to account -> isLoaded:", isLoaded, "| isSignedIn:", isSignedIn, "| user:", user?.id, "| sessionId:", window.Clerk?.session?.id);
         if (onSelectCategory) {
           onSelectCategory("account");
-        } else {
-          window.history.pushState(null, "", "/account");
-          window.dispatchEvent(new Event("popstate"));
-          window.scrollTo(0, 0);
         }
+        window.history.pushState(null, "", "/account");
+        window.dispatchEvent(new Event("popstate"));
+        window.scrollTo(0, 0);
       };
 
       const isSynced = () => localStorage.getItem("shopify_customer_id") || (localStorage.getItem("inam_clerk_synced_user") === user.id && localStorage.getItem("inam_shopify_customer_token"));
@@ -100,7 +99,14 @@ export default function SSOCallbackPage({ onSelectCategory }) {
     <div className="min-h-[85vh] flex flex-col items-center justify-center py-16 px-4 sm:px-6 lg:px-8 bg-[#FAFAFA] relative">
       {/* Hidden Clerk callback component processing OAuth hashes/tokens */}
       <div className="hidden">
-        <AuthenticateWithRedirectCallback />
+        <AuthenticateWithRedirectCallback
+          signInForceRedirectUrl="/account"
+          signUpForceRedirectUrl="/account"
+          signInFallbackRedirectUrl="/account"
+          signUpFallbackRedirectUrl="/account"
+          afterSignInUrl="/account"
+          afterSignUpUrl="/account"
+        />
       </div>
 
       <motion.div

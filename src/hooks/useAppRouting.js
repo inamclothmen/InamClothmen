@@ -29,7 +29,11 @@ export const useAppRouting = () => {
         setSelectedCategory("admin");
         setActiveProductHandle(null);
       } else if (path.startsWith("/collection/")) {
-        const cat = path.replace("/collection/", "");
+        let cat = path.replace("/collection/", "");
+        if (cat === "all-season-fabric") {
+          cat = "all-season-fabrics";
+          window.history.replaceState(null, "", "/collection/all-season-fabrics");
+        }
         setSelectedCategory(cat);
         setActiveProductHandle(null);
       } else {

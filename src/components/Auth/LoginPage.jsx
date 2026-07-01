@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, RefreshCw } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 import { toast } from "react-hot-toast";
 import { useSignIn, useUser, useAuth } from "@clerk/clerk-react";
@@ -16,12 +16,6 @@ export default function LoginPage({ onSelectCategory, login }) {
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [emailError, setEmailError] = useState("");
-
-  const [needsSecondFactor, setNeedsSecondFactor] = useState(false);
-  const [secondFactorCode, setSecondFactorCode] = useState("");
-  const [secondFactorEmailId, setSecondFactorEmailId] = useState(null);
-  const [safeEmailIdentifier, setSafeEmailIdentifier] = useState("");
-  const [isVerifyingCode, setIsVerifyingCode] = useState(false);
 
   const hasClerkSession = isSignedIn || authSignedIn || (typeof window !== "undefined" && window.Clerk && (window.Clerk.user || window.Clerk.session));
 
@@ -84,10 +78,13 @@ export default function LoginPage({ onSelectCategory, login }) {
     if (checkAlreadySignedInAndRedirect()) return;
     if (!isLoaded || !signIn) return;
     try {
+      const origin = window.location.origin;
       signIn.authenticateWithRedirect({
         strategy: "oauth_google",
-        redirectUrl: "/sso-callback",
-        redirectUrlComplete: "/sso-callback"
+        redirectUrl: `${origin}/sso-callback`,
+        redirectUrlComplete: `${origin}/account`,
+        forceRedirectUrl: `${origin}/account`,
+        fallbackRedirectUrl: `${origin}/account`,
       });
     } catch (err) {
       toast.error("Google login error: " + (err.message || err));
@@ -98,10 +95,13 @@ export default function LoginPage({ onSelectCategory, login }) {
     if (checkAlreadySignedInAndRedirect()) return;
     if (!isLoaded || !signIn) return;
     try {
+      const origin = window.location.origin;
       signIn.authenticateWithRedirect({
         strategy: "oauth_facebook",
-        redirectUrl: "/sso-callback",
-        redirectUrlComplete: "/sso-callback"
+        redirectUrl: `${origin}/sso-callback`,
+        redirectUrlComplete: `${origin}/account`,
+        forceRedirectUrl: `${origin}/account`,
+        fallbackRedirectUrl: `${origin}/account`,
       });
     } catch (err) {
       toast.error("Facebook login error: " + (err.message || err));
@@ -143,60 +143,60 @@ export default function LoginPage({ onSelectCategory, login }) {
       if (isLoaded && signIn) {
         console.log("[Debug - LoginPage] Attempting signIn.create with identifier:", cleanEmail);
         const result = await signIn.create({
+          strategy: "password",
           identifier: cleanEmail,
           password: password,
         });
         console.log("FULL SIGNIN RESPONSE", result);
         console.log("STATUS", result.status);
         console.log("SUPPORTED FACTORS", result.supportedSecondFactors);
+        console.log("SUPPORTED FIRST FACTORS", result.supportedFirstFactors);
         console.log("FIRST FACTOR", result.firstFactorVerification);
         console.log("SECOND FACTOR", result.secondFactorVerification);
 
-        if (result.status === "COMPLETE") {
+        if (result.status === "complete" || result.status?.toLowerCase() === "complete") {
           console.log("[Debug - LoginPage] Executing setActive with createdSessionId:", result.createdSessionId);
           await setActive({ session: result.createdSessionId });
           console.log("[Debug - LoginPage] setActive executed successfully. window.Clerk session:", window.Clerk?.session?.id);
-        } else if (result.status === "needs_second_factor") {
-          console.warn("[Debug - LoginPage] Second factor required. Supported factors:", result.supportedSecondFactors);
-          const emailCodeFactor = result.supportedSecondFactors?.find(
-            (factor) => factor.strategy === "email_code"
-          );
-          if (emailCodeFactor) {
-            console.log("[Debug - LoginPage] Initiating prepareSecondFactor for email_code:", emailCodeFactor.emailAddressId);
-            await signIn.prepareSecondFactor({
-              strategy: "email_code",
-              emailAddressId: emailCodeFactor.emailAddressId,
-            });
-            setSecondFactorEmailId(emailCodeFactor.emailAddressId);
-            setSafeEmailIdentifier(emailCodeFactor.safeIdentifier || cleanEmail);
-            setNeedsSecondFactor(true);
-            toast.success("Verification code sent to your email.");
-            setIsLoading(false);
-            return;
-          } else {
-            toast.error("Second factor required but email verification code is not supported.");
-            setIsLoading(false);
-            return;
+          if (login) {
+            try {
+              await login(cleanEmail, password);
+            } catch (e) {
+              console.warn("Shopify login error:", e);
+            }
           }
+          toast.success("Welcome back! Signed in successfully.");
+          const returnUrl = sessionStorage.getItem("inam_return_url");
+          if (returnUrl) {
+            sessionStorage.removeItem("inam_return_url");
+            if (onSelectCategory) onSelectCategory(returnUrl);
+          } else {
+            if (onSelectCategory) onSelectCategory("account");
+            window.history.pushState(null, "", "/account");
+            window.dispatchEvent(new Event("popstate"));
+          }
+          setIsLoading(false);
+          return;
         } else {
-          console.warn("[Debug - LoginPage] signIn.create status not COMPLETE:", result.status);
+          console.warn("[Debug - LoginPage] signIn.create status not complete:", result.status);
           toast.error(`Sign in incomplete. Status: ${result.status}`);
           setIsLoading(false);
           return;
         }
       } else if (login) {
         await login(cleanEmail, password);
-      }
-      toast.success("Welcome back! Signed in successfully.");
-      console.log("[Debug - LoginPage] Waiting for Shopify sync completion...");
-      await waitForShopifySync();
-
-      const returnUrl = sessionStorage.getItem("inam_return_url");
-      if (returnUrl) {
-        sessionStorage.removeItem("inam_return_url");
-        onSelectCategory(returnUrl);
-      } else {
-        onSelectCategory("account");
+        toast.success("Welcome back! Signed in successfully.");
+        const returnUrl = sessionStorage.getItem("inam_return_url");
+        if (returnUrl) {
+          sessionStorage.removeItem("inam_return_url");
+          if (onSelectCategory) onSelectCategory(returnUrl);
+        } else {
+          if (onSelectCategory) onSelectCategory("account");
+          window.history.pushState(null, "", "/account");
+          window.dispatchEvent(new Event("popstate"));
+        }
+        setIsLoading(false);
+        return;
       }
     } catch (err) {
       console.error("[Debug - LoginPage] Login error:", err);
@@ -230,129 +230,6 @@ export default function LoginPage({ onSelectCategory, login }) {
       setIsLoading(false);
     }
   };
-
-  const handleVerifySecondFactor = async (e) => {
-    e.preventDefault();
-    if (!secondFactorCode || secondFactorCode.trim().length < 4) {
-      toast.error("Please enter the verification code sent to your email.");
-      return;
-    }
-    setIsVerifyingCode(true);
-    try {
-      console.log("[Debug - LoginPage] Attempting second factor verification with code:", secondFactorCode.trim());
-      const verifyResult = await signIn.attemptSecondFactor({
-        strategy: "email_code",
-        code: secondFactorCode.trim(),
-      });
-      console.log("[Debug - LoginPage] attemptSecondFactor response:", verifyResult);
-
-      if (verifyResult.status === "COMPLETE") {
-        await setActive({ session: verifyResult.createdSessionId });
-        toast.success("Welcome back! Signed in successfully.");
-        console.log("[Debug - LoginPage] Waiting for Shopify sync completion...");
-        await waitForShopifySync();
-
-        const returnUrl = sessionStorage.getItem("inam_return_url");
-        if (returnUrl) {
-          sessionStorage.removeItem("inam_return_url");
-          onSelectCategory(returnUrl);
-        } else {
-          onSelectCategory("account");
-        }
-      } else {
-        toast.error(`Verification incomplete. Status: ${verifyResult.status}`);
-      }
-    } catch (err) {
-      console.error("[Debug - LoginPage] Second factor verification error:", err);
-      toast.error(err.errors?.[0]?.message || err.message || "Invalid verification code.");
-    } finally {
-      setIsVerifyingCode(false);
-    }
-  };
-
-  const handleResendCode = async () => {
-    if (!secondFactorEmailId) return;
-    try {
-      await signIn.prepareSecondFactor({
-        strategy: "email_code",
-        emailAddressId: secondFactorEmailId,
-      });
-      toast.success("Verification code resent successfully.");
-    } catch (err) {
-      console.error("[Debug - LoginPage] Resend code error:", err);
-      toast.error(err.errors?.[0]?.message || err.message || "Failed to resend code.");
-    }
-  };
-
-  if (needsSecondFactor) {
-    return (
-      <div className="min-h-[85vh] flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8 bg-[#FAFAFA]">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-md w-full bg-white p-8 sm:p-10 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.04)] border border-stone-100"
-        >
-          <div className="text-center">
-            <div className="w-12 h-12 rounded-full bg-[#FAFAFA] border border-[#C5A880]/30 flex items-center justify-center mx-auto mb-4 text-[#C5A880]">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
-            <h2 className="font-poppins text-2xl sm:text-3xl font-bold text-[#1C1B19] tracking-tight">
-              Verification Required
-            </h2>
-            <p className="mt-2 text-sm text-stone-500 font-sans">
-              Enter the verification code sent to your email <span className="font-semibold text-stone-700">{safeEmailIdentifier}</span>.
-            </p>
-          </div>
-
-          <form className="mt-8 space-y-5" onSubmit={handleVerifySecondFactor} noValidate>
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5 font-poppins">
-                Verification Code
-              </label>
-              <input
-                type="text"
-                value={secondFactorCode}
-                onChange={(e) => setSecondFactorCode(e.target.value)}
-                placeholder="Enter 6-digit code"
-                required
-                className="block w-full px-4 py-3.5 bg-stone-50/50 border border-stone-200 rounded-xl text-[#1C1B19] placeholder-stone-400 text-center tracking-[0.25em] font-mono text-lg focus:outline-none focus:ring-2 focus:ring-[#C5A880]/30 focus:border-[#C5A880] transition-all"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isVerifyingCode}
-              className="w-full py-3.5 px-4 bg-[#1C1B19] hover:bg-[#C5A880] text-white font-poppins font-medium text-sm rounded-xl shadow-sm transition-all duration-300 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isVerifyingCode ? (
-                <>
-                  <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                  <span>Verifying Code...</span>
-                </>
-              ) : (
-                <>
-                  <span>Verify Code</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-
-            <div className="pt-2 text-center">
-              <button
-                type="button"
-                onClick={handleResendCode}
-                className="text-xs font-medium text-[#C5A880] hover:text-[#1C1B19] transition-colors inline-flex items-center space-x-1"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Resend Code</span>
-              </button>
-            </div>
-          </form>
-        </motion.div>
-      </div>
-    );
-  }
 
   if (isLoaded && hasClerkSession) {
     return (

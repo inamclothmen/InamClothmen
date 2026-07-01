@@ -146,8 +146,12 @@ export const useCustomer = () => {
         if (profile.id) {
           localStorage.setItem("shopify_customer_id", profile.id);
         }
-        // Now safely set customer
+        window.shopifySyncCompleted = true;
+        localStorage.setItem("shopify_sync_completed", "true");
         setCustomer(profile);
+        setLoading(false);
+        window.dispatchEvent(new CustomEvent("inam_shopify_sync_complete"));
+        window.dispatchEvent(new Event("storage"));
 
         if (targetCartId) {
           // Construct Full Buyer Identity
@@ -173,6 +177,8 @@ export const useCustomer = () => {
             await updateCartBuyerIdentity(targetCartId, identityData);
           } catch(e) { console.error("Failed to link cart identity", e); }
         }
+      } else {
+        setLoading(false);
       }
       return true;
     } catch (err) {

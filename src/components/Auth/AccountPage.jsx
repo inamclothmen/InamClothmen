@@ -160,7 +160,7 @@ export default function AccountPage({
     return null;
   }
 
-  const isShopifySyncing = !displayUser || displayUser.isFallback || loading;
+  const isShopifySyncing = !displayUser;
   if (isShopifySyncing) {
     return (
       <div className="min-h-[75vh] flex flex-col items-center justify-center py-20 px-4 bg-[#FAFAFA]">

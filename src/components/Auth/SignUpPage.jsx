@@ -42,10 +42,13 @@ export default function SignUpPage({ onSelectCategory, register, login }) {
   const handleGoogleLogin = () => {
     if (!isLoaded || !signUp) return;
     try {
+      const origin = window.location.origin;
       signUp.authenticateWithRedirect({
         strategy: "oauth_google",
-        redirectUrl: "/sso-callback",
-        redirectUrlComplete: "/sso-callback"
+        redirectUrl: `${origin}/sso-callback`,
+        redirectUrlComplete: `${origin}/account`,
+        forceRedirectUrl: `${origin}/account`,
+        fallbackRedirectUrl: `${origin}/account`,
       });
     } catch (err) {
       toast.error("Google sign up error: " + (err.message || err));
@@ -55,10 +58,13 @@ export default function SignUpPage({ onSelectCategory, register, login }) {
   const handleFacebookLogin = () => {
     if (!isLoaded || !signUp) return;
     try {
+      const origin = window.location.origin;
       signUp.authenticateWithRedirect({
         strategy: "oauth_facebook",
-        redirectUrl: "/sso-callback",
-        redirectUrlComplete: "/sso-callback"
+        redirectUrl: `${origin}/sso-callback`,
+        redirectUrlComplete: `${origin}/account`,
+        forceRedirectUrl: `${origin}/account`,
+        fallbackRedirectUrl: `${origin}/account`,
       });
     } catch (err) {
       toast.error("Facebook sign up error: " + (err.message || err));
@@ -167,7 +173,7 @@ export default function SignUpPage({ onSelectCategory, register, login }) {
       const completeSignUp = await signUp.attemptEmailAddressVerification({
         code,
       });
-      if (completeSignUp.status === "COMPLETE") {
+      if (completeSignUp.status === "complete" || completeSignUp.status?.toLowerCase() === "complete") {
         await setActive({ session: completeSignUp.createdSessionId });
         toast.success("Email verified and account created!");
         if (onSelectCategory) onSelectCategory("account");

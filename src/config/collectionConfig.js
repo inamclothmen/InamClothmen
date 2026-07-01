@@ -71,6 +71,12 @@ export const collectionConfig = {
       "Versatile, mid-weight fabrics engineered to provide comfort throughout the changing seasons.",
     bannerImage: "/images/banners/All_Seasons_Fabrics_result.webp",
   },
+  "all-season-fabric": {
+    title: "All Season Fabrics",
+    description:
+      "Versatile, mid-weight fabrics engineered to provide comfort throughout the changing seasons.",
+    bannerImage: "/images/banners/All_Seasons_Fabrics_result.webp",
+  },
   "premium-suiting": {
     title: "Premium Suiting",
     description:

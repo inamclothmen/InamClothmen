@@ -21,7 +21,8 @@ export default function ProtectedRoute({ customer, loading, onSelectCategory, ta
         window.shopifySyncCompleted ||
         localStorage.getItem("shopify_sync_completed") === "true" ||
         localStorage.getItem("shopify_customer_id") ||
-        localStorage.getItem("inam_shopify_customer_token")
+        localStorage.getItem("inam_shopify_customer_token") ||
+        !!customer
       ) {
         setShopifySyncCompleted(true);
       }
@@ -33,7 +34,7 @@ export default function ProtectedRoute({ customer, loading, onSelectCategory, ta
       window.removeEventListener("inam_shopify_sync_complete", checkSync);
       window.removeEventListener("storage", checkSync);
     };
-  }, []);
+  }, [customer, isSignedIn]);
 
   const hasWindowClerkSession = typeof window !== "undefined" && window.Clerk && !!(window.Clerk.session || window.Clerk.user || window.Clerk.client?.activeSessions?.length > 0);
   const isUserAuthenticated = isSignedIn === true || hasWindowClerkSession || !!customer;
@@ -72,7 +73,16 @@ export default function ProtectedRoute({ customer, loading, onSelectCategory, ta
 
   // State 2: Authenticated State
   if (isUserAuthenticated) {
-    if (!shopifySyncCompleted && !customer) {
+    const isSyncReady =
+      shopifySyncCompleted ||
+      !!customer ||
+      (typeof window !== "undefined" &&
+        (window.shopifySyncCompleted === true ||
+          localStorage.getItem("shopify_sync_completed") === "true" ||
+          !!localStorage.getItem("shopify_customer_id") ||
+          !!localStorage.getItem("inam_shopify_customer_token")));
+
+    if (!isSyncReady) {
       return (
         <div className="min-h-[75vh] flex flex-col items-center justify-center py-20 px-4 bg-[#FAFAFA]">
           <Loader2 className="w-8 h-8 text-[#C5A880] animate-spin mb-4" />

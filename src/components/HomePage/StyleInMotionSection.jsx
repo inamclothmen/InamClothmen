@@ -273,7 +273,7 @@ export default function StyleInMotionSection() {
           onMouseLeave={handleMouseLeaveOrUp}
           onMouseUp={handleMouseLeaveOrUp}
           onMouseMove={handleMouseMove}
-          className="flex items-center gap-5 sm:gap-6 md:gap-8 overflow-x-auto pb-8 pt-4 pl-4 ml-7 sm:pl-6 md:pl-10 lg:pl-12 pr-4 sm:pr-6 md:pr-10 lg:pr-12 w-full select-none snap-x snap-mandatory scrollbar-none"
+          className="flex items-center gap-5 sm:gap-6 md:gap-8 overflow-x-auto pb-8 pt-4 pl-4 ml-3 xl:ml-6 sm:pl-6 md:pl-10 lg:pl-12 pr-4 sm:pr-6 md:pr-10 lg:pr-12 w-full select-none snap-x snap-mandatory scrollbar-none"
           style={{
             scrollbarWidth: "none",
             msOverflowStyle: "none",

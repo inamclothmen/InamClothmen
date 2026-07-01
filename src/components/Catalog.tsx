@@ -11,6 +11,67 @@ import { useCollections } from "../hooks/useCollections";
 import { collectionConfig } from "../config/collectionConfig";
 import { CatalogSkeleton } from "./Skeletons";
 
+const STITCHED_COLLECTION_ITEMS = [
+  {
+    label: "Kurta Pajama",
+    handle: "kurta-pajama",
+    desc: "Egyptian Cotton & Luxury Weaves",
+  },
+  {
+    label: "Kurta Shalwar",
+    handle: "kurta-shalwar",
+    desc: "Artisanal Tailored Suits",
+  },
+  {
+    label: "Waistcoat",
+    handle: "waistcoat",
+    desc: "Bespoke Structured Elegance",
+  },
+];
+
+const UNSTITCHED_COLLECTION_ITEMS = [
+  {
+    label: "Plain Cotton",
+    handle: "cotton-plain",
+    desc: "Breathable & lightweight fine cotton",
+  },
+  {
+    label: "Embroidered Cotton",
+    handle: "cotton-embroidered",
+    desc: "Elevated cotton with subtle embroidery",
+  },
+  {
+    label: "Plain Boski",
+    handle: "plain-boski",
+    desc: "Traditional spun silk royal drape",
+  },
+  {
+    label: "Embroidered Boski",
+    handle: "boski-embroidered",
+    desc: "Classic Boski with master detailing",
+  },
+  {
+    label: "Plain Wash & Wear",
+    handle: "plain-wash-wear",
+    desc: "Wrinkle-resistant everyday luxury",
+  },
+  {
+    label: "Embroidered Wash & Wear",
+    handle: "embroidered-wash-wear",
+    desc: "Low-maintenance luxury embroidery",
+  },
+  {
+    label: "All Season Fabrics",
+    handle: "all-season-fabrics",
+    desc: "Versatile mid-weight comfort weaves",
+  },
+  {
+    label: "Premium Suiting",
+    handle: "premium-suiting",
+    desc: "Executive bespoke tailoring suiting",
+  },
+];
+
 interface CatalogProps {
   onProductClick: (product: Product) => void;
   onAddToCart: (
@@ -200,7 +261,8 @@ export default function Catalog({
     );
   };
 
-  const configHero = collectionConfig[selectedCategory];
+  const activeCatHandle = selectedCategory === "all-season-fabric" ? "all-season-fabrics" : selectedCategory;
+  const configHero = collectionConfig[activeCatHandle];
 
   const currentHero = {
     title: configHero?.title || collection?.title || "Collection",
@@ -492,40 +554,53 @@ export default function Catalog({
           )}
 
           {/* RELATED COLLECTIONS */}
-          {["stitched", "kurta-pajama", "kurta-shalwar", "waistcoat"].includes(
-            selectedCategory,
-          ) && (
-            <div className="mt-16 pt-10 border-t border-[#F0EAE1] max-w-5xl mx-auto text-center">
-              <span className="text-[10px] font-poppins tracking-[0.25em] text-[#C5A880] font-bold uppercase block mb-2">
-                EXPLORE MORE
-              </span>
-              <h3 className="font-poppins text-xl md:text-2xl font-bold text-[#1C1B19] mb-6">
-                Related Stitched Collections
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {[
-                  {
-                    label: "Kurta Pajama",
-                    handle: "kurta-pajama",
-                    desc: "Egyptian Cotton & Luxury Weaves",
-                  },
-                  {
-                    label: "Kurta Shalwar",
-                    handle: "kurta-shalwar",
-                    desc: "Artisanal Tailored Suits",
-                  },
-                  {
-                    label: "Waistcoat",
-                    handle: "waistcoat",
-                    desc: "Bespoke Structured Elegance",
-                  },
-                ]
-                  .filter(
-                    (item) =>
-                      selectedCategory === "stitched" ||
-                      item.handle !== selectedCategory,
-                  )
-                  .map((item) => (
+          {(() => {
+            const activeCat = selectedCategory === "all-season-fabric" ? "all-season-fabrics" : selectedCategory;
+            const isStitched = [
+              "stitched",
+              ...STITCHED_COLLECTION_ITEMS.map((item) => item.handle),
+            ].includes(activeCat);
+            const isUnstitched = [
+              "unstitched",
+              ...UNSTITCHED_COLLECTION_ITEMS.map((item) => item.handle),
+            ].includes(activeCat);
+
+            if (!isStitched && !isUnstitched) return null;
+
+            const sectionTitle = isStitched
+              ? "Related Stitched Collections"
+              : "Related Unstitched Collections";
+            const parentKey = isStitched ? "stitched" : "unstitched";
+            const itemsList = isStitched
+              ? STITCHED_COLLECTION_ITEMS
+              : UNSTITCHED_COLLECTION_ITEMS;
+
+            const displayItems = itemsList.filter(
+              (item) =>
+                activeCat === parentKey ||
+                item.handle !== activeCat,
+            );
+
+            if (displayItems.length === 0) return null;
+
+            return (
+              <div className="mt-16 pt-10 border-t border-[#F0EAE1] max-w-6xl mx-auto text-center">
+                <span className="text-[10px] font-poppins tracking-[0.25em] text-[#C5A880] font-bold uppercase block mb-2">
+                  EXPLORE MORE
+                </span>
+                <h3 className="font-poppins text-xl md:text-2xl font-bold text-[#1C1B19] mb-6">
+                  {sectionTitle}
+                </h3>
+                <div
+                  className={`grid gap-4 ${
+                    displayItems.length === 1
+                      ? "grid-cols-1 max-w-sm mx-auto"
+                      : isStitched
+                        ? "grid-cols-1 sm:grid-cols-3"
+                        : "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+                  }`}
+                >
+                  {displayItems.map((item) => (
                     <button
                       key={item.handle}
                       onClick={() =>
@@ -546,9 +621,10 @@ export default function Catalog({
                       </span>
                     </button>
                   ))}
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
         </div>
       </section>
 

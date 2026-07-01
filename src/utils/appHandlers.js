@@ -13,7 +13,8 @@ export const useAppHandlers = ({
   toggleWishlist, wishlist, products,
   triggerToast, checkoutUrl, isLoggedIn
 }) => {
-  const handleSelectCategory = (cat) => {
+  const handleSelectCategory = (rawCat) => {
+    const cat = rawCat === "all-season-fabric" ? "all-season-fabrics" : rawCat;
     setActiveProductHandle(null);
     setSelectedCategory(cat);
     const authRoutes = ["login", "signup", "forgot-password", "account", "orders", "addresses", "wishlist", "checkout", "contact"];
@@ -43,9 +44,8 @@ export const useAppHandlers = ({
 
   const handleToggleWishlistWrapper = (productId) => {
     toggleWishlist(productId);
-    const inWishlist = wishlist.includes(productId);
-    if (inWishlist) {
-      triggerToast("Specimen removed from your private wishlist.");
+    if (wishlist.includes(productId)) {
+      triggerToast("Removed specimen from wishlist.");
     } else {
       const matchedProd = products.find((p) => p.id === productId || p.handle === productId);
       triggerToast(`✓ Added ${matchedProd?.name || "Specimen"} to your wishlist!`);
@@ -53,11 +53,12 @@ export const useAppHandlers = ({
   };
 
   const handleCloseProductDetail = (selectedCategory) => {
+    const cat = selectedCategory === "all-season-fabric" ? "all-season-fabrics" : selectedCategory;
     setActiveProductHandle(null);
     window.history.pushState(
       null,
       "",
-      selectedCategory === "all" ? "/" : `/collection/${selectedCategory}`
+      cat === "all" ? "/" : `/collection/${cat}`
     );
   };
 

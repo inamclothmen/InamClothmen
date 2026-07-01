@@ -14,6 +14,8 @@ export const COLLECTION_MAP: Record<string, string> = {
   unstitched_washwear_embroidered: "embroidered-wash-wear",
 
   all_season_fabrics: "all-season-fabrics",
+  all_season_fabric: "all-season-fabrics",
+  "all-season-fabric": "all-season-fabrics",
   premium_suiting: "premium-suiting",
   ihrams: "ihrams",
 
@@ -27,5 +29,6 @@ export const COLLECTION_MAP: Record<string, string> = {
 };
 
 export const getCollectionHandle = (key: string): string => {
+  if (key === "all-season-fabric") return "all-season-fabrics";
   return COLLECTION_MAP[key] || key;
 };

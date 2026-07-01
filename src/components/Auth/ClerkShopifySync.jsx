@@ -40,6 +40,7 @@ export default function ClerkShopifySync() {
             console.log("[Shopify Sync Complete]");
             window.shopifySyncCompleted = true;
             localStorage.setItem("shopify_sync_completed", "true");
+            window.dispatchEvent(new Event("storage"));
             window.dispatchEvent(new CustomEvent("inam_shopify_sync_complete"));
             return;
           }
