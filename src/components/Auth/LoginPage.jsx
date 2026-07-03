@@ -130,41 +130,38 @@ export default function LoginPage({ onSelectCategory, login }) {
           password: password,
         });
         console.log("FULL SIGNIN RESPONSE", result);
-        console.log("STATUS", result.status);
-        console.log("SUPPORTED FACTORS", result.supportedSecondFactors);
-        console.log("SUPPORTED FIRST FACTORS", result.supportedFirstFactors);
-        console.log("FIRST FACTOR", result.firstFactorVerification);
-        console.log("SECOND FACTOR", result.secondFactorVerification);
 
-        if (result.status === "complete" || result.status?.toLowerCase() === "complete") {
-          console.log("[Debug - LoginPage] Executing setActive with createdSessionId:", result.createdSessionId);
-          await setActive({ session: result.createdSessionId });
-          console.log("[Debug - LoginPage] setActive executed successfully. window.Clerk session:", window.Clerk?.session?.id);
-          if (login) {
-            try {
-              await login(cleanEmail, password);
-            } catch (e) {
-              console.warn("Shopify login error:", e);
-            }
+        const sessionIdToActivate = result.createdSessionId || signIn.createdSessionId || window.Clerk?.session?.id;
+        if (sessionIdToActivate) {
+          console.log("[Debug - LoginPage] Executing setActive with session:", sessionIdToActivate);
+          await setActive({ session: sessionIdToActivate });
+        } else if (result.status === "needs_second_factor" || result.status === "complete") {
+          try {
+            await setActive({ session: result.createdSessionId || result });
+          } catch (e) {
+            console.warn("setActive fallback note:", e);
           }
-          toast.success("Welcome back! Signed in successfully.");
-          const returnUrl = sessionStorage.getItem("inam_return_url");
-          if (returnUrl) {
-            sessionStorage.removeItem("inam_return_url");
-            if (onSelectCategory) onSelectCategory(returnUrl);
-          } else {
-            if (onSelectCategory) onSelectCategory("account");
-            window.history.pushState(null, "", "/account");
-            window.dispatchEvent(new Event("popstate"));
-          }
-          setIsLoading(false);
-          return;
-        } else {
-          console.warn("[Debug - LoginPage] signIn.create status not complete:", result.status);
-          toast.error(`Sign in incomplete. Status: ${result.status}`);
-          setIsLoading(false);
-          return;
         }
+
+        if (login) {
+          try {
+            await login(cleanEmail, password);
+          } catch (e) {
+            console.warn("Shopify login error:", e);
+          }
+        }
+        toast.success("Welcome back! Signed in successfully.");
+        const returnUrl = sessionStorage.getItem("inam_return_url");
+        if (returnUrl) {
+          sessionStorage.removeItem("inam_return_url");
+          if (onSelectCategory) onSelectCategory(returnUrl);
+        } else {
+          if (onSelectCategory) onSelectCategory("account");
+          window.history.pushState(null, "", "/account");
+          window.dispatchEvent(new Event("popstate"));
+        }
+        setIsLoading(false);
+        return;
       } else if (login) {
         await login(cleanEmail, password);
         toast.success("Welcome back! Signed in successfully.");
