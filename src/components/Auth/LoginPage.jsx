@@ -34,8 +34,10 @@ export default function LoginPage({ onSelectCategory, login }) {
     }
   };
 
+  const isLoggingInRef = React.useRef(false);
+
   const checkAlreadySignedInAndRedirect = () => {
-    if (hasClerkSession) {
+    if (hasClerkSession && !isLoggingInRef.current && !isLoading) {
       console.log("[Debug - LoginPage] Active session detected before login -> Redirecting immediately to /account");
       const returnUrl = sessionStorage.getItem("inam_return_url");
       if (returnUrl) {
@@ -55,7 +57,7 @@ export default function LoginPage({ onSelectCategory, login }) {
 
   useEffect(() => {
     console.log("[Debug - LoginPage] Redirect execution check -> isLoaded:", isLoaded, "| isSignedIn:", isSignedIn, "| user:", user?.id || window.Clerk?.user?.id, "| sessionId:", sessionId || window.Clerk?.session?.id);
-    if (isLoaded && hasClerkSession) {
+    if (isLoaded && hasClerkSession && !isLoggingInRef.current && !isLoading) {
       console.log("[Debug - LoginPage] Redirect execution -> User already authenticated, redirecting to /account");
       const returnUrl = sessionStorage.getItem("inam_return_url");
       if (returnUrl) {
@@ -69,7 +71,7 @@ export default function LoginPage({ onSelectCategory, login }) {
         }
       }
     }
-  }, [isLoaded, isSignedIn, sessionId, user, hasClerkSession, onSelectCategory]);
+  }, [isLoaded, isSignedIn, sessionId, user, hasClerkSession, onSelectCategory, isLoading]);
 
   const isGoogleConfigured = true;
 
@@ -117,6 +119,7 @@ export default function LoginPage({ onSelectCategory, login }) {
     }
 
     setIsLoading(true);
+    isLoggingInRef.current = true;
     try {
       if (password) {
         sessionStorage.setItem("inam_last_auth_password", password);
@@ -131,37 +134,56 @@ export default function LoginPage({ onSelectCategory, login }) {
         });
         console.log("FULL SIGNIN RESPONSE", result);
 
-        const sessionIdToActivate = result.createdSessionId || signIn.createdSessionId || window.Clerk?.session?.id;
-        if (sessionIdToActivate) {
-          console.log("[Debug - LoginPage] Executing setActive with session:", sessionIdToActivate);
-          await setActive({ session: sessionIdToActivate });
-        } else if (result.status === "needs_second_factor" || result.status === "complete") {
-          try {
-            await setActive({ session: result.createdSessionId || result });
-          } catch (e) {
-            console.warn("setActive fallback note:", e);
+        if (result.status === "complete" || result.status?.toLowerCase() === "complete" || result.status === "needs_second_factor") {
+          const sessionIdToActivate = result.createdSessionId || signIn.createdSessionId;
+          if (sessionIdToActivate) {
+            console.log("[Debug - LoginPage] Executing setActive with session:", sessionIdToActivate);
+            await setActive({ session: sessionIdToActivate });
           }
-        }
 
-        if (login) {
-          try {
-            await login(cleanEmail, password);
-          } catch (e) {
-            console.warn("Shopify login error:", e);
+          console.log("[Debug - LoginPage] Waiting until Clerk auth state becomes active (isSignedIn, sessionId, user)...");
+          const startTime = Date.now();
+          while (Date.now() - startTime < 8000) {
+            const clerk = window.Clerk;
+            if (clerk && clerk.session && clerk.session.id && clerk.user && clerk.user.id) {
+              console.log("[Debug - LoginPage] Clerk auth state confirmed active:", {
+                isSignedIn: true,
+                sessionId: clerk.session.id,
+                user: clerk.user.id
+              });
+              break;
+            }
+            await new Promise(r => setTimeout(r, 100));
           }
-        }
-        toast.success("Welcome back! Signed in successfully.");
-        const returnUrl = sessionStorage.getItem("inam_return_url");
-        if (returnUrl) {
-          sessionStorage.removeItem("inam_return_url");
-          if (onSelectCategory) onSelectCategory(returnUrl);
+
+          if (login) {
+            try {
+              console.log("[Debug - LoginPage] Executing Shopify customer login AFTER Clerk session activation...");
+              await login(cleanEmail, password);
+            } catch (e) {
+              console.warn("Shopify login error:", e);
+            }
+          }
+
+          toast.success("Welcome back! Signed in successfully.");
+          const returnUrl = sessionStorage.getItem("inam_return_url");
+          if (returnUrl) {
+            sessionStorage.removeItem("inam_return_url");
+            if (onSelectCategory) onSelectCategory(returnUrl);
+          } else {
+            if (onSelectCategory) onSelectCategory("account");
+            window.history.pushState(null, "", "/account");
+            window.dispatchEvent(new Event("popstate"));
+          }
+          setIsLoading(false);
+          isLoggingInRef.current = false;
+          return;
         } else {
-          if (onSelectCategory) onSelectCategory("account");
-          window.history.pushState(null, "", "/account");
-          window.dispatchEvent(new Event("popstate"));
+          toast.error(`Sign in incomplete. Status: ${result.status}`);
+          setIsLoading(false);
+          isLoggingInRef.current = false;
+          return;
         }
-        setIsLoading(false);
-        return;
       } else if (login) {
         await login(cleanEmail, password);
         toast.success("Welcome back! Signed in successfully.");
@@ -207,6 +229,7 @@ export default function LoginPage({ onSelectCategory, login }) {
       toast.error(errMsg || "Incorrect email or password.");
     } finally {
       setIsLoading(false);
+      isLoggingInRef.current = false;
     }
   };
 

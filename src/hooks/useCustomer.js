@@ -124,7 +124,20 @@ export const useCustomer = () => {
   const login = async (email, password) => {
     setLoading(true);
     try {
-      const tokenStr = await loginCustomer(email, password);
+      let tokenStr;
+      try {
+        tokenStr = await loginCustomer(email, password);
+      } catch (err) {
+        const clerkId = typeof window !== "undefined" && window.Clerk?.user?.id;
+        const errMsg = err?.message || "";
+        if (clerkId && (errMsg.includes("Unidentified") || errMsg.includes("customer") || errMsg.includes("Incorrect"))) {
+          const deterministicPassword = `Clerk#${clerkId.slice(-12)}!99`;
+          console.log("[Debug - useCustomer] Falling back to deterministic password for Shopify login...");
+          tokenStr = await loginCustomer(email, deterministicPassword);
+        } else {
+          throw err;
+        }
+      }
       localStorage.setItem("inam_shopify_customer_token", tokenStr);
       const profile = await getCustomer(tokenStr);
       if (profile) {
