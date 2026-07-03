@@ -16,17 +16,31 @@ export const getCollectionByHandle = async (handle, first = 250) => {
       variables: { handle: "all-season-fabric", first }
     });
   }
+
+  if (!data?.collection && (lookupHandle === "sale-discount" || lookupHandle === "sale")) {
+    const altSale = lookupHandle === "sale-discount" ? "sale" : "sale-discount";
+    data = await shopifyFetch({
+      query: GET_COLLECTION_BY_HANDLE,
+      variables: { handle: altSale, first }
+    });
+  }
   
   if (!data?.collection) return null;
 
   const collection = data.collection;
-  const standardizedHandle = (lookupHandle === "all-season-fabrics" || collection.handle === "all-season-fabric") ? "all-season-fabrics" : collection.handle;
+  let standardizedHandle = collection.handle;
+  if (lookupHandle === "all-season-fabrics" || collection.handle === "all-season-fabric") standardizedHandle = "all-season-fabrics";
+  if (lookupHandle === "sale-discount" || collection.handle === "sale") standardizedHandle = "sale-discount";
+
   return {
     id: collection.id,
     handle: standardizedHandle,
     title: collection.title,
     description: collection.description,
     image: collection.image?.url || null,
-    products: collection.products?.edges?.map(edge => transformShopifyProduct(edge.node)) || []
+    products: collection.products?.edges?.map(edge => {
+      const p = transformShopifyProduct(edge.node);
+      return { ...p, _collectionHandle: standardizedHandle };
+    }) || []
   };
 };

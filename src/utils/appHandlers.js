@@ -63,8 +63,11 @@ export const useAppHandlers = ({
   };
 
   const handleSelectProduct = (prod) => {
-    window.history.pushState(null, "", `/product/${prod.handle || prod.id}`);
-    setActiveProductHandle(prod.handle || prod.id);
+    const handleStr = typeof prod === "string" ? prod : (prod?.handle || prod?.id);
+    if (handleStr) {
+      window.history.pushState(null, "", `/product/${handleStr}`);
+    }
+    setActiveProductHandle(prod);
   };
 
   const handleLoginSuccess = async (email, password) => {

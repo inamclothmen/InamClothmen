@@ -24,21 +24,26 @@ export const useProducts = () => {
   return { products, loading, error };
 };
 
-export const useProduct = (handle) => {
+export const useProduct = (handleOrObj) => {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!handle) {
+    if (!handleOrObj) {
       setProduct(null);
+      setLoading(false);
+      return;
+    }
+    if (typeof handleOrObj === "object" && handleOrObj !== null) {
+      setProduct(handleOrObj);
       setLoading(false);
       return;
     }
     const fetchProduct = async () => {
       try {
         setLoading(true);
-        const data = await getProductByHandle(handle);
+        const data = await getProductByHandle(handleOrObj);
         setProduct(data);
       } catch (err) {
         setError(err.message);
@@ -47,7 +52,7 @@ export const useProduct = (handle) => {
       }
     };
     fetchProduct();
-  }, [handle]);
+  }, [handleOrObj]);
 
   return { product, loading, error };
 };

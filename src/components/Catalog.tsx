@@ -531,7 +531,13 @@ export default function Catalog({
                         [prodId]: color,
                       }));
                     }}
-                    onProductClick={onProductClick}
+                    onProductClick={(p) =>
+                      onProductClick({
+                        ...p,
+                        _collectionHandle:
+                          selectedCategory !== "all" ? selectedCategory : p._collectionHandle,
+                      })
+                    }
                     onAddToCart={onAddToCart}
                     onBuyNow={onBuyNow}
                     onToggleWishlist={onToggleWishlist}
