@@ -8,7 +8,6 @@ import ToastNotification from "./components/AppShell/ToastNotification";
 import LogoutConfirmModal from "./components/AppShell/LogoutConfirmModal";
 import LogoutSuccessModal from "./components/AppShell/LogoutSuccessModal";
 import WishlistModal from "./components/AppShell/WishlistModal";
-import ClerkShopifySync from "./components/Auth/ClerkShopifySync";
 
 // Lazy components
 const CartDrawer = React.lazy(
@@ -142,7 +141,6 @@ export default function App() {
 
   return (
     <div className="bg-stone-50 min-h-screen font-sans selection:bg-[#C5A880] selection:text-[#1C1B19] overflow-x-hidden w-full relative">
-      <ClerkShopifySync />
       <Toaster
         position="top-center"
         toastOptions={{

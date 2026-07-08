@@ -23,7 +23,6 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { toast } from "react-hot-toast";
-import { useUser } from "@clerk/clerk-react";
 import { useCustomer } from "../../hooks/useCustomer";
 import AddressManager from "../AccountModal/AddressManager";
 
@@ -42,7 +41,6 @@ export default function AccountPage({
   onLogout,
   initialTab = "overview",
 }) {
-  const { isSignedIn, isLoaded, user: clerkUser } = useUser();
   const {
     customer,
     loading: hookLoading,
@@ -59,8 +57,6 @@ export default function AccountPage({
   const [isEditing, setIsEditing] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const activeClerkUser =
-    clerkUser || (typeof window !== "undefined" && window.Clerk?.user);
   const baseUser = user || customer;
   const displayUser = baseUser
     ? {
@@ -68,23 +64,7 @@ export default function AccountPage({
         orders: baseUser.orders || hookOrders || [],
         addresses: baseUser.addresses || hookAddresses || [],
       }
-    : activeClerkUser
-      ? {
-          id: activeClerkUser.id,
-          firstName:
-            activeClerkUser.firstName ||
-            activeClerkUser.username ||
-            "Executive",
-          lastName: activeClerkUser.lastName || "Client",
-          name: `${activeClerkUser.firstName || "Executive"} ${activeClerkUser.lastName || "Client"}`.trim(),
-          email: activeClerkUser.primaryEmailAddress?.emailAddress || "",
-          phone: activeClerkUser.primaryPhoneNumber?.phoneNumber || "",
-          orders: hookOrders || [],
-          addresses: hookAddresses || [],
-          createdAt: activeClerkUser.createdAt || Date.now(),
-          isFallback: true,
-        }
-      : null;
+    : null;
 
   useEffect(() => {
     console.log("[Debug - AccountPage] AccountPage Mounted");
@@ -108,7 +88,7 @@ export default function AccountPage({
         ? "Synced"
         : "Syncing/Fallback",
     );
-  }, [user, clerkUser, displayUser, wishlist]);
+  }, [user, displayUser, wishlist]);
 
   useEffect(() => {
     if (initialTab) {
@@ -145,18 +125,7 @@ export default function AccountPage({
     }
   }, [displayUser]);
 
-  const hasActiveClerkSession =
-    isSignedIn === true ||
-    (typeof window !== "undefined" &&
-      window.Clerk &&
-      !!(window.Clerk.session || window.Clerk.user));
-  const isConfirmedGuest =
-    isLoaded &&
-    isSignedIn === false &&
-    user == null &&
-    !activeClerkUser &&
-    !hasActiveClerkSession;
-  if (isConfirmedGuest) {
+  if (!loading && !displayUser) {
     return null;
   }
 

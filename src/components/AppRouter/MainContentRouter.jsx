@@ -12,7 +12,6 @@ const AdminReviewsPage = React.lazy(() => import("../../components/Reviews/Admin
 const AdminLogin = React.lazy(() => import("../../components/Reviews/AdminLogin"));
 const LoginPage = React.lazy(() => import("../Auth/LoginPage"));
 const SignUpPage = React.lazy(() => import("../Auth/SignUpPage"));
-const SSOCallbackPage = React.lazy(() => import("../Auth/SSOCallbackPage"));
 const ForgotPasswordPage = React.lazy(() => import("../Auth/ForgotPasswordPage"));
 const AccountPage = React.lazy(() => import("../Auth/AccountPage"));
 const ProtectedRoute = React.lazy(() => import("../Auth/ProtectedRoute"));
@@ -127,10 +126,6 @@ export default function MainContentRouter({
           </React.Suspense>
           <Footer onSelectCategory={handleSelectCategory} />
         </motion.div>
-      ) : selectedCategory === "sso-callback" ? (
-        <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center">Authenticating...</div>}>
-          <SSOCallbackPage onSelectCategory={handleSelectCategory} />
-        </React.Suspense>
       ) : selectedCategory === "forgot-password" ? (
         <motion.div
           key="forgot-password-page"

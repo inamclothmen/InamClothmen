@@ -2,14 +2,10 @@ import React, { useState, useEffect } from "react";
 import { Mail, Lock, User, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 import { toast } from "react-hot-toast";
-import { useSignUp, useUser, useAuth } from "@clerk/clerk-react";
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
 export default function SignUpPage({ onSelectCategory, register, login }) {
-  const { signUp, isLoaded, setActive } = useSignUp();
-  const { isSignedIn, user } = useUser();
-  const { sessionId } = useAuth();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -17,15 +13,15 @@ export default function SignUpPage({ onSelectCategory, register, login }) {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [emailError, setEmailError] = useState("");
-  
-  // Verification code state required by Clerk
-  const [pendingVerification, setPendingVerification] = useState(false);
 
-  const hasClerkSession = isSignedIn || (typeof window !== "undefined" && window.Clerk && (window.Clerk.user || window.Clerk.session));
+  const hasShopifySession = typeof window !== "undefined" && !!(
+    localStorage.getItem("inam_shopify_customer_token") &&
+    localStorage.getItem("inam_shopify_customer_token") !== "undefined" &&
+    localStorage.getItem("inam_shopify_customer_token") !== "null"
+  );
 
   useEffect(() => {
-    console.log("[Debug - SignUpPage] Redirect execution check -> isLoaded:", isLoaded, "| isSignedIn:", isSignedIn, "| user:", user?.id || window.Clerk?.user?.id, "| sessionId:", sessionId || window.Clerk?.session?.id);
-    if (isLoaded && hasClerkSession) {
+    if (hasShopifySession) {
       console.log("[Debug - SignUpPage] Redirect execution -> User already authenticated, redirecting to /account");
       if (onSelectCategory) onSelectCategory("account");
       else {
@@ -33,26 +29,7 @@ export default function SignUpPage({ onSelectCategory, register, login }) {
         window.dispatchEvent(new Event("popstate"));
       }
     }
-  }, [isLoaded, isSignedIn, sessionId, user, hasClerkSession, onSelectCategory]);
-  const [code, setCode] = useState("");
-
-  const isGoogleConfigured = true;
-
-  const handleGoogleLogin = () => {
-    if (!isLoaded || !signUp) return;
-    try {
-      const origin = window.location.origin;
-      signUp.authenticateWithRedirect({
-        strategy: "oauth_google",
-        redirectUrl: `${origin}/sso-callback`,
-        redirectUrlComplete: `${origin}/account`,
-        forceRedirectUrl: `${origin}/account`,
-        fallbackRedirectUrl: `${origin}/account`,
-      });
-    } catch (err) {
-      toast.error("Google sign up error: " + (err.message || err));
-    }
-  };
+  }, [hasShopifySession, onSelectCategory]);
 
   const handleEmailChange = (e) => {
     const val = e.target.value;
@@ -100,98 +77,28 @@ export default function SignUpPage({ onSelectCategory, register, login }) {
         sessionStorage.setItem("inam_last_auth_password", password);
         localStorage.setItem("inam_last_auth_password", password);
       }
-      if (isLoaded && signUp) {
-        await signUp.create({
-          emailAddress: cleanEmail,
-          password: password,
-          firstName: firstName,
-          lastName: lastName,
-        });
-        await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
-        setPendingVerification(true);
-        toast.success("Verification code sent to your email!");
-      } else if (register) {
+      if (register) {
         await register(firstName, lastName, cleanEmail, password);
         toast.success("Account created!");
         if (login) {
           try {
             await login(cleanEmail, password);
-            onSelectCategory("account");
+            if (onSelectCategory) onSelectCategory("account");
             return;
           } catch (loginErr) {}
         }
-        onSelectCategory("login");
+        if (onSelectCategory) onSelectCategory("login");
       }
     } catch (err) {
       console.error("[Debug - SignUpPage] Sign up error:", err);
       const errMsg = err.errors?.[0]?.message || err.message || "";
-      const isSessionConflict = 
-        errMsg.toLowerCase().includes("session already exists") || 
-        errMsg.toLowerCase().includes("already signed in") || 
-        errMsg.toLowerCase().includes("already active") ||
-        err.errors?.[0]?.code === "session_exists" || 
-        err.errors?.[0]?.code === "identifier_already_signed_in" ||
-        err.errors?.[0]?.code === "already_signed_in";
-
-      if (isSessionConflict) {
-        console.log("[Debug - SignUpPage] Redirect execution -> Session conflict detected (already signed in), redirecting immediately. State:", { isLoaded, isSignedIn, user: user?.id, sessionId });
-        if (onSelectCategory) onSelectCategory("account");
-        else {
-          window.history.pushState(null, "", "/account");
-          window.dispatchEvent(new Event("popstate"));
-        }
-        return;
-      }
       toast.error(errMsg || "Failed to create account. Email may already be registered.");
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleVerifyCode = async (e) => {
-    e.preventDefault();
-    if (!code) return;
-    setIsLoading(true);
-    try {
-      const completeSignUp = await signUp.attemptEmailAddressVerification({
-        code,
-      });
-      if (completeSignUp.status === "complete" || completeSignUp.status?.toLowerCase() === "complete") {
-        await setActive({ session: completeSignUp.createdSessionId });
-        toast.success("Email verified and account created!");
-        if (onSelectCategory) onSelectCategory("account");
-        else {
-          window.history.pushState(null, "", "/account");
-          window.dispatchEvent(new Event("popstate"));
-        }
-      }
-    } catch (err) {
-      console.error("[Debug - SignUpPage] Verification error:", err);
-      const errMsg = err.errors?.[0]?.message || err.message || "";
-      const isSessionConflict = 
-        errMsg.toLowerCase().includes("session already exists") || 
-        errMsg.toLowerCase().includes("already signed in") || 
-        errMsg.toLowerCase().includes("already active") ||
-        err.errors?.[0]?.code === "session_exists" || 
-        err.errors?.[0]?.code === "identifier_already_signed_in" ||
-        err.errors?.[0]?.code === "already_signed_in";
-
-      if (isSessionConflict) {
-        console.log("[Debug - SignUpPage] Redirect execution -> Session conflict detected during OTP (already signed in), redirecting immediately. State:", { isLoaded, isSignedIn, user: user?.id, sessionId });
-        if (onSelectCategory) onSelectCategory("account");
-        else {
-          window.history.pushState(null, "", "/account");
-          window.dispatchEvent(new Event("popstate"));
-        }
-        return;
-      }
-      toast.error(errMsg || "Invalid verification code.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  if (isLoaded && hasClerkSession) {
+  if (hasShopifySession) {
     return (
       <div className="min-h-[85vh] flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8 bg-[#FAFAFA]">
         <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.06)] border border-stone-100 text-center flex flex-col items-center">
@@ -212,40 +119,13 @@ export default function SignUpPage({ onSelectCategory, register, login }) {
       >
         <div className="text-center">
           <h2 className="font-poppins text-2xl sm:text-3xl font-bold text-[#1C1B19] tracking-tight">
-            {pendingVerification ? "Verify Email" : "Create Account"}
+            Create Account
           </h2>
           <p className="mt-2 text-sm text-stone-500 font-sans">
-            {pendingVerification 
-              ? `We sent a 6-digit code to ${email}` 
-              : "Register your profile to enjoy personalized tailoring benefits."}
+            Register your profile to enjoy personalized tailoring benefits.
           </p>
         </div>
 
-        {pendingVerification ? (
-          <form className="mt-8 space-y-5" onSubmit={handleVerifyCode}>
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5 font-poppins">
-                Verification Code
-              </label>
-              <input
-                type="text"
-                required
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                placeholder="123456"
-                className="w-full px-4 py-3 bg-stone-50/50 border border-stone-200 rounded-xl text-center text-lg tracking-widest font-bold text-[#1C1B19] focus:outline-none focus:ring-2 focus:ring-[#C5A880]/40 focus:border-[#C5A880]"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={isLoading || !code}
-              className="w-full py-3.5 px-6 bg-[#1C1B19] text-white rounded-xl font-poppins font-medium text-sm hover:bg-[#2C2B29] transition-all flex items-center justify-center space-x-2 shadow-lg disabled:opacity-70 cursor-pointer"
-            >
-              <span>{isLoading ? "Verifying..." : "Verify & Complete"}</span>
-              {!isLoading && <ArrowRight className="w-4 h-4" />}
-            </button>
-          </form>
-        ) : (
         <form className="mt-8 space-y-4" onSubmit={handleSubmit} noValidate>
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5 font-poppins">
@@ -350,48 +230,19 @@ export default function SignUpPage({ onSelectCategory, register, login }) {
             {!isLoading && <ArrowRight className="w-4 h-4" />}
           </button>
         </form>
-        )}
 
-        {!pendingVerification && isGoogleConfigured && (
-          <div className="mt-6 space-y-3 pt-2">
-            <div className="relative flex py-2 items-center">
-              <div className="flex-grow border-t border-stone-200"></div>
-              <span className="flex-shrink mx-4 text-[11px] font-poppins uppercase tracking-wider text-stone-400">Or continue with</span>
-              <div className="flex-grow border-t border-stone-200"></div>
-            </div>
-            
-            <div className="grid grid-cols-1 gap-3">
-              <button
-                type="button"
-                onClick={handleGoogleLogin}
-                className="w-full py-3 px-4 bg-white border border-stone-200 hover:border-stone-300 rounded-xl font-poppins font-medium text-xs text-[#1C1B19] flex items-center justify-center gap-2.5 shadow-sm hover:bg-stone-50 transition-all duration-200 cursor-pointer"
-              >
-                <svg className="w-4 h-4" viewBox="0 0 24 24">
-                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.77c-.98.66-2.23 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                </svg>
-                <span>Google</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {!pendingVerification && (
-          <div className="pt-6 mt-6 border-t border-stone-100 text-center">
-            <p className="text-xs text-stone-500">
-              Already have an account?{" "}
-              <button
-                type="button"
-                onClick={() => onSelectCategory("login")}
-                className="font-bold text-[#1C1B19] hover:text-[#C5A880] underline underline-offset-4 transition-colors cursor-pointer ml-1"
-              >
-                Sign In
-              </button>
-            </p>
-          </div>
-        )}
+        <div className="pt-6 mt-6 border-t border-stone-100 text-center">
+          <p className="text-xs text-stone-500">
+            Already have an account?{" "}
+            <button
+              type="button"
+              onClick={() => onSelectCategory("login")}
+              className="font-bold text-[#1C1B19] hover:text-[#C5A880] underline underline-offset-4 transition-colors cursor-pointer ml-1"
+            >
+              Sign Up
+            </button>
+          </p>
+        </div>
       </motion.div>
     </div>
   );

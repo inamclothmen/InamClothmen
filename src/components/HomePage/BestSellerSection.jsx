@@ -46,12 +46,41 @@ export default function BestSellerSection({
         const ihramsColl = await getCollectionByHandle("ihrams");
         const ihrams = ihramsColl?.products?.slice(0, 5) || [];
 
-        // Fetch Stitched
-        const stitchedColl = await getCollectionByHandle("stitched");
-        let stitched = stitchedColl?.products?.slice(0, 5) || [];
+        // Fetch Stitched: ONLY from Kurta Pajama, Kurta Shalwar, Waistcoat collections
+        const stitchedHandles = ["kurta-pajama", "kurta-shalwar", "waistcoat"];
+        const stitchedPromises = stitchedHandles.map(handle => getCollectionByHandle(handle, 10));
+        const stitchedResults = await Promise.all(stitchedPromises);
+
+        const rawStitched = [];
+        stitchedResults.forEach(coll => {
+          if (coll && coll.products && coll.products.length > 0) {
+            rawStitched.push(...coll.products);
+          }
+        });
+
+        // Prevent duplicate products from appearing
+        const seenStitchedIds = new Set();
+        let stitched = rawStitched.filter(p => {
+          if (!p || !p.id || seenStitchedIds.has(p.id)) return false;
+          seenStitchedIds.add(p.id);
+          return true;
+        });
+
         if (stitched.length === 0) {
-          stitched = FALLBACK_STITCHED_PRODUCTS.filter(p => p.isBestSeller).slice(0, 5);
-          if (stitched.length === 0) stitched = FALLBACK_STITCHED_PRODUCTS.slice(0, 5);
+          stitched = FALLBACK_STITCHED_PRODUCTS.filter(
+            p =>
+              p &&
+              (stitchedHandles.includes(p.subcategory) ||
+                (p.tags &&
+                  p.tags.some(t =>
+                    stitchedHandles.some(h => t.toLowerCase().includes(h))
+                  ))) &&
+              !seenStitchedIds.has(p.id)
+          ).filter(p => {
+            if (seenStitchedIds.has(p.id)) return false;
+            seenStitchedIds.add(p.id);
+            return true;
+          });
         }
 
         // Fetch Unstitched: 1 from each of 6 specific collections

@@ -2,14 +2,10 @@ import React, { useState, useEffect } from "react";
 import { Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 import { toast } from "react-hot-toast";
-import { useSignIn, useUser, useAuth } from "@clerk/clerk-react";
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
 export default function LoginPage({ onSelectCategory, login }) {
-  const { signIn, isLoaded, setActive } = useSignIn();
-  const { isSignedIn, user } = useUser();
-  const { sessionId, isSignedIn: authSignedIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -17,27 +13,16 @@ export default function LoginPage({ onSelectCategory, login }) {
   const [isLoading, setIsLoading] = useState(false);
   const [emailError, setEmailError] = useState("");
 
-  const hasClerkSession = isSignedIn || authSignedIn || (typeof window !== "undefined" && window.Clerk && (window.Clerk.user || window.Clerk.session));
-
-  const waitForShopifySync = async () => {
-    const startTime = Date.now();
-    while (Date.now() - startTime < 4500) {
-      if (
-        window.shopifySyncCompleted ||
-        localStorage.getItem("shopify_sync_completed") === "true" ||
-        localStorage.getItem("shopify_customer_id") ||
-        localStorage.getItem("inam_shopify_customer_token")
-      ) {
-        break;
-      }
-      await new Promise(r => setTimeout(r, 150));
-    }
-  };
+  const hasShopifySession = typeof window !== "undefined" && !!(
+    localStorage.getItem("inam_shopify_customer_token") &&
+    localStorage.getItem("inam_shopify_customer_token") !== "undefined" &&
+    localStorage.getItem("inam_shopify_customer_token") !== "null"
+  );
 
   const isLoggingInRef = React.useRef(false);
 
   const checkAlreadySignedInAndRedirect = () => {
-    if (hasClerkSession && !isLoggingInRef.current && !isLoading) {
+    if (hasShopifySession && !isLoggingInRef.current && !isLoading) {
       console.log("[Debug - LoginPage] Active session detected before login -> Redirecting immediately to /account");
       const returnUrl = sessionStorage.getItem("inam_return_url");
       if (returnUrl) {
@@ -56,8 +41,7 @@ export default function LoginPage({ onSelectCategory, login }) {
   };
 
   useEffect(() => {
-    console.log("[Debug - LoginPage] Redirect execution check -> isLoaded:", isLoaded, "| isSignedIn:", isSignedIn, "| user:", user?.id || window.Clerk?.user?.id, "| sessionId:", sessionId || window.Clerk?.session?.id);
-    if (isLoaded && hasClerkSession && !isLoggingInRef.current && !isLoading) {
+    if (hasShopifySession && !isLoggingInRef.current && !isLoading) {
       console.log("[Debug - LoginPage] Redirect execution -> User already authenticated, redirecting to /account");
       const returnUrl = sessionStorage.getItem("inam_return_url");
       if (returnUrl) {
@@ -71,26 +55,7 @@ export default function LoginPage({ onSelectCategory, login }) {
         }
       }
     }
-  }, [isLoaded, isSignedIn, sessionId, user, hasClerkSession, onSelectCategory, isLoading]);
-
-  const isGoogleConfigured = true;
-
-  const handleGoogleLogin = () => {
-    if (checkAlreadySignedInAndRedirect()) return;
-    if (!isLoaded || !signIn) return;
-    try {
-      const origin = window.location.origin;
-      signIn.authenticateWithRedirect({
-        strategy: "oauth_google",
-        redirectUrl: `${origin}/sso-callback`,
-        redirectUrlComplete: `${origin}/account`,
-        forceRedirectUrl: `${origin}/account`,
-        fallbackRedirectUrl: `${origin}/account`,
-      });
-    } catch (err) {
-      toast.error("Google login error: " + (err.message || err));
-    }
-  };
+  }, [hasShopifySession, onSelectCategory, isLoading]);
 
   const handleEmailChange = (e) => {
     const val = e.target.value;
@@ -125,66 +90,7 @@ export default function LoginPage({ onSelectCategory, login }) {
         sessionStorage.setItem("inam_last_auth_password", password);
         localStorage.setItem("inam_last_auth_password", password);
       }
-      if (isLoaded && signIn) {
-        console.log("[Debug - LoginPage] Attempting signIn.create with identifier:", cleanEmail);
-        const result = await signIn.create({
-          strategy: "password",
-          identifier: cleanEmail,
-          password: password,
-        });
-        console.log("FULL SIGNIN RESPONSE", result);
-
-        if (result.status === "complete" || result.status?.toLowerCase() === "complete" || result.status === "needs_second_factor") {
-          const sessionIdToActivate = result.createdSessionId || signIn.createdSessionId;
-          if (sessionIdToActivate) {
-            console.log("[Debug - LoginPage] Executing setActive with session:", sessionIdToActivate);
-            await setActive({ session: sessionIdToActivate });
-          }
-
-          console.log("[Debug - LoginPage] Waiting until Clerk auth state becomes active (isSignedIn, sessionId, user)...");
-          const startTime = Date.now();
-          while (Date.now() - startTime < 8000) {
-            const clerk = window.Clerk;
-            if (clerk && clerk.session && clerk.session.id && clerk.user && clerk.user.id) {
-              console.log("[Debug - LoginPage] Clerk auth state confirmed active:", {
-                isSignedIn: true,
-                sessionId: clerk.session.id,
-                user: clerk.user.id
-              });
-              break;
-            }
-            await new Promise(r => setTimeout(r, 100));
-          }
-
-          if (login) {
-            try {
-              console.log("[Debug - LoginPage] Executing Shopify customer login AFTER Clerk session activation...");
-              await login(cleanEmail, password);
-            } catch (e) {
-              console.warn("Shopify login error:", e);
-            }
-          }
-
-          toast.success("Welcome back! Signed in successfully.");
-          const returnUrl = sessionStorage.getItem("inam_return_url");
-          if (returnUrl) {
-            sessionStorage.removeItem("inam_return_url");
-            if (onSelectCategory) onSelectCategory(returnUrl);
-          } else {
-            if (onSelectCategory) onSelectCategory("account");
-            window.history.pushState(null, "", "/account");
-            window.dispatchEvent(new Event("popstate"));
-          }
-          setIsLoading(false);
-          isLoggingInRef.current = false;
-          return;
-        } else {
-          toast.error(`Sign in incomplete. Status: ${result.status}`);
-          setIsLoading(false);
-          isLoggingInRef.current = false;
-          return;
-        }
-      } else if (login) {
+      if (login) {
         await login(cleanEmail, password);
         toast.success("Welcome back! Signed in successfully.");
         const returnUrl = sessionStorage.getItem("inam_return_url");
@@ -196,36 +102,10 @@ export default function LoginPage({ onSelectCategory, login }) {
           window.history.pushState(null, "", "/account");
           window.dispatchEvent(new Event("popstate"));
         }
-        setIsLoading(false);
-        return;
       }
     } catch (err) {
       console.error("[Debug - LoginPage] Login error:", err);
       const errMsg = err.errors?.[0]?.message || err.message || "";
-      const isSessionConflict = 
-        errMsg.toLowerCase().includes("session already exists") || 
-        errMsg.toLowerCase().includes("already signed in") || 
-        errMsg.toLowerCase().includes("already active") ||
-        err.errors?.[0]?.code === "session_exists" || 
-        err.errors?.[0]?.code === "identifier_already_signed_in" ||
-        err.errors?.[0]?.code === "already_signed_in";
-
-      if (isSessionConflict) {
-        console.log("[Debug - LoginPage] Redirect execution -> Session conflict detected (already signed in), waiting for sync and redirecting immediately. State:", { isLoaded, isSignedIn, user: user?.id, sessionId });
-        await waitForShopifySync();
-        const returnUrl = sessionStorage.getItem("inam_return_url");
-        if (returnUrl) {
-          sessionStorage.removeItem("inam_return_url");
-          if (onSelectCategory) onSelectCategory(returnUrl);
-        } else {
-          if (onSelectCategory) onSelectCategory("account");
-          else {
-            window.history.pushState(null, "", "/account");
-            window.dispatchEvent(new Event("popstate"));
-          }
-        }
-        return;
-      }
       toast.error(errMsg || "Incorrect email or password.");
     } finally {
       setIsLoading(false);
@@ -233,7 +113,7 @@ export default function LoginPage({ onSelectCategory, login }) {
     }
   };
 
-  if (isLoaded && hasClerkSession) {
+  if (hasShopifySession && !isLoggingInRef.current) {
     return (
       <div className="min-h-[85vh] flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8 bg-[#FAFAFA]">
         <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.06)] border border-stone-100 text-center flex flex-col items-center">
@@ -346,32 +226,6 @@ export default function LoginPage({ onSelectCategory, login }) {
             {!isLoading && <ArrowRight className="w-4 h-4" />}
           </button>
         </form>
-
-        {isGoogleConfigured && (
-          <div className="mt-6 space-y-3 pt-2">
-            <div className="relative flex py-2 items-center">
-              <div className="flex-grow border-t border-stone-200"></div>
-              <span className="flex-shrink mx-4 text-[11px] font-poppins uppercase tracking-wider text-stone-400">Or continue with</span>
-              <div className="flex-grow border-t border-stone-200"></div>
-            </div>
-            
-            <div className="grid grid-cols-1 gap-3">
-              <button
-                type="button"
-                onClick={handleGoogleLogin}
-                className="w-full py-3 px-4 bg-white border border-stone-200 hover:border-stone-300 rounded-xl font-poppins font-medium text-xs text-[#1C1B19] flex items-center justify-center gap-2.5 shadow-sm hover:bg-stone-50 transition-all duration-200 cursor-pointer"
-              >
-                <svg className="w-4 h-4" viewBox="0 0 24 24">
-                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.77c-.98.66-2.23 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                </svg>
-                <span>Google</span>
-              </button>
-            </div>
-          </div>
-        )}
 
         <div className="pt-6 mt-6 border-t border-stone-100 text-center">
           <p className="text-xs text-stone-500">

@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { useUser } from "@clerk/clerk-react";
 import {
   Search,
   ShoppingCart,
@@ -29,14 +28,30 @@ const NAV_STRUCTURE = [
     label: "Shop By Collection",
     id: "shop_by_collection",
     hasChildren: true,
+    isMegaMenu: true,
     columns: [
       {
-        title: "Collections",
+        title: "Cotton",
         items: [
-          { label: "White Collection", id: "white-collection" },
-          { label: "Boutique Work", id: "boutique-work" },
-          { label: "New Arrivals", id: "new-arrivals" },
-          { label: "Sale / Discount", id: "sale-discount" },
+          { label: "Plain Cotton", id: "cotton-plain" },
+          { label: "Embroidered Cotton", id: "cotton-embroidered" },
+        ],
+      },
+      {
+        title: "Boski",
+        items: [
+          { label: "Plain Boski", id: "plain-boski" },
+          { label: "Embroidered Boski", id: "boski-embroidered" },
+        ],
+      },
+      {
+        title: "Wash & Wear",
+        items: [
+          { label: "Plain Wash & Wear", id: "plain-wash-wear" },
+          {
+            label: "Embroidered Wash & Wear",
+            id: "embroidered-wash-wear",
+          },
         ],
       },
     ],
@@ -584,8 +599,7 @@ export default function Navbar({
   customerLoading = false,
   onLogout,
 }) {
-  const { isSignedIn, user: clerkUser } = useUser();
-  const isUserLoggedIn = isSignedIn === true || !!customer;
+  const isUserLoggedIn = !!customer;
   const { products } = useProducts();
   const { isAdmin, signOut } = useSupabaseAuth();
 
@@ -813,7 +827,7 @@ export default function Navbar({
               <>
                 <MagneticIcon
                   onClick={onOpenProfile}
-                  ariaLabel={`Account (${customer?.firstName || clerkUser?.firstName || "Client"})`}
+                  ariaLabel={`Account (${customer?.firstName || "Client"})`}
                   badge={
                     <span
                       className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[#C5A880] rounded-full ring-2 ring-white"
@@ -961,7 +975,11 @@ export default function Navbar({
                       transition: { duration: 0.4, ease: "easeOut" },
                     },
                   }}
-                  className="relative overflow-visible"
+                  className={
+                    item.id === "shop_by_collection"
+                      ? "static overflow-visible"
+                      : "relative overflow-visible"
+                  }
                   onMouseEnter={() => {
                     setHoveredId(item.id);
                     if (hasChildren) setDropdownOpenId(item.id);
@@ -1039,7 +1057,9 @@ export default function Navbar({
                         exit={{ opacity: 0, y: -10 }}
                         transition={{ duration: 0.25, ease: "easeOut" }}
                         className={`absolute top-full mt-2 bg-white border border-[#F0EAE1] shadow-2xl p-6 z-[100] rounded-xl text-left ${
-                          item.isMegaMenu
+                          item.id === "shop_by_collection"
+                            ? "left-0 w-full max-w-[780px] grid grid-cols-1 sm:grid-cols-3 gap-6"
+                            : item.isMegaMenu
                             ? "w-[780px] -left-[280px] grid grid-cols-3 gap-6"
                             : "min-w-[240px] left-0 flex flex-col gap-4"
                         }`}
@@ -1239,38 +1259,57 @@ export default function Navbar({
                     />
                     {activeMobileSubMenu === "shop_by_collection" && (
                       <div className="bg-stone-50/70 border-y border-stone-100 pl-8 pr-4 py-2 flex flex-col gap-3 my-1 rounded-md">
+                        <span className="font-sans text-[11px] tracking-wider text-[#C5A880] font-bold uppercase mt-1">
+                          Cotton
+                        </span>
                         <button
-                          onClick={() => handleCategoryNav("white-collection")}
+                          onClick={() => handleCategoryNav("cotton-plain")}
                           className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                         >
-                          White Collection
+                          Plain Cotton
                         </button>
                         <button
-                          onClick={() => handleCategoryNav("boutique-work")}
+                          onClick={() =>
+                            handleCategoryNav("cotton-embroidered")
+                          }
                           className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                         >
-                          Boutique Work
-                        </button>
-
-                        <button
-                          onClick={() => handleCategoryNav("new-arrivals")}
-                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                        >
-                          New Arrivals
+                          Embroidered Cotton
                         </button>
 
-                        <SaleButtonContainer
-                          isSale={true}
-                          badgeClassName="bottom-[20%] -right-[40px]"
-                          containerClassName="relative inline-block w-fit mt-1 overflow-visible"
+                        <span className="font-sans text-[11px] tracking-wider text-[#C5A880] font-bold uppercase mt-2">
+                          Boski
+                        </span>
+                        <button
+                          onClick={() => handleCategoryNav("plain-boski")}
+                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                         >
-                          <button
-                            onClick={() => handleCategoryNav("sale-discount")}
-                            className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                          >
-                            Sale / Discount
-                          </button>
-                        </SaleButtonContainer>
+                          Plain Boski
+                        </button>
+                        <button
+                          onClick={() => handleCategoryNav("boski-embroidered")}
+                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+                        >
+                          Embroidered Boski
+                        </button>
+
+                        <span className="font-sans text-[11px] tracking-wider text-[#C5A880] font-bold uppercase mt-2">
+                          Wash & Wear
+                        </span>
+                        <button
+                          onClick={() => handleCategoryNav("plain-wash-wear")}
+                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+                        >
+                          Plain Wash & Wear
+                        </button>
+                        <button
+                          onClick={() =>
+                            handleCategoryNav("embroidered-wash-wear")
+                          }
+                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+                        >
+                          Embroidered Wash & Wear
+                        </button>
                       </div>
                     )}
                   </motion.div>
@@ -1578,7 +1617,7 @@ export default function Navbar({
                       className="w-4 h-4 text-white fill-none"
                       strokeWidth={1.8}
                     />
-                    <span>{`Account (${customer?.firstName || clerkUser?.firstName || "Client"})`}</span>
+                    <span>{`Account (${customer?.firstName || "Client"})`}</span>
                   </button>
                 ) : (
                   <div className="flex items-center gap-2">
@@ -1716,40 +1755,59 @@ export default function Navbar({
                       />
                       {activeMobileSubMenu === "shop_by_collection" && (
                         <div className="bg-stone-50/70 border-y border-stone-100 pl-8 pr-4 py-2 flex flex-col gap-3 my-1 rounded-md">
+                          <span className="font-sans text-[10px] tracking-wider text-[#C5A880] font-bold uppercase mt-1">
+                            Cotton
+                          </span>
+                          <button
+                            onClick={() => handleCategoryNav("cotton-plain")}
+                            className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+                          >
+                            Plain Cotton
+                          </button>
                           <button
                             onClick={() =>
-                              handleCategoryNav("white-collection")
+                              handleCategoryNav("cotton-embroidered")
                             }
                             className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                           >
-                            White Collection
-                          </button>
-                          <button
-                            onClick={() => handleCategoryNav("boutique-work")}
-                            className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                          >
-                            Boutique Work
+                            Embroidered Cotton
                           </button>
 
+                          <span className="font-sans text-[10px] tracking-wider text-[#C5A880] font-bold uppercase mt-2">
+                            Boski
+                          </span>
                           <button
-                            onClick={() => handleCategoryNav("new-arrivals")}
+                            onClick={() => handleCategoryNav("plain-boski")}
                             className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                           >
-                            New Arrivals
+                            Plain Boski
+                          </button>
+                          <button
+                            onClick={() =>
+                              handleCategoryNav("boski-embroidered")
+                            }
+                            className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+                          >
+                            Embroidered Boski
                           </button>
 
-                          <SaleButtonContainer
-                            isSale={true}
-                            badgeClassName="bottom-[15%] -right-[50%] "
-                            containerClassName="relative inline-block w-fit mt-1 overflow-visible"
+                          <span className="font-sans text-[10px] tracking-wider text-[#C5A880] font-bold uppercase mt-2">
+                            Wash & Wear
+                          </span>
+                          <button
+                            onClick={() => handleCategoryNav("plain-wash-wear")}
+                            className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
                           >
-                            <button
-                              onClick={() => handleCategoryNav("sale-discount")}
-                              className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                            >
-                              Sale / Discount
-                            </button>
-                          </SaleButtonContainer>
+                            Plain Wash & Wear
+                          </button>
+                          <button
+                            onClick={() =>
+                              handleCategoryNav("embroidered-wash-wear")
+                            }
+                            className="text-left font-sans text-[13.5px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+                          >
+                            Embroidered Wash & Wear
+                          </button>
                         </div>
                       )}
                     </div>
@@ -1958,7 +2016,7 @@ export default function Navbar({
                           className="w-4 h-4 text-white fill-none"
                           strokeWidth={2}
                         />
-                        <span>{`Account (${customer?.firstName || clerkUser?.firstName || "Client"})`}</span>
+                        <span>{`Account (${customer?.firstName || "Client"})`}</span>
                       </button>
                     ) : (
                       <div className="flex items-center gap-3">
