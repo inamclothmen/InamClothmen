@@ -8,6 +8,11 @@
   --font-poppins: "Poppins", sans-serif;
 }
 
+html, body {
+  overflow-x: hidden;
+  width: 100%;
+}
+
 /* Keep browser's main page scrollbar styled and visible on far right */
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {

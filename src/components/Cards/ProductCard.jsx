@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useEffect } from "react";
+import React, { useState, useRef, useCallback, useEffect, memo } from "react";
 import {
   Star,
   Heart,
@@ -11,33 +11,6 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { createPortal } from "react-dom";
-
-// ─── Swipe Hint Arrow ─────────────────────────────────────────────────────────
-const SwipeHintArrow = ({ direction }) => {
-  const isRight = direction === "right";
-  return (
-    <motion.div
-      key={direction}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
-      className="flex items-center justify-center"
-    >
-      <motion.div
-        animate={{ x: isRight ? [0, 7, 0] : [0, -7, 0] }}
-        transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
-        className="flex items-center justify-center w-7 h-7 rounded-full bg-black/30 backdrop-blur-sm text-white/90 shadow-lg"
-      >
-        {isRight ? (
-          <ChevronRight className="w-4 h-4" strokeWidth={2.5} />
-        ) : (
-          <ChevronLeft className="w-4 h-4" strokeWidth={2.5} />
-        )}
-      </motion.div>
-    </motion.div>
-  );
-};
 
 // ─── Image Dots (inside image, bottom-center) ─────────────────────────────────
 const ImageDots = ({ total, current }) => {
@@ -152,7 +125,6 @@ const Lightbox = ({ images, initialIndex, productName, onClose }) => {
       }}
       onClick={onClose}
     >
-      {/* Close */}
       <button
         onClick={onClose}
         className="absolute top-4 right-4 z-20 w-9 h-9 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition-all border border-white/10 backdrop-blur-sm"
@@ -161,19 +133,16 @@ const Lightbox = ({ images, initialIndex, productName, onClose }) => {
         <X className="w-4 h-4" />
       </button>
 
-      {/* Counter */}
       {total > 1 && (
         <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/10 text-white/70 text-[11px] font-poppins tracking-widest">
           {current + 1} / {total}
         </div>
       )}
 
-      {/* ── DESKTOP LAYOUT: left thumbnails + main image ── */}
       <div
         className="hidden lg:flex items-center justify-center w-full h-full px-6 py-16 gap-5"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Left thumbnail strip (vertical) */}
         {total > 1 && (
           <div className="flex flex-col gap-2.5 overflow-y-auto max-h-[75vh] pr-1 scrollbar-none flex-shrink-0">
             {images.map((img, i) => (
@@ -200,7 +169,6 @@ const Lightbox = ({ images, initialIndex, productName, onClose }) => {
           </div>
         )}
 
-        {/* Main image */}
         <div className="relative flex items-center justify-center flex-1 h-full">
           <AnimatePresence mode="wait" custom={dir}>
             <motion.img
@@ -224,7 +192,6 @@ const Lightbox = ({ images, initialIndex, productName, onClose }) => {
             />
           </AnimatePresence>
 
-          {/* Prev / Next */}
           {total > 1 && (
             <>
               <button
@@ -248,7 +215,6 @@ const Lightbox = ({ images, initialIndex, productName, onClose }) => {
         </div>
       </div>
 
-      {/* ── MOBILE / TABLET LAYOUT ── */}
       <div
         className="flex lg:hidden flex-col items-center justify-center w-full h-full"
         onClick={(e) => e.stopPropagation()}
@@ -256,7 +222,6 @@ const Lightbox = ({ images, initialIndex, productName, onClose }) => {
         onTouchMove={handleLbTouchMove}
         onTouchEnd={handleLbTouchEnd}
       >
-        {/* Main image */}
         <div className="relative flex items-center justify-center w-full flex-1 px-14">
           <AnimatePresence mode="wait" custom={dir}>
             <motion.img
@@ -280,7 +245,6 @@ const Lightbox = ({ images, initialIndex, productName, onClose }) => {
             />
           </AnimatePresence>
 
-          {/* Prev / Next */}
           {total > 1 && (
             <>
               <button
@@ -303,7 +267,6 @@ const Lightbox = ({ images, initialIndex, productName, onClose }) => {
           )}
         </div>
 
-        {/* Bottom thumbnail strip */}
         {total > 1 && (
           <div className="flex items-center justify-center gap-2 px-4 pb-5 pt-3 overflow-x-auto flex-shrink-0">
             {images.map((img, i) => (
@@ -336,7 +299,7 @@ const Lightbox = ({ images, initialIndex, productName, onClose }) => {
 };
 
 // ─── ProductCard ───────────────────────────────────────────────────────────────
-export default function ProductCard({
+const ProductCard = memo(({
   product,
   isWishlisted,
   selectedColor,
@@ -345,7 +308,7 @@ export default function ProductCard({
   onAddToCart,
   onBuyNow,
   onToggleWishlist,
-}) {
+}) => {
   const containerRef = useRef(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [slideDirection, setSlideDirection] = useState(1);
@@ -468,7 +431,7 @@ export default function ProductCard({
             "0 24px 52px rgba(28,27,25,0.10), 0 4px 16px rgba(197,168,128,0.08)",
         }}
         onClick={() => onProductClick(product)}
-        className="group relative flex flex-col bg-white rounded-2xl border border-[#EDE8E0] hover:border-[#C5A880]/50 shadow-[0_2px_12px_rgba(28,27,25,0.05)] transition-all duration-300 ease-out cursor-pointer text-left overflow-hidden font-poppins max-w-[330px] md:max-w-[330px] w-full mx-auto"
+        className="group relative flex flex-col bg-white/90 backdrop-blur-md rounded-2xl border border-white/40 hover:border-[#C5A880]/50 shadow-[0_8px_30px_rgba(0,0,0,0.08)] transition-all duration-300 ease-out cursor-pointer text-left overflow-hidden font-poppins w-full mx-auto md:max-w-[330px]"
         title={`View details of ${product.name}`}
       >
         {/* ── IMAGE ZONE ───────────────────────────────────────────────── */}
@@ -478,8 +441,7 @@ export default function ProductCard({
           onMouseLeave={handleMouseLeave}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="relative bg-[#F7F4F0] overflow-hidden select-none"
-          style={{ aspectRatio: "3 / 3.5" }}
+          className="relative bg-[#F7F4F0] overflow-hidden select-none aspect-[4/5] md:aspect-[3/3.5]"
         >
           <AnimatePresence mode="wait" custom={slideDirection}>
             <motion.img
@@ -533,20 +495,8 @@ export default function ProductCard({
             </div>
           )}
 
-          {/* Mobile swipe hint — sits just above the dots */}
-          {totalImages > 1 && (
-            <div className="absolute bottom-8 left-0 right-0 z-[7] flex justify-center md:hidden pointer-events-none">
-              <AnimatePresence mode="wait">
-                <SwipeHintArrow
-                  key={swipeHintDirection}
-                  direction={swipeHintDirection}
-                />
-              </AnimatePresence>
-            </div>
-          )}
-
-          {/* Badges */}
-          <div className="absolute top-2.5 left-2.5 z-10 flex flex-col gap-1.5 pointer-events-none">
+          {/* Badges - Hidden on mobile per requirements */}
+          <div className="absolute top-2.5 left-2.5 z-10 hidden md:flex flex-col gap-1.5 pointer-events-none">
             {product.isBestSeller && (
               <span className="bg-[#C5A880] text-white text-[7.5px] font-poppins tracking-[0.18em] px-2.5 py-[3px] rounded-full shadow-sm font-bold uppercase">
                 BEST SELLER
@@ -582,31 +532,50 @@ export default function ProductCard({
             />
           </button>
 
-          {/* Quick View */}
+          {/* Quick View - Desktop only */}
           <button
             onClick={(e) => {
               e.stopPropagation();
               onProductClick(product);
             }}
-            className="absolute top-[40px] right-2.5 z-10 p-1.5 bg-white/95 hover:bg-white text-[#8A847A] hover:text-[#1C1B19] rounded-full border border-white/60 shadow-sm cursor-pointer opacity-0 group-hover:opacity-100 transition-all duration-300 active:scale-95"
+            className="hidden md:flex absolute top-[40px] right-2.5 z-10 p-1.5 bg-white/95 hover:bg-white text-[#8A847A] hover:text-[#1C1B19] rounded-full border border-white/60 shadow-sm cursor-pointer opacity-0 group-hover:opacity-100 transition-all duration-300 active:scale-95"
             aria-label="Quick View Details"
           >
             <Eye className="w-3 h-3" />
           </button>
+
+          {/* Mobile Cart Icon - Bottom Right */}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              if (onAddToCart) onAddToCart(product, 1, selectedColor);
+            }}
+            className="md:hidden absolute bottom-2.5 right-2.5 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-[#111111] text-white shadow-md cursor-pointer active:scale-95 transition-all"
+            aria-label="Add to cart"
+          >
+            <ShoppingCart className="w-4 h-4" />
+          </button>
         </div>
 
         {/* ── CONTENT ZONE ─────────────────────────────────────────────── */}
-        <div className="px-4 pb-4 pt-3 flex-1 flex flex-col justify-between">
-          <div>
-            <span className="text-[7.5px] font-poppins text-[#C5A880] font-bold tracking-[0.2em] uppercase block mb-1">
-              {product.category.toUpperCase()} COLLECTION
+        <div className="px-3 pb-3 pt-2 md:px-4 md:pb-4 md:pt-3 flex-1 flex flex-col justify-between">
+          <div className="flex flex-col">
+            <span className="text-[7.5px] font-poppins text-[#C5A880] font-bold tracking-[0.2em] uppercase block mb-0.5 md:mb-1 truncate w-full">
+              {product.vendor || `${product.category} COLLECTION`}
             </span>
+            
+            {/* Mobile Discount (Above title) */}
+            {discountRatio > 0 && (
+              <span className="md:hidden text-[9px] font-poppins font-bold text-red-500 tracking-wide mb-0.5">
+                {discountRatio}% OFF
+              </span>
+            )}
 
-            <h3 className="font-poppins text-[13px] md:text-[14px] text-[#1C1B19] font-semibold leading-snug line-clamp-1 mb-1.5 group-hover:text-[#C5A880] transition-colors duration-200">
+            <h3 className="font-poppins text-[11px] md:text-[14px] text-[#1C1B19] font-semibold leading-snug truncate mb-1 md:mb-1.5 group-hover:text-[#C5A880] transition-colors duration-200">
               {product.name}
             </h3>
 
-            <div className="flex items-center gap-1.5 mb-2.5 flex-wrap">
+            <div className="hidden md:flex items-center gap-1.5 mb-2.5 flex-wrap">
               <div className="flex text-amber-500">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Star
@@ -625,7 +594,7 @@ export default function ProductCard({
             </div>
 
             {product.colors && product.colors.length > 0 && (
-              <div className="flex items-center gap-1.5 mb-3 flex-wrap">
+              <div className="hidden md:flex items-center gap-1.5 mb-3 flex-wrap">
                 {product.colors.map((color) => (
                   <button
                     key={color.name}
@@ -656,8 +625,21 @@ export default function ProductCard({
           </div>
 
           {/* Price + CTA */}
-          <div className="flex flex-col pt-2.5 border-t border-[#F0EBE3] mt-auto">
-            <div className="flex flex-row items-center justify-between mb-2">
+          <div className="flex flex-col pt-1.5 md:pt-2.5 border-t border-[#F0EBE3] mt-auto min-h-[40px] md:min-h-0 justify-center">
+            {/* Mobile price layout */}
+            <div className="flex md:hidden flex-row items-center gap-1.5">
+              <span className="text-[12px] font-poppins font-bold text-[#1C1B19] leading-tight">
+                Rs. {product.price.toLocaleString()}
+              </span>
+              {product.originalPrice && (
+                <span className="text-[9.5px] font-poppins text-stone-400 line-through leading-none">
+                  Rs. {product.originalPrice.toLocaleString()}
+                </span>
+              )}
+            </div>
+
+            {/* Desktop price + CTA row */}
+            <div className="hidden md:flex flex-row items-center justify-between mb-2">
               <div className="flex flex-col">
                 {product.originalPrice && (
                   <span className="text-[9px] font-poppins text-red-400 line-through mb-0.5 leading-none">
@@ -689,7 +671,7 @@ export default function ProductCard({
                 e.stopPropagation();
                 if (onBuyNow) onBuyNow(product, 1, selectedColor);
               }}
-              className="group/btn btn-liquid btn-liquid-white py-2.5 bg-[#1C1B19] text-white rounded-md font-poppins text-[10.5px] font-extrabold tracking-[0.2em] flex items-center justify-center cursor-pointer shadow-md outline-none w-full uppercase"
+              className="hidden md:flex group/btn btn-liquid btn-liquid-white py-2.5 bg-[#1C1B19] text-white rounded-md font-poppins text-[10.5px] font-extrabold tracking-[0.2em] items-center justify-center cursor-pointer shadow-md outline-none w-full uppercase"
               title="Buy Now"
             >
               <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]">
@@ -713,4 +695,6 @@ export default function ProductCard({
       </AnimatePresence>
     </>
   );
-}
+});
+
+export default ProductCard;

@@ -370,7 +370,7 @@ export default function Catalog({
       )}
 
       <section
-        className="py-12 md:py-16 px-4 md:px-8 bg-white border-t border-[#F5EFE6]"
+        className="py-6 md:py-16 px-4 md:px-8 bg-white border-t border-[#F5EFE6]"
         id="inam-shop-section"
       >
         <div className="max-w-7xl mx-auto">
@@ -403,7 +403,7 @@ export default function Catalog({
 
             <button
               onClick={() => setShowFilters(true)}
-              className="px-6 py-3 rounded-none border border-[#1C1B19] text-[#1C1B19] bg-white hover:bg-[#1C1B19] hover:text-white text-xs font-poppins font-bold tracking-widest uppercase flex items-center gap-3 transition-colors cursor-pointer"
+              className="hidden md:flex px-6 py-3 rounded-none border border-[#1C1B19] text-[#1C1B19] bg-white hover:bg-[#1C1B19] hover:text-white text-xs font-poppins font-bold tracking-widest uppercase items-center gap-3 transition-colors cursor-pointer"
             >
               <Filter className="w-4 h-4" />
               <span>Show Filters</span>
@@ -487,7 +487,17 @@ export default function Catalog({
             )}
           </AnimatePresence>
 
+          {/* Mobile-only full-width SHOW FILTERS button */}
+          <button
+            onClick={() => setShowFilters(true)}
+            className="md:hidden w-full flex items-center justify-center gap-2.5 h-12 mb-5 bg-[#111111] text-white text-[11px] font-poppins font-bold tracking-[0.2em] uppercase cursor-pointer active:opacity-80 transition-opacity"
+          >
+            <Filter className="w-3.5 h-3.5" />
+            <span>SHOW FILTERS{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</span>
+          </button>
+
           {/* PRODUCT GRID */}
+
           {sortedAndFilteredProducts.length === 0 ? (
             <div className="w-full text-center py-24 bg-gradient-to-b from-[#FAF9F6] to-white rounded-2xl border border-stone-200 px-6 shadow-sm">
               <div className="w-16 h-16 bg-stone-50 rounded-full flex items-center justify-center mx-auto mb-5 shadow-inner border border-stone-100">
@@ -512,7 +522,7 @@ export default function Catalog({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-10">
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-3 gap-y-5 md:gap-x-6 md:gap-y-10">
               {sortedAndFilteredProducts.map((product) => {
                 const currentSelColor = getSelectedColor(product);
                 const isWishlisted =

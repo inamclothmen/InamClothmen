@@ -197,11 +197,11 @@ export default function BestSellerSection({
           })}
         </div>
 
-        {/* Horizontal Product Carousel */}
+        {/* Product Container */}
         <div className="relative w-full overflow-hidden" id="horizontal-carousel-wrapper">
           <div
             ref={carouselRef}
-            className="flex gap-6 overflow-x-auto scroll-smooth no-scrollbar select-none py-4 px-1"
+            className="md:flex md:gap-6 md:overflow-x-auto md:scroll-smooth md:no-scrollbar md:select-none py-4 px-1"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
             <AnimatePresence mode="wait">
@@ -211,7 +211,7 @@ export default function BestSellerSection({
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
                 transition={{ duration: 0.3 }}
-                className="flex gap-6"
+                className="grid grid-cols-2 gap-3 md:flex md:gap-6 w-full"
               >
                 {filteredProducts.map((product, idx) => {
                   const isWishlisted = wishlist.includes(product.id);
@@ -223,7 +223,7 @@ export default function BestSellerSection({
                       initial={{ opacity: 0, y: 15 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.4, delay: idx * 0.05 }}
-                      className="flex-shrink-0 w-[280px] sm:w-[320px]"
+                      className="w-full md:flex-shrink-0 md:w-[280px] lg:w-[320px]"
                     >
                       <ProductCard
                         product={product}

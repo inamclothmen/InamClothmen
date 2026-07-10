@@ -3,6 +3,7 @@ import { Toaster } from "react-hot-toast";
 
 // Components
 import Navbar from "./components/Navbar/Navbar";
+import MobileBottomNav from "./components/Navbar/MobileBottomNav";
 import MainContentRouter from "./components/AppRouter/MainContentRouter";
 import ToastNotification from "./components/AppShell/ToastNotification";
 import LogoutConfirmModal from "./components/AppShell/LogoutConfirmModal";
@@ -237,6 +238,16 @@ export default function App() {
       <React.Suspense fallback={null}>
         {!isCartOpen && !isLoginModalOpen && <WhatsAppButton />}
       </React.Suspense>
+
+      {/* Mobile Bottom Navigation — mobile only, no desktop impact */}
+      <MobileBottomNav
+        selectedCategory={selectedCategory}
+        onSelectCategory={handlers.handleSelectCategory}
+        onOpenCart={() => setIsCartOpen(true)}
+        onOpenSearch={() => {}}
+        cart={cart}
+        isCartOpen={isCartOpen}
+      />
 
       <React.Suspense fallback={null}>
         <LoginModal

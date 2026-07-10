@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { X, ShoppingBag, Plus, Minus, Trash2, ArrowRight, Truck, CheckCircle, MapPin, Phone, CreditCard } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
@@ -89,6 +89,18 @@ export default function CartDrawer({
     onClose();
   };
 
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.touchAction = "none";
+    } else {
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
+      document.body.style.touchAction = "";
+    }
+  }, [isOpen]);
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -108,7 +120,7 @@ export default function CartDrawer({
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "tween", duration: 0.3, ease: "easeOut" }}
-            className="bg-white w-full max-w-md h-full shadow-2xl relative z-40 flex flex-col justify-between border-l border-[#F0EAE1] font-poppins"
+            className="bg-white w-full max-w-md shadow-2xl relative z-40 flex flex-col justify-between border-l border-[#F0EAE1] font-poppins h-[calc(100dvh-72px)] md:h-[100dvh]"
           >
         
         {/* Drawer Header */}

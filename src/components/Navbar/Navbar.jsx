@@ -658,15 +658,65 @@ export default function Navbar({
   // Window size listener to auto-close responsiveness-based drawers/menus
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 1024) {
-        setIsSideDrawerOpen(false);
+      if (window.innerWidth >= 768) {
         setIsBottomSheetOpen(false);
         setIsMobileSearchOpen(false);
+      } else {
+        setIsSideDrawerOpen(false);
       }
     };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    window.addEventListener("resize", handleResize, { passive: true });
+
+    // Custom events for MobileBottomNav integration
+    const onOpenMobileMenu = () => {
+      if (window.innerWidth >= 768) setIsSideDrawerOpen(true);
+      else setIsBottomSheetOpen(true);
+    };
+    const onCloseMobileMenu = () => setIsBottomSheetOpen(false);
+    const onOpenMobileSearch = () => setIsMobileSearchOpen(true);
+    const onCloseMobileSearch = () => setIsMobileSearchOpen(false);
+
+    window.addEventListener("openMobileMenu", onOpenMobileMenu);
+    window.addEventListener("closeMobileMenu", onCloseMobileMenu);
+    window.addEventListener("openMobileSearch", onOpenMobileSearch);
+    window.addEventListener("closeMobileSearch", onCloseMobileSearch);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("openMobileMenu", onOpenMobileMenu);
+      window.removeEventListener("closeMobileMenu", onCloseMobileMenu);
+      window.removeEventListener("openMobileSearch", onOpenMobileSearch);
+      window.removeEventListener("closeMobileSearch", onCloseMobileSearch);
+    };
   }, []);
+
+  // Body scroll lock for Mobile Menu & Dispatch close event
+  useEffect(() => {
+    if (isBottomSheetOpen) {
+      document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.touchAction = "none";
+    } else {
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
+      document.body.style.touchAction = "";
+      window.dispatchEvent(new CustomEvent("mobileMenuClosed"));
+    }
+  }, [isBottomSheetOpen]);
+
+  // Body scroll lock for Mobile Search
+  useEffect(() => {
+    if (isMobileSearchOpen) {
+      document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.touchAction = "none";
+    } else {
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
+      document.body.style.touchAction = "";
+      window.dispatchEvent(new CustomEvent("mobileSearchClosed"));
+    }
+  }, [isMobileSearchOpen]);
 
   // Auto focus and ESC key logic for mobile search
   useEffect(() => {
@@ -2074,34 +2124,38 @@ export default function Navbar({
         )}
       </AnimatePresence>
 
-      {/* 5. MOBILE SEARCH BOTTOM SHEET */}
+      {/* 5. MOBILE SEARCH OVERLAY (Top Slide-Down) */}
       <AnimatePresence>
         {isMobileSearchOpen && (
-          <div className="fixed inset-0 z-[100] lg:hidden flex flex-col justify-end">
-            {/* Backdrop */}
+          <div className="fixed inset-0 z-[150] lg:hidden flex flex-col justify-start">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
               className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-              onClick={() => setIsMobileSearchOpen(false)}
+              onClick={() => {
+                setIsMobileSearchOpen(false);
+                window.dispatchEvent(new CustomEvent("mobileSearchClosed"));
+              }}
             />
 
-            {/* Bottom Sheet Panel */}
             <motion.div
-              initial={{ y: "100%" }}
+              initial={{ y: "-100%" }}
               animate={{ y: "0%" }}
-              exit={{ y: "100%" }}
+              exit={{ y: "-100%" }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="relative w-full bg-[#FAF9F6] rounded-t-3xl shadow-2xl flex flex-col overflow-hidden max-h-[85vh]"
+              className="relative w-full h-[100vh] bg-[#FAF9F6] flex flex-col overflow-hidden"
             >
-              <div className="w-full flex items-center justify-between p-5 border-b border-stone-200">
+              <div className="w-full flex items-center justify-between p-5 border-b border-stone-200 bg-white">
                 <span className="font-poppins text-sm font-bold tracking-wider uppercase text-stone-900">
                   Search
                 </span>
                 <button
-                  onClick={() => setIsMobileSearchOpen(false)}
+                  onClick={() => {
+                    setIsMobileSearchOpen(false);
+                    window.dispatchEvent(new CustomEvent("mobileSearchClosed"));
+                  }}
                   className="p-2 text-stone-400 hover:text-stone-900 transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
