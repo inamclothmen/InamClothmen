@@ -287,14 +287,14 @@ export default function Footer({ onSelectCategory }) {
       </div>
 
       {/* Socially Connect Credit */}
-      <div className="max-w-7xl mx-auto px-4 md:px-8 mt-6 pt-4 border-t border-[#EAEAEA]/20 text-center pb-8 md:pb-4">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 mt-6 pt-4 border-t border-[#EAEAEA]/20 text-center pb-[90px] md:pb-4">
         <p className="text-[12px] md:text-[13px] font-sans text-stone-500">
           Developed by{" "}
           <a
             href="https://sociallyconnect.in/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#1F7A4D] font-semibold hover:underline"
+            className="text-[#BFA580] font-semibold hover:underline"
           >
             Socially Connect
           </a>

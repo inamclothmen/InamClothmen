@@ -22,6 +22,7 @@ import {
 import Footer from "./Footer/Footer";
 import { motion, AnimatePresence } from "motion/react";
 import ReviewList from "./Reviews/ReviewList";
+import ProductCard from "./Cards/ProductCard";
 import { useProducts } from "../hooks/useProducts";
 import { getCollectionByHandle } from "../services/collections";
 
@@ -879,18 +880,13 @@ export default function ProductDetailPage({
 
             {/* CAROUSEL CONTAINER */}
             <div className="relative group/slider">
-              {/* SLIDER TRACK */}
+              {/* SLIDER / GRID TRACK */}
               <div
                 ref={sliderRef}
-                className="flex gap-[20px] overflow-x-auto pb-6 pt-3 px-1 snap-x snap-mandatory scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+                className="grid grid-cols-2 gap-3 md:flex md:gap-[20px] md:overflow-x-auto pb-6 pt-3 px-1 snap-x snap-mandatory scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
               >
                 {relatedProducts.map((p, index) => {
-                  const discount =
-                    p.originalPrice && p.originalPrice > p.price
-                      ? Math.round(
-                          ((p.originalPrice - p.price) / p.originalPrice) * 100,
-                        )
-                      : 0;
+                  const isWishlisted = wishlist.includes(p.id);
                   return (
                     <motion.div
                       key={p.id}
@@ -902,69 +898,23 @@ export default function ProductDetailPage({
                         delay: index * 0.08,
                         ease: "easeOut",
                       }}
-                      whileHover={{
-                        y: -10,
-                        scale: 1.03,
-                        transition: { duration: 0.25, ease: "easeOut" },
-                      }}
-                      onClick={() => {
-                        onSelectProduct({
-                          ...p,
-                          _collectionHandle: collectionHandle,
-                        });
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                      }}
-                      className="group/card relative flex flex-col bg-white rounded-[20px] shadow-sm hover:shadow-xl border border-[#F0EAE1] p-3 transition-all duration-300 cursor-pointer snap-start shrink-0 w-[calc(50%-10px)] sm:w-[calc(33.333%-14px)] lg:w-[calc(25%-15px)] xl:w-[270px] xl:min-w-[270px] xl:max-w-[280px] min-h-[420px] xl:h-[450px]"
+                      className="w-full snap-start shrink-0 md:w-[calc(33.333%-14px)] lg:w-[calc(25%-15px)] xl:w-[270px] xl:min-w-[270px] xl:max-w-[280px]"
                     >
-                      {/* Image container 4:5 */}
-                      <div className="relative aspect-[4/5] bg-[#FAF8F5] rounded-[16px] overflow-hidden mb-3.5 shrink-0">
-                        <img
-                          src={p.image}
-                          alt={p.name}
-                          className="w-full h-full object-cover object-top transition-transform duration-700 group-hover/card:scale-105"
-                          referrerPolicy="no-referrer"
-                        />
-                        {discount > 0 && (
-                          <span className="absolute top-3 left-3 bg-[#1C1B19] text-white text-[9px] font-poppins tracking-widest px-2.5 py-1 font-bold uppercase rounded-full shadow-md">
-                            {discount}% OFF
-                          </span>
-                        )}
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onSelectProduct({
-                              ...p,
-                              _collectionHandle: collectionHandle,
-                            });
-                          }}
-                          className="absolute bottom-3 right-3 bg-white/95 hover:bg-[#1C1B19] hover:text-white text-[#1C1B19] p-2.5 rounded-full shadow-md opacity-0 group-hover/card:opacity-100 transition-all duration-300 flex items-center justify-center cursor-pointer"
-                          aria-label="Quick View"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                      </div>
-
-                      {/* Card Info */}
-                      <div className="flex flex-col flex-1 justify-between">
-                        <div>
-                          <span className="text-[9px] font-poppins text-[#C5A880] tracking-widest font-extrabold uppercase mb-1 block">
-                            {p.category}
-                          </span>
-                          <h4 className="font-poppins text-xs md:text-sm text-[#1C1B19] font-bold line-clamp-2 group-hover/card:text-[#C5A880] transition-colors leading-snug mb-2">
-                            {p.name}
-                          </h4>
-                        </div>
-                        <div className="flex items-center gap-2 mt-auto pt-1">
-                          <span className="text-xs md:text-sm font-poppins font-black text-[#1C1B19]">
-                            Rs. {p.price.toLocaleString()}
-                          </span>
-                          {p.originalPrice && p.originalPrice > p.price && (
-                            <span className="line-through text-[#8A847A] text-xs font-normal">
-                              Rs. {p.originalPrice.toLocaleString()}
-                            </span>
-                          )}
-                        </div>
-                      </div>
+                      <ProductCard
+                        product={p}
+                        isWishlisted={isWishlisted}
+                        selectedColor={p.colors?.[0]}
+                        onProductClick={(clickedProduct) => {
+                          onSelectProduct({
+                            ...clickedProduct,
+                            _collectionHandle: collectionHandle,
+                          });
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        onAddToCart={onAddToCart}
+                        onBuyNow={onBuyNow}
+                        onToggleWishlist={onToggleWishlist}
+                      />
                     </motion.div>
                   );
                 })}
