@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import SEO from "../SEO";
 import HomeHeroSection from "./HomeHeroSection";
 import CategoryShowcaseGrid from "./CategoryShowcaseGrid";
 import FeaturedProduct from "./FeaturedProduct";
@@ -27,6 +28,12 @@ export default function HomePage({
 
   return (
     <div className="flex flex-col w-full" id="homepage-content-coordinator">
+      <SEO 
+        title="INAM Cloth Mens" 
+        description="Shop Premium Mens Clothing and Unstitched Fabric from Inam Cloth Men. Luxury fabrics with nationwide delivery."
+        url="/"
+        type="website"
+      />
       <div className="w-full flex flex-col" id="homepage-main-slices">
         {/* Section 1: Hero Campaign Banners Board */}
         <HomeHeroSection onSelectCategory={onSelectCategory} />

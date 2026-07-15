@@ -8,6 +8,7 @@ const ProductCardAny = ProductCard as any;
 import FilterDrawer from "./FilterDrawer";
 import FAQSection from "./FAQSection";
 import { useCollections } from "../hooks/useCollections";
+import SEO from "./SEO";
 import { collectionConfig } from "../config/collectionConfig";
 import { useCollectionImagesStore } from "../store/useCollectionImagesStore";
 import { CatalogSkeleton } from "./Skeletons";
@@ -296,6 +297,14 @@ export default function Catalog({
       className="flex flex-col w-full"
       id={`collection-page-${selectedCategory}`}
     >
+      <SEO 
+        title={currentHero.title}
+        description={currentHero.desc}
+        image={currentHero.image}
+        url={`/collections/${activeCatHandle}`}
+        type="website"
+        collection={collection}
+      />
       {/* 1. HERO BANNER */}
       {!(searchTerm && searchTerm.trim() !== "") && (
         <motion.div

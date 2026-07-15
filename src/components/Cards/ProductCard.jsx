@@ -459,6 +459,10 @@ const ProductCard = memo(({
               className="absolute inset-0 w-full h-full object-cover object-top scale-100 group-hover:scale-[1.04] transition-transform duration-[900ms] ease-out"
               draggable={false}
               onClick={handleImageClick}
+              loading="lazy"
+              decoding="async"
+              width="400"
+              height="500"
             />
           </AnimatePresence>
 

@@ -12,7 +12,19 @@ export default function SEO({
   isFAQ = false
 }) {
   const siteUrl = 'https://inamclothmen.com';
-  const canonicalUrl = url ? `${siteUrl}${url.split('?')[0]}` : siteUrl; // Strip query params for canonical
+  
+  // Strip marketing and tracking parameters to prevent duplicate indexing
+  let canonicalUrl = url ? `${siteUrl}${url}` : siteUrl;
+  try {
+    const parsedUrl = new URL(canonicalUrl);
+    const paramsToStrip = ['utm_source', 'utm_medium', 'utm_campaign', 'fbclid', 'gclid', 'sort', 'page'];
+    paramsToStrip.forEach(param => parsedUrl.searchParams.delete(param));
+    canonicalUrl = parsedUrl.toString();
+  } catch(e) {
+    // fallback if URL parsing fails
+    canonicalUrl = url ? `${siteUrl}${url.split('?')[0]}` : siteUrl;
+  }
+
   const defaultDesc = "Shop Premium Mens Clothing and Unstitched Fabric from Inam Cloth Men. Luxury fabrics with nationwide delivery.";
   
   const finalTitle = title ? `${title} | Inam Cloth Men` : "INAM Cloth Mens | Premium Men's Clothing | Heritage Suiting";
@@ -120,17 +132,17 @@ export default function SEO({
       <meta property="og:type" content={type} />
       <meta property="og:title" content={finalTitle} />
       <meta property="og:description" content={finalDesc} />
-      <meta property="og:image" content={finalImage} />
       <meta property="og:url" content={canonicalUrl} />
-      <meta property="og:site_name" content="Inam Cloth Men" />
-
-      {/* Twitter */}
+      <meta property="og:image" content={finalImage} />
+      <meta property="og:type" content={type} />
+      
+      {/* Twitter Cards */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={finalTitle} />
       <meta name="twitter:description" content={finalDesc} />
       <meta name="twitter:image" content={finalImage} />
 
-      {/* JSON-LD Structured Data */}
+      {/* JSON-LD Schema */}
       <script type="application/ld+json">
         {JSON.stringify(baseSchema)}
       </script>

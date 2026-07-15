@@ -19,6 +19,7 @@ import {
   useSpring,
 } from "motion/react";
 import InamLogo from "../InamLogo";
+import saleBadgeImg from "../../assets/images/sale_Badge_result.webp";
 import { useProducts } from "../../hooks/useProducts";
 import { useSupabaseAuth } from "../../hooks/useSupabaseAuth";
 
@@ -431,7 +432,7 @@ const SaleBadge = ({
       className={`absolute ${className} z-30 cursor-pointer pointer-events-auto`}
     >
       <motion.img
-        src="src\assets\images\sale_Badge_result.webp"
+        src={saleBadgeImg}
         alt="Sale Badge"
         draggable={false}
         className={`${sizeClassName} h-auto select-none`}
