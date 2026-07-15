@@ -1,5 +1,5 @@
 import { shopifyFetch } from "../lib/shopifyClient";
-import { GET_COLLECTION_BY_HANDLE } from "../lib/graphql";
+import { GET_COLLECTION_BY_HANDLE, GET_COLLECTION_IMAGES } from "../lib/graphql";
 import { transformShopifyProduct } from "./products";
 
 export const getCollectionByHandle = async (handle, first = 250) => {
@@ -42,4 +42,23 @@ export const getCollectionByHandle = async (handle, first = 250) => {
       return { ...p, _collectionHandle: standardizedHandle };
     }) || []
   };
+};
+
+export const getCollectionImages = async (first = 10) => {
+  const data = await shopifyFetch({
+    query: GET_COLLECTION_IMAGES,
+    variables: { first }
+  });
+
+  if (!data?.collections?.edges) return [];
+
+  const mappedCollections = data.collections.edges.map(edge => ({
+    id: edge.node.id,
+    title: edge.node.title,
+    handle: edge.node.handle,
+    imageUrl: edge.node.image?.url || null,
+    altText: edge.node.image?.altText || null
+  }));
+
+  return mappedCollections;
 };

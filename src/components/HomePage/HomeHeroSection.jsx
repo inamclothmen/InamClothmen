@@ -3,52 +3,49 @@ import { motion, AnimatePresence } from "motion/react";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import gsap from "gsap";
 
-import imgWhite from "../../assets/images/Banners/White_Collection_Home_result.webp";
-import imgNewArrivals from "../../assets/images/Banners/New_Arrivals_result.webp";
-import imgAllSeasons from "../../assets/images/Banners/All_Seasons_Fabrics_result.webp";
-import imgIhrams from "../../assets/images/Banners/Ihrams_Banner_result.webp";
-
 const wrap = (min, max, v) => {
   const rangeSize = max - min;
   return ((((v - min) % rangeSize) + rangeSize) % rangeSize) + min;
 };
 
-const banners = [
+import { useCollectionImagesStore } from "../../store/useCollectionImagesStore";
+
+const baseBanners = [
   {
     id: "col_white",
-    image: imgWhite,
     tagline: null,
     main: "WHITE",
     sub: "COLLECTION",
     cta: "Explore Collection",
     categoryId: "white-collection",
+    fallbackImage: "https://cdn.shopify.com/s/files/1/0982/9436/6578/files/White_Collection_Home_result.webp?v=1781522285"
   },
   {
     id: "col_new",
-    image: imgNewArrivals,
     tagline: null,
     main: "NEW ARRIVALS",
     sub: "PURE COTTON LUXURY",
     cta: "Shop Now",
     categoryId: "new-arrivals",
+    fallbackImage: "https://cdn.shopify.com/s/files/1/0982/9436/6578/files/New_Arrivals_result_b9698a8c-d6ab-459f-9c97-0d79f1c1a6e2.webp?v=1781523750"
   },
   {
     id: "all_season_fabrics",
-    image: imgAllSeasons,
     tagline: "FINE COTTONS, WASH & WEAR AND TRADITIONAL FABRICS",
     main: "ALL SEASON FABRICS",
     sub: "COLLECTION",
     cta: "View Collection",
     categoryId: "all-season-fabrics",
+    fallbackImage: "https://cdn.shopify.com/s/files/1/0982/9436/6578/collections/All_Seasons_Fabrics_result.webp?v=1784108866"
   },
   {
     id: "ihrams",
-    image: imgIhrams,
     tagline: null,
     main: "IHRAMS",
     sub: "COLLECTION",
     cta: "Explore Ihrams",
     categoryId: "ihrams",
+    fallbackImage: "https://cdn.shopify.com/s/files/1/0982/9436/6578/collections/Ihrams_Banner_result.webp?v=1781525293"
   },
 ];
 
@@ -105,6 +102,16 @@ export default function HomeHeroSection({ onSelectCategory }) {
   const [[page, direction], setPage] = useState([0, 0]);
   const [isHovered, setIsHovered] = useState(false);
   const containerRef = useRef(null);
+
+  const { collections, getCollectionByHandle } = useCollectionImagesStore();
+
+  const banners = baseBanners.map(banner => {
+    const shopifyImg = getCollectionByHandle(banner.categoryId)?.imageUrl;
+    return {
+      ...banner,
+      image: shopifyImg || banner.fallbackImage
+    };
+  });
   const isFirstLoad = useRef(true);
 
   const bannerIndex = wrap(0, banners.length, page);
@@ -237,6 +244,8 @@ export default function HomeHeroSection({ onSelectCategory }) {
             variants={imageVariants}
             src={banners[bannerIndex].image}
             alt={banners[bannerIndex].main}
+            loading={bannerIndex === 0 ? "eager" : "lazy"}
+            fetchPriority={bannerIndex === 0 ? "high" : "auto"}
             className="hero-bg-img absolute inset-0 w-full h-full object-cover object-center will-change-transform"
           />
 

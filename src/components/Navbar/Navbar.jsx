@@ -431,7 +431,7 @@ const SaleBadge = ({
       className={`absolute ${className} z-30 cursor-pointer pointer-events-auto`}
     >
       <motion.img
-        src="/images/banners/sale_Badge_result.webp"
+        src="src\assets\images\sale_Badge_result.webp"
         alt="Sale Badge"
         draggable={false}
         className={`${sizeClassName} h-auto select-none`}

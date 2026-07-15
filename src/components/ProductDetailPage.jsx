@@ -25,7 +25,6 @@ import ReviewList from "./Reviews/ReviewList";
 import ProductCard from "./Cards/ProductCard";
 import { useProducts } from "../hooks/useProducts";
 import { getCollectionByHandle } from "../services/collections";
-import SEO from "./SEO";
 
 export default function ProductDetailPage({
   product,
@@ -273,7 +272,6 @@ export default function ProductDetailPage({
       className="w-full bg-[#FAF9F6] text-[#1C1B19] font-sans antialiased text-left"
       id="product-detail-page-coordinator"
     >
-      <SEO product={product} url={window.location.href} type="product" />
       {/* Top Navigation Bar (Breadcrumbs & Prev/Next) */}
       <div className="max-w-[1400px] mx-auto px-4 md:px-10 py-3 md:py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Breadcrumbs */}

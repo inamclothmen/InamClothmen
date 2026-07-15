@@ -9,8 +9,8 @@ import FilterDrawer from "./FilterDrawer";
 import FAQSection from "./FAQSection";
 import { useCollections } from "../hooks/useCollections";
 import { collectionConfig } from "../config/collectionConfig";
+import { useCollectionImagesStore } from "../store/useCollectionImagesStore";
 import { CatalogSkeleton } from "./Skeletons";
-import SEO from "./SEO";
 
 const STITCHED_COLLECTION_ITEMS = [
   {
@@ -265,6 +265,9 @@ export default function Catalog({
   const activeCatHandle = selectedCategory === "all-season-fabric" ? "all-season-fabrics" : selectedCategory;
   const configHero = collectionConfig[activeCatHandle];
 
+  const { getCollectionByHandle } = useCollectionImagesStore();
+  const shopifyImage = getCollectionByHandle(activeCatHandle)?.imageUrl;
+
   const currentHero = {
     title: configHero?.title || collection?.title || "Collection",
     desc:
@@ -272,7 +275,7 @@ export default function Catalog({
       collection?.description ||
       "Explore our premium menswear fabrics.",
     image:
-      configHero?.bannerImage ||
+      shopifyImage ||
       collection?.image ||
       "/images/narkins_hero_cotton_1781159750545.png",
   };
@@ -293,14 +296,6 @@ export default function Catalog({
       className="flex flex-col w-full"
       id={`collection-page-${selectedCategory}`}
     >
-      <SEO 
-        collection={{ name: currentHero.title }} 
-        title={`${currentHero.title}`} 
-        description={currentHero.desc} 
-        image={currentHero.image}
-        url={window.location.href}
-        type="website"
-      />
       {/* 1. HERO BANNER */}
       {!(searchTerm && searchTerm.trim() !== "") && (
         <motion.div

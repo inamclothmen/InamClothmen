@@ -40,7 +40,21 @@ import { useLogoutFlow } from "./hooks/useLogoutFlow";
 import { useModals } from "./hooks/useModals";
 import { useAppHandlers } from "./utils/appHandlers";
 
+import { useCollectionImagesStore } from "./store/useCollectionImagesStore";
+import { getCollectionImages } from "./services/collections";
+
 export default function App() {
+  const { collections, setCollections } = useCollectionImagesStore();
+
+  useEffect(() => {
+    async function loadCollectionImages() {
+      if (collections.length === 0) {
+        const images = await getCollectionImages(10);
+        setCollections(images);
+      }
+    }
+    loadCollectionImages();
+  }, [collections.length, setCollections]);
   const { products } = useProducts();
   const {
     customer,

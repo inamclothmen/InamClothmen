@@ -99,6 +99,24 @@ export const GET_PRODUCT_BY_HANDLE = `
   ${PRODUCT_FRAGMENT}
 `;
 
+export const GET_COLLECTION_IMAGES = `
+  query getCollectionImages($first: Int = 10) {
+    collections(first: $first) {
+      edges {
+        node {
+          id
+          title
+          handle
+          image {
+            url
+            altText
+          }
+        }
+      }
+    }
+  }
+`;
+
 export const GET_COLLECTION_BY_HANDLE = `
   query getCollectionByHandle($handle: String!, $first: Int = 250, $after: String) {
     collection(handle: $handle) {

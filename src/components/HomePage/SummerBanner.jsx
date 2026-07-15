@@ -23,7 +23,13 @@ export default function SummerBanner({ onSelectCategory }) {
       tl.to(containerRef.current, { opacity: 1, duration: 0.3 })
         .to(
           img,
-          { scale: 1, opacity: 1, filter: "blur(0px)", duration: 1.4, ease: "power4.out" },
+          {
+            scale: 1,
+            opacity: 1,
+            filter: "blur(0px)",
+            duration: 1.4,
+            ease: "power4.out",
+          },
           "-=0.2",
         )
         .to(tagline, { y: 0, opacity: 1, duration: 0.8 }, "-=0.9")

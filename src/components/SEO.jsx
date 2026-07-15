@@ -12,22 +12,10 @@ export default function SEO({
   isFAQ = false
 }) {
   const siteUrl = 'https://inamclothmen.com';
+  const canonicalUrl = url ? `${siteUrl}${url.split('?')[0]}` : siteUrl; // Strip query params for canonical
+  const defaultDesc = "Shop Premium Mens Clothing and Unstitched Fabric from Inam Cloth Men. Luxury fabrics with nationwide delivery.";
   
-  // Clean canonical URL by removing tracking and sorting params
-  let canonicalUrl = siteUrl;
-  if (url) {
-    try {
-      const urlObj = new URL(url.startsWith('http') ? url : `${siteUrl}${url}`);
-      const paramsToRemove = ['utm_source', 'utm_medium', 'utm_campaign', 'fbclid', 'gclid', 'sort', 'filter', 'page'];
-      paramsToRemove.forEach(param => urlObj.searchParams.delete(param));
-      canonicalUrl = urlObj.toString();
-    } catch (e) {
-      canonicalUrl = url ? `${siteUrl}${url.split('?')[0]}` : siteUrl;
-    }
-  }
-
-  const defaultDesc = "Premium Islamic products, watches, attars, prayer essentials and luxury collections from Inam Cloth Men.";
-  const finalTitle = title ? `${title} | Inam Cloth Men` : "Inam Cloth Men | Inspired By Faith. Crafted With Excellence.";
+  const finalTitle = title ? `${title} | Inam Cloth Men` : "INAM Cloth Mens | Premium Men's Clothing | Heritage Suiting";
   const finalDesc = description || defaultDesc;
   const finalImage = image || `${siteUrl}/assets/inam_logo.png`;
 
