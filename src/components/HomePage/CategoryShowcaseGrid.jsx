@@ -66,9 +66,7 @@ export default function CategoryShowcaseGrid({ onSelectCategory }) {
         } else {
           setHomeProducts([]);
         }
-      } catch (err) {
-        console.error("Failed to fetch home-page collection:", err);
-      } finally {
+      } catch (err) {      } finally {
         setLoading(false);
       }
     };

@@ -21,13 +21,7 @@ export const useCollections = (categoryKey) => {
           });
         } else {
           // Use exact Shopify collection handle from URL directly
-          const handle = categoryKey;
-          
-          console.log("----------------------------------------");
-          console.log("URL pathname:", window.location.pathname);
-          console.log("URL Handle:", handle);
-          console.log("Shopify Collection Handle Requested:", handle);
-
+          const handle = categoryKey;
           let data = await getCollectionByHandle(handle);
           
           const stitchedHandles = ["stitched", "kurta-pajama", "kurta-shalwar", "waistcoat"];
@@ -46,16 +40,7 @@ export const useCollections = (categoryKey) => {
             };
           }
 
-          if (data) {
-            console.log("Collection found/not found: FOUND");
-            console.log("Collection Title Returned:", data.title);
-            console.log("Product count returned:", data.products?.length || 0);
-          } else {
-            console.log("Collection found/not found: NOT FOUND");
-            console.log("Product count returned: 0");
-          }
-          console.log("----------------------------------------");
-          
+          if (data) {          } else {          }          
           setCollection(data);
         }
       } catch (err) {

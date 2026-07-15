@@ -29,7 +29,6 @@ export const useCart = (customerId = null) => {
         localStorage.setItem(cartKey, newCart.id);
         setCart(newCart);
       } catch (err) {
-        console.error("Cart initialization failed:", err);
       } finally {
         setLoading(false);
       }
@@ -50,7 +49,6 @@ export const useCart = (customerId = null) => {
       const updatedCart = await addToCart(cartId, variantId, quantity);
       setCart(updatedCart);
     } catch (err) {
-      console.error("Failed to add to cart:", err);
       throw err;
     } finally {
       setLoading(false);
@@ -75,7 +73,6 @@ export const useCart = (customerId = null) => {
         setCart(updatedCart);
       }
     } catch (err) {
-      console.error("Failed to update cart quantity:", err);
     } finally {
       setLoading(false);
     }
@@ -92,7 +89,6 @@ export const useCart = (customerId = null) => {
       const updatedCart = await removeCartLine(cartId, line.id);
       setCart(updatedCart);
     } catch (err) {
-      console.error("Failed to remove cart line:", err);
     } finally {
       setLoading(false);
     }
@@ -107,7 +103,6 @@ export const useCart = (customerId = null) => {
       localStorage.setItem(cartKey, newCart.id);
       setCart(newCart);
     } catch (err) {
-      console.error("Failed to clear cart:", err);
     } finally {
       setLoading(false);
     }
@@ -120,7 +115,6 @@ export const useCart = (customerId = null) => {
         setCart(updatedCart);
       }
     } catch (err) {
-      console.error("Failed to attach customer identity to cart:", err);
     }
   };
 

@@ -136,7 +136,6 @@ export default function CheckoutPage() {
         }, 1200);
       }
     } catch (err) {
-      console.error("Checkout failed:", err);
       alert("Checkout failed: " + err.message);
       setLoading(false);
     }

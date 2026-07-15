@@ -25,6 +25,7 @@ import ReviewList from "./Reviews/ReviewList";
 import ProductCard from "./Cards/ProductCard";
 import { useProducts } from "../hooks/useProducts";
 import { getCollectionByHandle } from "../services/collections";
+import SEO from "./SEO";
 
 export default function ProductDetailPage({
   product,
@@ -85,9 +86,7 @@ export default function ProductDetailPage({
         .filter(Boolean)
         .slice(0, 4);
       setRecentlyViewed(recent);
-    } catch (e) {
-      console.error(e);
-    }
+    } catch (e) {    }
   }, [product]);
 
   const imagesList = product.images || [product.image];
@@ -175,34 +174,14 @@ export default function ProductDetailPage({
 
   useEffect(() => {
     let isMounted = true;
-    const fetchRelatedFromCollection = async () => {
-      console.log("CURRENT PRODUCT:", product);
-      console.log("PRODUCT HANDLE:", product?.handle);
-      console.log("PRODUCT COLLECTION HANDLE:", product?._collectionHandle);
-      console.log("FETCH COLLECTION:", collectionHandle);
-
+    const fetchRelatedFromCollection = async () => {
       if (collectionHandle) {
         try {
-          const collData = await getCollectionByHandle(collectionHandle, 50);
-          console.log("SHOPIFY COLLECTION RESPONSE:", collData);
-          console.log(
-            "COLLECTION PRODUCTS:",
-            collData?.products?.map(p => ({
-              id: p.id,
-              title: p.name,
-              handle: p.handle
-            }))
-          );
-          if (isMounted && collData?.products) {
+          const collData = await getCollectionByHandle(collectionHandle, 50);          if (isMounted && collData?.products) {
             setCollectionProducts(collData.products);
             setCollectionTitle(collData.title || collectionHandle);
           }
-        } catch (err) {
-          console.warn(
-            "[Debug - RelatedProducts] Failed to fetch collection:",
-            err,
-          );
-        }
+        } catch (err) {        }
       } else {
         if (isMounted) {
           setCollectionProducts([]);
@@ -227,17 +206,7 @@ export default function ProductDetailPage({
       idx === self.findIndex((o) => o.id === p.id),
   );
 
-  const relatedProducts = combinedCandidates.slice(0, 15);
-
-  console.log(
-    "FINAL RELATED PRODUCTS:",
-    relatedProducts.map(p => ({
-      id: p.id,
-      title: p.name,
-      handle: p.handle
-    }))
-  );
-
+  const relatedProducts = combinedCandidates.slice(0, 15);
   const scrollSlider = (direction) => {
     if (sliderRef.current) {
       const { scrollLeft, clientWidth } = sliderRef.current;
@@ -252,13 +221,7 @@ export default function ProductDetailPage({
     }
   };
 
-  useEffect(() => {
-    console.log(
-      product,
-      collectionTitle || collectionHandle,
-      relatedProducts.length,
-    );
-  }, [product, collectionTitle, collectionHandle, relatedProducts.length]);
+  useEffect(() => {  }, [product, collectionTitle, collectionHandle, relatedProducts.length]);
 
   // Get breadcrumbs based on product category
   const getBreadcrumbs = (prod) => {
@@ -310,6 +273,7 @@ export default function ProductDetailPage({
       className="w-full bg-[#FAF9F6] text-[#1C1B19] font-sans antialiased text-left"
       id="product-detail-page-coordinator"
     >
+      <SEO product={product} url={window.location.href} type="product" />
       {/* Top Navigation Bar (Breadcrumbs & Prev/Next) */}
       <div className="max-w-[1400px] mx-auto px-4 md:px-10 py-3 md:py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Breadcrumbs */}

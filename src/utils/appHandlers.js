@@ -105,11 +105,6 @@ export const useAppHandlers = ({
       const parsedQty = parseInt(quantity, 10);
       const validQty = (!isNaN(parsedQty) && parsedQty > 0) ? parsedQty : 1;
 
-      console.log("=== BUY NOW DEBUG ===");
-      console.log("Product:", product);
-      console.log("Selected Size:", size);
-      console.log("Selected Color:", color);
-
       let variantId = product.variantId || product.variants?.[0]?.id;
       let selectedVariantObj = product.variants?.[0] || null;
 
@@ -145,10 +140,7 @@ export const useAppHandlers = ({
         }
       }
 
-      console.log("Resolved Variant ID:", variantId);
-
       if (!variantId) {
-        console.error("Variant ID resolution failed.");
         triggerToast(`Variant not available for selected options.`);
         return;
       }
@@ -180,7 +172,6 @@ export const useAppHandlers = ({
 
       handleSelectCategory("checkout");
     } catch(err) {
-      console.error("Buy Now Error Trace:", err);
       triggerToast(err.message || "Failed to process buy now.");
     }
   };

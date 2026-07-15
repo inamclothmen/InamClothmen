@@ -4,7 +4,6 @@ import { transformShopifyProduct } from "./products";
 
 export const getCollectionByHandle = async (handle, first = 250) => {
   const lookupHandle = handle === "all-season-fabric" ? "all-season-fabrics" : handle;
-  console.log("GraphQL Query:", GET_COLLECTION_BY_HANDLE);
   let data = await shopifyFetch({
     query: GET_COLLECTION_BY_HANDLE,
     variables: { handle: lookupHandle, first }

@@ -28,9 +28,6 @@ export function useSupabaseAuth() {
 
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log("[Supabase Auth Event]:", event);
-      console.log("Current Session:", session);
-      console.log("Current User:", session?.user ?? null);
       
       setSession(session);
       setUser(session?.user ?? null);
@@ -59,7 +56,6 @@ export function useSupabaseAuth() {
         setIsAdmin(false);
       }
     } catch (err) {
-      console.error("[Supabase Auth] Failed to check admin status:", err);
       setIsAdmin(false);
     }
   };

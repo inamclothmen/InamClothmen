@@ -50,8 +50,6 @@ export const createCart = async (buyerIdentityData = null, lines = null) => {
     input.lines = lines;
   }
   
-  console.log("Cart Create Input:", input);
-  
   const data = await shopifyFetch({
     query: CREATE_CART,
     variables: { input }
@@ -71,12 +69,10 @@ export const updateCartBuyerIdentity = async (cartId, buyerIdentityData, isRetry
     : (buyerIdentityData?.customerAccessToken || localStorage.getItem("inam_shopify_customer_token"));
 
   if (!token || token === "undefined" || token === "null" || token === "[object Object]") {
-    console.warn("Missing Shopify token");
     return null;
   }
 
   if (globalCartMutationLock && !isRetry) {
-    console.warn("Cart mutation already running, returning immediately.");
     return null;
   }
 
@@ -100,13 +96,10 @@ export const updateCartBuyerIdentity = async (cartId, buyerIdentityData, isRetry
       const errorMsg = errors[0]?.message || "";
       if (!isRetry && (errorMsg.toLowerCase().includes("conflicted") || errorMsg.toLowerCase().includes("cart conflicted"))) {
         globalCartMutationLock = false;
-        console.warn("The cart conflicted with another request. Retrying once after 1000ms...");
         await new Promise(r => setTimeout(r, 1000));
         return await updateCartBuyerIdentity(cartId, buyerIdentityData, true);
       }
-      console.error("Cart buyer identity update errors:", errors);
     } else if (data?.cartBuyerIdentityUpdate?.cart) {
-      console.log("[Cart Identity Updated]");
     }
     return transformShopifyCart(data?.cartBuyerIdentityUpdate?.cart);
   } finally {

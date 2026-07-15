@@ -109,9 +109,7 @@ export default function BestSellerSection({
           stitched,
           ihrams
         });
-      } catch (err) {
-        console.error("Failed to fetch Best Sellers collections:", err);
-      } finally {
+      } catch (err) {      } finally {
         setLoading(false);
       }
     };

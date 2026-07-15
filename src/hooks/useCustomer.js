@@ -18,14 +18,12 @@ export const useCustomer = () => {
 
   const fetchCustomerProfile = async (token) => {
     if (!token || typeof token !== "string" || token.trim() === "" || token === "undefined" || token === "null" || token === "[object Object]") {
-      console.warn("Missing Shopify token");
       setLoading(false);
       return;
     }
     try {
       const data = await getCustomer(token);
       if (data) {
-        console.log("[Customer Profile Loaded]");
         const avatarUrl = localStorage.getItem(`inam_avatar_${data.id}`);
         if (avatarUrl) {
           data.profilePicture = avatarUrl;
@@ -71,7 +69,7 @@ export const useCustomer = () => {
           }
           try {
             await updateCartBuyerIdentity(cartId, identityData);
-          } catch(e) { console.error("Failed to restore cart identity", e); }
+          } catch(e) { }
         }
 
       } else {
@@ -80,7 +78,6 @@ export const useCustomer = () => {
         setCustomer(null);
       }
     } catch (err) {
-      console.error("Failed to fetch customer:", err);
       localStorage.removeItem("inam_shopify_customer_token");
       setCustomer(null);
     } finally {
@@ -172,7 +169,7 @@ export const useCustomer = () => {
 
           try {
             await updateCartBuyerIdentity(targetCartId, identityData);
-          } catch(e) { console.error("Failed to link cart identity", e); }
+          } catch(e) { }
         }
       } else {
         setLoading(false);
@@ -197,7 +194,6 @@ export const useCustomer = () => {
   };
 
   const logout = async (onRedirect) => {
-    console.log("[Debug - Logout] Before Logout -> customer:", customer?.id);
 
     // 1. Clear Shopify Customer Token & Customer ID
     if (customer?.id) {
@@ -225,8 +221,6 @@ export const useCustomer = () => {
 
     // 5. Reset React state
     setCustomer(null);
-
-    console.log("[Debug - Logout] After Logout -> customer: null");
 
     // Trigger storage event for cross-component and cross-tab synchronization
     window.dispatchEvent(new Event("storage"));
@@ -272,7 +266,7 @@ export const useCustomer = () => {
       if (newAddr && (!customer?.addresses?.edges || customer.addresses.edges.length === 0)) {
         try {
           await updateDefaultAddress(token, newAddr.id);
-        } catch(e) { console.error("Failed to set default address", e); }
+        } catch(e) { }
       }
       
       await fetchCustomerProfile(token);

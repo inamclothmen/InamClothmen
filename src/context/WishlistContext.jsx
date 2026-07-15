@@ -36,7 +36,6 @@ export function WishlistProvider({ children }) {
 
       setWishlist(customerItems);
     } catch (e) {
-      console.error("Wishlist mount load error", e);
     }
   }, [activeCustomerId]);
 
@@ -51,7 +50,6 @@ export function WishlistProvider({ children }) {
     try {
       localStorage.setItem(getWishlistKey(activeCustomerId), JSON.stringify(updated));
     } catch (e) {
-      console.error("Wishlist save error", e);
     }
   };
 

@@ -14,12 +14,10 @@ export const videoService = {
         .order('created_at', { ascending: false });
 
       if (error) {
-        console.error('[videoService] Error fetching all videos:', error);
         return [];
       }
       return data || [];
     } catch (err) {
-      console.error('[videoService] Exception fetching all videos:', err);
       return [];
     }
   },
@@ -39,12 +37,10 @@ export const videoService = {
         .limit(12);
 
       if (error) {
-        console.error('[videoService] Error fetching active videos:', error);
         return [];
       }
       return data || [];
     } catch (err) {
-      console.error('[videoService] Exception fetching active videos:', err);
       return [];
     }
   },
@@ -162,18 +158,10 @@ export const videoService = {
     const fileName = `${Date.now()}_${cleanName}`;
     const filePath = `videos/${fileName}`;
 
-    console.log("[Debug - Supabase Upload] Current Supabase auth session:", session);
-    console.log("[Debug - Supabase Upload] Bucket name:", bucketName);
-    console.log("[Debug - Supabase Upload] Upload path:", filePath);
-    console.log("[Debug - Supabase Upload] Exact role used during upload:", role);
-    console.log("[Debug - Supabase Upload] File size (bytes):", file.size);
-
     if (!session) {
-      console.warn("[Debug - Supabase Upload] No Supabase authenticated session found. Attempting upload using anon/public policy flow.");
       try {
         await supabase.auth.signInAnonymously();
       } catch (anonErr) {
-        console.log("[Debug - Supabase Upload] signInAnonymously fallback notice:", anonErr.message);
       }
     }
 
@@ -222,7 +210,6 @@ export const videoService = {
         const { data: publicData } = supabase.storage.from(bucketName).getPublicUrl(filePath);
         return publicData?.publicUrl || '';
       } catch (xhrErr) {
-        console.warn("[Debug - Supabase Upload] XHR upload error, falling back to SDK upload:", xhrErr.message);
       }
     }
 
@@ -233,12 +220,8 @@ export const videoService = {
         upsert: true,
       });
 
-    console.log("[Debug - Supabase Upload] Upload response:", { data, error });
-
     if (error) {
-      console.error('[videoService] Storage upload error:', error);
       if (error.message && error.message.includes('row-level security policy')) {
-        console.error('[Debug - Supabase Upload] Exact Root Cause: Storage upload blocked by Row-Level Security (RLS) policy because current role is "' + role + '" while policy requires "authenticated".');
       }
       throw error;
     }
@@ -262,7 +245,6 @@ export const videoService = {
     const { data: sessionData } = await supabase.auth.getSession();
     const session = sessionData?.session || null;
     const role = session?.user?.role || session?.role || 'anon';
-    console.log("[Debug - Supabase CreateVideo] Session:", session, "Role:", role);
 
     // Calculate next sort_order
     const { data: existing } = await supabase
@@ -291,9 +273,7 @@ export const videoService = {
       .single();
 
     if (error) {
-      console.error('[videoService] Error creating video:', error);
       if (error.message && error.message.includes('row-level security policy')) {
-        console.error('[Debug - Supabase CreateVideo] Exact Root Cause: Table insert blocked by Row-Level Security (RLS) policy because current role is "' + role + '" while table policy requires "authenticated".');
       }
       throw error;
     }
@@ -314,7 +294,6 @@ export const videoService = {
       .single();
 
     if (error) {
-      console.error('[videoService] Error updating video:', error);
       throw error;
     }
     return data;
@@ -337,7 +316,6 @@ export const videoService = {
           await supabase.storage.from('homepage-videos').remove([decodeURIComponent(pathParts[1])]);
         }
       } catch (storageErr) {
-        console.warn('[videoService] Could not delete storage file:', storageErr);
       }
     }
 
@@ -347,7 +325,6 @@ export const videoService = {
       .eq('id', id);
 
     if (error) {
-      console.error('[videoService] Error deleting video:', error);
       throw error;
     }
     return true;

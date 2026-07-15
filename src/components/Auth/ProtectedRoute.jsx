@@ -11,7 +11,6 @@ export default function ProtectedRoute({ customer, loading, onSelectCategory, ta
 
   useEffect(() => {
     if (!loading && !isUserAuthenticated) {
-      console.log("[Debug - ProtectedRoute] User confirmed guest. Redirecting to /login.");
       if (targetRoute && typeof window !== "undefined") {
         sessionStorage.setItem("inam_return_url", targetRoute);
       }

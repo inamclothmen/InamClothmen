@@ -95,12 +95,7 @@ export default function ContactPage() {
           phone: formData.phone,
           message: `[Subject: ${formData.subject}]\n\n${formData.message}`,
         }),
-      });
-
-      console.log("API Status:", response.status);
-      const rawText = await response.clone().text();
-      console.log("API Response Text:", rawText);
-
+      });      const rawText = await response.clone().text();
       let data;
       try {
         data = await response.json();
@@ -123,9 +118,7 @@ export default function ContactPage() {
         message: ''
       });
       
-    } catch (error) {
-      console.error("Submission error:", error);
-      toast.error(error.message || "Failed to send message. Please try again later.", { id: loadingToast });
+    } catch (error) {      toast.error(error.message || "Failed to send message. Please try again later.", { id: loadingToast });
     } finally {
       setIsSubmitting(false);
     }

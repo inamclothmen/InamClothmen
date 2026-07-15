@@ -67,27 +67,6 @@ export default function AccountPage({
     : null;
 
   useEffect(() => {
-    console.log("[Debug - AccountPage] AccountPage Mounted");
-    console.log("[Debug - AccountPage] Customer State:", user);
-    console.log(
-      "[Debug - AccountPage] Loading State:",
-      !displayUser ? "Loading/No User" : "Ready",
-    );
-    console.log(
-      "[Debug - AccountPage] Orders State:",
-      displayUser?.orders?.length || 0,
-    );
-    console.log("[Debug - AccountPage] Wishlist State:", wishlist?.length || 0);
-    console.log(
-      "[Debug - AccountPage] Address State:",
-      displayUser?.addresses?.length || 0,
-    );
-    console.log(
-      "[Debug - AccountPage] Shopify Sync State:",
-      localStorage.getItem("inam_shopify_customer_token")
-        ? "Synced"
-        : "Syncing/Fallback",
-    );
   }, [user, displayUser, wishlist]);
 
   useEffect(() => {

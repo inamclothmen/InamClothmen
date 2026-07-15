@@ -5,6 +5,7 @@ import FeaturedProduct from "./FeaturedProduct";
 import BestSellerSection from "./BestSellerSection";
 import StyleInMotionSection from "./StyleInMotionSection";
 import TrustedBrandsSection from "./TrustedBrandsSection";
+import SEO from "../SEO";
 
 export default function HomePage({
   selectedCategory,
@@ -27,6 +28,7 @@ export default function HomePage({
 
   return (
     <div className="flex flex-col w-full" id="homepage-content-coordinator">
+      <SEO url={window.location.href} type="website" />
       <div className="w-full flex flex-col" id="homepage-main-slices">
         {/* Section 1: Hero Campaign Banners Board */}
         <HomeHeroSection onSelectCategory={onSelectCategory} />

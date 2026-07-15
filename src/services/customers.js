@@ -25,8 +25,6 @@ export const loginCustomer = async (email, password) => {
   }
   const rawToken = tokenCreate?.customerAccessToken;
   const token = rawToken?.accessToken || (typeof rawToken === "string" ? rawToken : null);
-  console.log("Shopify Token Created");
-  console.log("Token:", token);
   return token;
 };
 
@@ -42,12 +40,10 @@ export const registerCustomer = async (firstName, lastName, email, password) => 
   if (custCreate?.customerUserErrors?.length > 0) {
     throw new Error(custCreate.customerUserErrors[0].message);
   }
-  console.log("Shopify Customer Created");
   return custCreate?.customer;
 };
 
 export const getCustomer = async (customerAccessToken) => {
-  console.log("Value of customerAccessToken before getCustomer query:", customerAccessToken);
   if (!customerAccessToken || typeof customerAccessToken !== "string" || customerAccessToken.trim() === "" || customerAccessToken === "undefined" || customerAccessToken === "null" || customerAccessToken === "[object Object]") {
     return null;
   }
@@ -56,7 +52,6 @@ export const getCustomer = async (customerAccessToken) => {
     variables: { customerAccessToken }
   });
   if (data?.customer) {
-    console.log("Shopify Customer Found");
   }
   return data?.customer;
 };
@@ -75,7 +70,6 @@ export const recoverCustomer = async (email) => {
 
 
 export const updateCustomer = async (token, input) => {
-  console.log("Value of customerAccessToken before updateCustomer query:", token);
   if (!token || typeof token !== "string" || token.trim() === "" || token === "undefined" || token === "null" || token === "[object Object]") {
     return null;
   }
@@ -91,7 +85,6 @@ export const updateCustomer = async (token, input) => {
 };
 
 export const addAddress = async (token, address) => {
-  console.log("Value of customerAccessToken before addAddress query:", token);
   if (!token || typeof token !== "string" || token.trim() === "" || token === "undefined" || token === "null" || token === "[object Object]") {
     return null;
   }
@@ -107,7 +100,6 @@ export const addAddress = async (token, address) => {
 };
 
 export const editAddress = async (token, id, address) => {
-  console.log("Value of customerAccessToken before editAddress query:", token);
   if (!token || typeof token !== "string" || token.trim() === "" || token === "undefined" || token === "null" || token === "[object Object]") {
     return null;
   }
@@ -123,7 +115,6 @@ export const editAddress = async (token, id, address) => {
 };
 
 export const deleteAddress = async (token, id) => {
-  console.log("Value of customerAccessToken before deleteAddress query:", token);
   if (!token || typeof token !== "string" || token.trim() === "" || token === "undefined" || token === "null" || token === "[object Object]") {
     return null;
   }
@@ -139,7 +130,6 @@ export const deleteAddress = async (token, id) => {
 };
 
 export const updateDefaultAddress = async (token, addressId) => {
-  console.log("Value of customerAccessToken before updateDefaultAddress query:", token);
   if (!token || typeof token !== "string" || token.trim() === "" || token === "undefined" || token === "null" || token === "[object Object]") {
     return null;
   }

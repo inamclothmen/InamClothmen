@@ -23,7 +23,6 @@ export function useReviews(productId) {
       setReviews(fetchedReviews);
       setAggregate(fetchedAggregate);
     } catch (err) {
-      console.error("Failed to fetch reviews:", err);
       setError("Unable to load reviews at this time.");
     } finally {
       setIsLoading(false);
@@ -40,7 +39,6 @@ export function useReviews(productId) {
       await fetchReviews(); // Refetch to update UI
       return true;
     } catch (err) {
-      console.error("Failed to submit review:", err);
       throw err;
     }
   };
@@ -51,7 +49,6 @@ export function useReviews(productId) {
       await fetchReviews(); // Refetch to update UI
       return true;
     } catch (err) {
-      console.error("Failed to update review:", err);
       throw err;
     }
   };
@@ -62,7 +59,6 @@ export function useReviews(productId) {
       await fetchReviews(); // Refetch to update UI
       return true;
     } catch (err) {
-      console.error("Failed to delete review:", err);
       throw err;
     }
   };

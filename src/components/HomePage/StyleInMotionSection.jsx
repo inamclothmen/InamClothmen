@@ -127,7 +127,6 @@ export default function StyleInMotionSection() {
       const data = await videoService.getActiveVideos();
       setVideos(data || []);
     } catch (err) {
-      console.error("[StyleInMotion] Error fetching videos:", err);
       setVideos([]);
     } finally {
       setLoading(false);

@@ -17,7 +17,6 @@ export const useSearch = () => {
         const data = await searchProducts(searchTerm);
         setResults(data);
       } catch (err) {
-        console.error("Search error:", err);
       } finally {
         setLoading(false);
       }

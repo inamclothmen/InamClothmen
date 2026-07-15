@@ -23,7 +23,6 @@ export default function LoginPage({ onSelectCategory, login }) {
 
   const checkAlreadySignedInAndRedirect = () => {
     if (hasShopifySession && !isLoggingInRef.current && !isLoading) {
-      console.log("[Debug - LoginPage] Active session detected before login -> Redirecting immediately to /account");
       const returnUrl = sessionStorage.getItem("inam_return_url");
       if (returnUrl) {
         sessionStorage.removeItem("inam_return_url");
@@ -42,7 +41,6 @@ export default function LoginPage({ onSelectCategory, login }) {
 
   useEffect(() => {
     if (hasShopifySession && !isLoggingInRef.current && !isLoading) {
-      console.log("[Debug - LoginPage] Redirect execution -> User already authenticated, redirecting to /account");
       const returnUrl = sessionStorage.getItem("inam_return_url");
       if (returnUrl) {
         sessionStorage.removeItem("inam_return_url");
@@ -104,7 +102,6 @@ export default function LoginPage({ onSelectCategory, login }) {
         }
       }
     } catch (err) {
-      console.error("[Debug - LoginPage] Login error:", err);
       const errMsg = err.errors?.[0]?.message || err.message || "";
       toast.error(errMsg || "Incorrect email or password.");
     } finally {

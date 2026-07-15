@@ -22,7 +22,6 @@ export default function SignUpPage({ onSelectCategory, register, login }) {
 
   useEffect(() => {
     if (hasShopifySession) {
-      console.log("[Debug - SignUpPage] Redirect execution -> User already authenticated, redirecting to /account");
       if (onSelectCategory) onSelectCategory("account");
       else {
         window.history.pushState(null, "", "/account");
@@ -90,7 +89,6 @@ export default function SignUpPage({ onSelectCategory, register, login }) {
         if (onSelectCategory) onSelectCategory("login");
       }
     } catch (err) {
-      console.error("[Debug - SignUpPage] Sign up error:", err);
       const errMsg = err.errors?.[0]?.message || err.message || "";
       toast.error(errMsg || "Failed to create account. Email may already be registered.");
     } finally {

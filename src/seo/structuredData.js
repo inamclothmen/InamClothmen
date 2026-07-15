@@ -15,7 +15,6 @@ export function injectJSONLD(schemaId, schemaObj) {
     script.innerHTML = JSON.stringify(schemaObj);
     document.head.appendChild(script);
   } catch (e) {
-    console.error("JSON-LD Injection error", e);
   }
 }
 

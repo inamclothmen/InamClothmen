@@ -126,7 +126,6 @@ export default function AdminVideosSection() {
     } catch (err) {
       toast.dismiss('upload-toast');
       toast.dismiss('thumb-toast');
-      console.error('Error saving video:', err);
       toast.error(err.message || 'Error saving video');
     } finally {
       setIsUploading(false);
