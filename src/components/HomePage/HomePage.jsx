@@ -2,10 +2,10 @@ import React, { useEffect } from "react";
 import SEO from "../SEO";
 import HomeHeroSection from "./HomeHeroSection";
 import CategoryShowcaseGrid from "./CategoryShowcaseGrid";
-import FeaturedProduct from "./FeaturedProduct";
 import BestSellerSection from "./BestSellerSection";
-import StyleInMotionSection from "./StyleInMotionSection";
-import TrustedBrandsSection from "./TrustedBrandsSection";
+const FeaturedProduct = React.lazy(() => import("./FeaturedProduct"));
+const StyleInMotionSection = React.lazy(() => import("./StyleInMotionSection"));
+const TrustedBrandsSection = React.lazy(() => import("./TrustedBrandsSection"));
 
 export default function HomePage({
   selectedCategory,
@@ -49,17 +49,23 @@ export default function HomePage({
           onProductClick={onProductClick}
         />
 
-        <FeaturedProduct
-          onAddToCart={onAddToCart}
-          onToggleWishlist={onToggleWishlist}
-          wishlist={wishlist}
-        />
+        <React.Suspense fallback={<div className="h-40"></div>}>
+          <FeaturedProduct
+            onAddToCart={onAddToCart}
+            onToggleWishlist={onToggleWishlist}
+            wishlist={wishlist}
+          />
+        </React.Suspense>
 
         {/* Style In Motion Video Showcase Section */}
-        <StyleInMotionSection />
+        <React.Suspense fallback={<div className="h-40"></div>}>
+          <StyleInMotionSection />
+        </React.Suspense>
 
         {/* Trusted Fabric Partners Section (Directly Above Footer) */}
-        <TrustedBrandsSection />
+        <React.Suspense fallback={<div className="h-40"></div>}>
+          <TrustedBrandsSection />
+        </React.Suspense>
       </div>
     </div>
   );

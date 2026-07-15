@@ -2,8 +2,8 @@ import React from 'react';
 import { motion, AnimatePresence } from "motion/react";
 import { ProductDetailSkeleton } from "../../components/Skeletons";
 import Footer from "../../components/Footer/Footer";
+import HomePage from "../../components/HomePage/HomePage";
 
-const HomePage = React.lazy(() => import("../../components/HomePage/HomePage"));
 const ProductDetailPage = React.lazy(() => import("../../components/ProductDetailPage"));
 const ContactPage = React.lazy(() => import("../../components/ContactPage"));
 const Catalog = React.lazy(() => import("../../components/Catalog"));
@@ -229,20 +229,18 @@ export default function MainContentRouter({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <React.Suspense fallback={<div className="min-h-screen"></div>}>
-            <HomePage
-              selectedCategory={selectedCategory}
-              onSelectCategory={handleSelectCategory}
-              searchTerm={searchTerm}
-              onSearchChange={setSearchTerm}
-              wishlist={wishlist}
-              onProductClick={handleSelectProduct}
-              onAddToCart={handleAddToCartWrapper}
-              onBuyNow={handleBuyNowWrapper}
-              onToggleWishlist={handleToggleWishlistWrapper}
-              onOpenWizard={() => setIsConciergeOpen(true)}
-            />
-          </React.Suspense>
+          <HomePage
+            selectedCategory={selectedCategory}
+            onSelectCategory={handleSelectCategory}
+            searchTerm={searchTerm}
+            onSearchChange={setSearchTerm}
+            wishlist={wishlist}
+            onProductClick={handleSelectProduct}
+            onAddToCart={handleAddToCartWrapper}
+            onBuyNow={handleBuyNowWrapper}
+            onToggleWishlist={handleToggleWishlistWrapper}
+            onOpenWizard={() => setIsConciergeOpen(true)}
+          />
           <Footer onSelectCategory={handleSelectCategory} />
         </motion.div>
       )}
