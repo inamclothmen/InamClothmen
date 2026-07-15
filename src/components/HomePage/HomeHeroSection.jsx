@@ -9,6 +9,7 @@ const wrap = (min, max, v) => {
 };
 
 import { useCollectionImagesStore } from "../../store/useCollectionImagesStore";
+import { getOptimizedShopifyImage } from "../../utils/imageUtils";
 
 const baseBanners = [
   {
@@ -106,7 +107,14 @@ export default function HomeHeroSection({ onSelectCategory }) {
   const { collections, getCollectionByHandle } = useCollectionImagesStore();
 
   const banners = baseBanners.map(banner => {
-    const shopifyImg = getCollectionByHandle(banner.categoryId)?.imageUrl;
+    let shopifyImg = getCollectionByHandle(banner.categoryId)?.imageUrl;
+    
+    if (shopifyImg) {
+      // Fetch 800w for mobile LCP/CLS optimization, 1200w for desktop if responsive, but for now 800 is a safe global hero bounds
+      const isMobile = window.innerWidth < 768;
+      shopifyImg = getOptimizedShopifyImage(shopifyImg, isMobile ? 600 : 1200);
+    }
+
     return {
       ...banner,
       image: shopifyImg || banner.fallbackImage
@@ -246,6 +254,10 @@ export default function HomeHeroSection({ onSelectCategory }) {
             alt={banners[bannerIndex].main}
             loading={bannerIndex === 0 ? "eager" : "lazy"}
             fetchPriority={bannerIndex === 0 ? "high" : "auto"}
+            decoding="async"
+            width="1200"
+            height="1600"
+            style={{ willChange: "transform" }}
             className="hero-bg-img absolute inset-0 w-full h-full object-cover object-center will-change-transform"
           />
 

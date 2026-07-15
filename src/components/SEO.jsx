@@ -45,6 +45,7 @@ export default function SEO({
           "url": `${siteUrl}/assets/inam_logo.png`
         },
         "sameAs": [
+          "https://inamclothmen.myshopify.com",
           "https://www.instagram.com/inamclothmen",
           "https://www.youtube.com/@inamcloths"
         ]

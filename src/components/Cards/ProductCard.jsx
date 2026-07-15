@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { createPortal } from "react-dom";
+import { getOptimizedShopifyImage } from "../../utils/imageUtils";
 
 // ─── Image Dots (inside image, bottom-center) ─────────────────────────────────
 const ImageDots = ({ total, current }) => {
@@ -318,10 +319,11 @@ const ProductCard = memo(({
   const touchStartY = useRef(null);
   const isSwiping = useRef(false);
 
-  const images =
+  const rawImages =
     product.images && product.images.length > 0
       ? product.images
-      : [product.image];
+      : [product.image || "/images/placeholder.webp"];
+  const images = rawImages.map(img => getOptimizedShopifyImage(img, 400));
   const totalImages = images.length;
 
   const discountRatio = product.originalPrice

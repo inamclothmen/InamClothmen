@@ -101,6 +101,19 @@ export default function CartDrawer({
     }
   }, [isOpen]);
 
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+  const drawerVariants = isMobile
+    ? {
+        initial: { y: "100%" },
+        animate: { y: 0 },
+        exit: { y: "100%" },
+      }
+    : {
+        initial: { x: "100%" },
+        animate: { x: 0 },
+        exit: { x: "100%" },
+      };
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -108,7 +121,7 @@ export default function CartDrawer({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-[#1C1B19]/70 backdrop-blur-sm flex justify-end"
+          className="fixed inset-0 z-[100] bg-[#1C1B19]/70 backdrop-blur-sm flex flex-col md:flex-row md:justify-end"
           id="cart-luggage-drawer"
         >
           {/* Backdrop absolute click handler */}
@@ -116,11 +129,16 @@ export default function CartDrawer({
 
           {/* Cart side pane with Framer Motion slide */}
           <motion.div
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            variants={drawerVariants}
             transition={{ type: "tween", duration: 0.3, ease: "easeOut" }}
-            className="bg-white w-full max-w-md shadow-2xl relative z-40 flex flex-col justify-between border-l border-[#F0EAE1] font-poppins h-[calc(100dvh-72px)] md:h-[100dvh]"
+            className={`bg-white shadow-2xl relative z-40 flex flex-col justify-between font-poppins overflow-hidden ${
+              isMobile 
+                ? "w-full h-[100dvh] mt-auto border-t border-[#F0EAE1]" 
+                : "w-full max-w-md h-[100dvh] border-l border-[#F0EAE1] ml-auto"
+            }`}
           >
         
         {/* Drawer Header */}
@@ -136,6 +154,7 @@ export default function CartDrawer({
           <button
             onClick={onClose}
             className="p-1 rounded-full text-[#8A847A] hover:bg-[#FAF9F6] hover:text-[#1C1B19] transition-colors cursor-pointer"
+            aria-label="Close cart drawer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -232,6 +251,7 @@ export default function CartDrawer({
                             <button
                               onClick={() => onUpdateQuantity(item?.product?.id, Math.max(1, (item?.quantity || 1) - 1), item?.selectedColor?.name)}
                               className="px-2 py-1 text-[#8A847A] hover:text-[#1C1B19] font-poppins text-xs focus:outline-none cursor-pointer"
+                              aria-label={`Decrease quantity of ${item?.product?.name}`}
                             >
                               <Minus className="w-3 h-3" />
                             </button>
@@ -241,6 +261,7 @@ export default function CartDrawer({
                             <button
                               onClick={() => onUpdateQuantity(item?.product?.id, (item?.quantity || 1) + 1, item?.selectedColor?.name)}
                               className="px-2 py-1 text-[#8A847A] hover:text-[#1C1B19] font-poppins text-xs focus:outline-none cursor-pointer"
+                              aria-label={`Increase quantity of ${item?.product?.name}`}
                             >
                               <Plus className="w-3 h-3" />
                             </button>
@@ -256,6 +277,7 @@ export default function CartDrawer({
                         onClick={() => onRemoveItem(item?.product?.id, item?.selectedColor?.name)}
                         className="absolute top-3 right-3 text-[#8A847A] hover:text-red-600 transition-colors cursor-pointer"
                         title="Remove specimen"
+                        aria-label={`Remove ${item?.product?.name} from cart`}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -274,6 +296,7 @@ export default function CartDrawer({
                         value={promoCode}
                         onChange={(e) => setPromoCode(e.target.value)}
                         className="flex-1 bg-[#FAF9F6] border border-[#DDD2BE] rounded-xl px-3.5 py-2.5 text-xs font-poppins uppercase focus:outline-none focus:border-[#C5A880]"
+                        aria-label="Enter promotional code"
                       />
                       <button
                         onClick={applyPromo}

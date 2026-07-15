@@ -2,8 +2,8 @@ import React from 'react';
 import { motion, AnimatePresence } from "motion/react";
 import { ProductDetailSkeleton } from "../../components/Skeletons";
 import Footer from "../../components/Footer/Footer";
-import HomePage from "../../components/HomePage/HomePage";
 
+const HomePage = React.lazy(() => import("../../components/HomePage/HomePage"));
 const ProductDetailPage = React.lazy(() => import("../../components/ProductDetailPage"));
 const ContactPage = React.lazy(() => import("../../components/ContactPage"));
 const Catalog = React.lazy(() => import("../../components/Catalog"));
@@ -224,23 +224,25 @@ export default function MainContentRouter({
       ) : (
         <motion.div
           key="home-page"
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -15 }}
-          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.5 }}
         >
-          <HomePage
-            selectedCategory={selectedCategory}
-            onSelectCategory={handleSelectCategory}
-            searchTerm={searchTerm}
-            onSearchChange={setSearchTerm}
-            wishlist={wishlist}
-            onProductClick={handleSelectProduct}
-            onAddToCart={handleAddToCartWrapper}
-            onBuyNow={handleBuyNowWrapper}
-            onToggleWishlist={handleToggleWishlistWrapper}
-            onOpenWizard={() => setIsConciergeOpen(true)}
-          />
+          <React.Suspense fallback={<div className="min-h-screen"></div>}>
+            <HomePage
+              selectedCategory={selectedCategory}
+              onSelectCategory={handleSelectCategory}
+              searchTerm={searchTerm}
+              onSearchChange={setSearchTerm}
+              wishlist={wishlist}
+              onProductClick={handleSelectProduct}
+              onAddToCart={handleAddToCartWrapper}
+              onBuyNow={handleBuyNowWrapper}
+              onToggleWishlist={handleToggleWishlistWrapper}
+              onOpenWizard={() => setIsConciergeOpen(true)}
+            />
+          </React.Suspense>
           <Footer onSelectCategory={handleSelectCategory} />
         </motion.div>
       )}
