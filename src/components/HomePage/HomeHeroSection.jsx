@@ -110,9 +110,7 @@ export default function HomeHeroSection({ onSelectCategory }) {
     let shopifyImg = getCollectionByHandle(banner.categoryId)?.imageUrl;
     
     if (shopifyImg) {
-      // Fetch 800w for mobile LCP/CLS optimization, 1200w for desktop if responsive, but for now 800 is a safe global hero bounds
-      const isMobile = window.innerWidth < 768;
-      shopifyImg = getOptimizedShopifyImage(shopifyImg, isMobile ? 600 : 1200);
+      shopifyImg = getOptimizedShopifyImage(shopifyImg, 800);
     }
 
     return {

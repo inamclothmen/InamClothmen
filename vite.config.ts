@@ -19,22 +19,16 @@ export default defineConfig(() => {
         output: {
           manualChunks(id) {
             if (id.includes('node_modules')) {
-              if (id.includes('react') || id.includes('react-dom') || id.includes('react-helmet-async') || id.includes('scheduler')) {
-                return 'vendor-core';
-              }
               if (id.includes('motion')) {
                 return 'vendor-motion';
               }
               if (id.includes('gsap')) {
                 return 'vendor-gsap';
               }
-              if (id.includes('lucide-react') || id.includes('react-icons')) {
+              if (id.includes('lucide-react')) {
                 return 'vendor-icons';
               }
-              if (id.includes('zustand') || id.includes('supabase')) {
-                return 'vendor-data';
-              }
-              return 'vendor-utils';
+              return 'vendor-libs';
             }
           },
         },

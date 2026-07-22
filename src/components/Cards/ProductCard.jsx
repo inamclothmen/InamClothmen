@@ -375,7 +375,9 @@ const ProductCard = memo(({
           return;
         }
       }
-      if (isSwiping.current) e.preventDefault();
+      if (isSwiping.current) {
+        // Handled via CSS touch-action: pan-y
+      }
     },
     [totalImages],
   );
@@ -402,7 +404,7 @@ const ProductCard = memo(({
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    el.addEventListener("touchmove", handleTouchMove, { passive: false });
+    el.addEventListener("touchmove", handleTouchMove, { passive: true });
     return () => el.removeEventListener("touchmove", handleTouchMove);
   }, [handleTouchMove]);
 
