@@ -163,7 +163,6 @@ export const fetchNavigationTree = async (forceRefresh = false) => {
     return tree;
 
   } catch (error) {
-    console.error("Navigation Fetch Error:", error);
     // Return safe fallback or empty structure so UI doesn't crash
     return {
       topNav: [],

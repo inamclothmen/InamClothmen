@@ -304,6 +304,7 @@ const ProductCard = memo(({
   product,
   isWishlisted,
   selectedColor,
+  priority = false,
   onColorPick,
   onProductClick,
   onAddToCart,
@@ -323,7 +324,7 @@ const ProductCard = memo(({
     product.images && product.images.length > 0
       ? product.images
       : [product.image || "/images/placeholder.webp"];
-  const images = rawImages.map(img => getOptimizedShopifyImage(img, 400));
+  const images = rawImages.map(img => getOptimizedShopifyImage(img, 400, null, 'avif'));
   const totalImages = images.length;
 
   const discountRatio = product.originalPrice
@@ -401,7 +402,7 @@ const ProductCard = memo(({
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    el.addEventListener("touchmove", handleTouchMove, { passive: false });
+    el.addEventListener("touchmove", handleTouchMove, { passive: true });
     return () => el.removeEventListener("touchmove", handleTouchMove);
   }, [handleTouchMove]);
 
@@ -449,6 +450,8 @@ const ProductCard = memo(({
             <motion.img
               key={currentImageIndex}
               src={activeImage}
+              srcSet={`${getOptimizedShopifyImage(rawImages[currentImageIndex], 400, null, 'avif')} 400w, ${getOptimizedShopifyImage(rawImages[currentImageIndex], 600, null, 'avif')} 600w, ${getOptimizedShopifyImage(rawImages[currentImageIndex], 800, null, 'avif')} 800w`}
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
               alt={product.name}
               referrerPolicy="no-referrer"
               custom={slideDirection}
@@ -461,8 +464,9 @@ const ProductCard = memo(({
               className="absolute inset-0 w-full h-full object-cover object-top scale-100 group-hover:scale-[1.04] transition-transform duration-[900ms] ease-out"
               draggable={false}
               onClick={handleImageClick}
-              loading="lazy"
-              decoding="async"
+              loading={priority && currentImageIndex === 0 ? "eager" : "lazy"}
+              fetchpriority={priority && currentImageIndex === 0 ? "high" : "auto"}
+              decoding={priority && currentImageIndex === 0 ? "sync" : "async"}
               width="400"
               height="500"
             />

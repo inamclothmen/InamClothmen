@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import { Product } from "../types";
 import { Filter, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
@@ -201,6 +201,21 @@ export default function Catalog({
       (product.colors && product.colors[0]) || { name: "Default", hex: "#000" }
     );
   };
+
+  const handleColorPick = useCallback((prodId: string, color: any) => {
+    setProductColorOverride((prev) => ({
+      ...prev,
+      [prodId]: color,
+    }));
+  }, []);
+
+  const handleProductClickWrapped = useCallback((p: Product) => {
+    onProductClick({
+      ...p,
+      _collectionHandle:
+        selectedCategory !== "all" ? selectedCategory : p._collectionHandle,
+    });
+  }, [onProductClick, selectedCategory]);
 
   const activeCatHandle = selectedCategory === "all-season-fabric" ? "all-season-fabrics" : selectedCategory;
 
@@ -473,7 +488,7 @@ export default function Catalog({
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-3 gap-y-5 md:gap-x-6 md:gap-y-10">
-              {sortedAndFilteredProducts.map((product) => {
+              {sortedAndFilteredProducts.map((product, index) => {
                 const currentSelColor = getSelectedColor(product);
                 const isWishlisted =
                   wishlist.includes(product.id) ||
@@ -485,19 +500,9 @@ export default function Catalog({
                     product={product}
                     isWishlisted={isWishlisted}
                     selectedColor={currentSelColor}
-                    onColorPick={(prodId, color) => {
-                      setProductColorOverride((prev) => ({
-                        ...prev,
-                        [prodId]: color,
-                      }));
-                    }}
-                    onProductClick={(p) =>
-                      onProductClick({
-                        ...p,
-                        _collectionHandle:
-                          selectedCategory !== "all" ? selectedCategory : p._collectionHandle,
-                      })
-                    }
+                    priority={index < 4}
+                    onColorPick={handleColorPick}
+                    onProductClick={handleProductClickWrapped}
                     onAddToCart={onAddToCart}
                     onBuyNow={onBuyNow}
                     onToggleWishlist={onToggleWishlist}

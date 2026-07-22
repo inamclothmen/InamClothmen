@@ -33,9 +33,9 @@ files.forEach(file => {
     if (originalContent !== content) {
         fs.writeFileSync(file, content, 'utf8');
         totalRemoved++;
-        console.log(Cleaned );
+        console.log(`Cleaned ${file}`);
     }
 });
 
-console.log(Cleaned  files.);
+console.log(`Cleaned ${totalRemoved} files.`);
 
