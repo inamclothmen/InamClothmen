@@ -402,7 +402,7 @@ const ProductCard = memo(({
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    el.addEventListener("touchmove", handleTouchMove, { passive: true });
+    el.addEventListener("touchmove", handleTouchMove, { passive: false });
     return () => el.removeEventListener("touchmove", handleTouchMove);
   }, [handleTouchMove]);
 

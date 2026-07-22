@@ -729,6 +729,7 @@ export default function Navbar({
       transition={{ duration: 0.6, ease: "easeOut" }}
       className="w-full relative z-50 font-sans"
       id="inam-navbar"
+      role="banner"
     >
       {/* 1. TOP BLACK ANNOUNCEMENT BAR (Scrolls out of view, doesn't stay sticky) */}
       <div className="bg-[#111111] text-white py-1.5 px-4 shadow-[inset_0_-1px_0_0_rgba(255,255,255,0.08)]">
@@ -1653,6 +1654,10 @@ export default function Navbar({
                           <img
                             src={prod.image}
                             alt={prod.name}
+                            loading="lazy"
+                            decoding="async"
+                            width="56"
+                            height="64"
                             className="w-14 h-16 object-cover rounded-xl border border-stone-100"
                           />
                           <div className="flex flex-col flex-1">

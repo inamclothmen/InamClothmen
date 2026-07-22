@@ -16,14 +16,14 @@ export function getOptimizedShopifyImage(url, width = 800, height = null, format
 
   try {
     const parsedUrl = new URL(url);
-    // If width is already explicitly set, let it be (prevents duplicate args)
-    if (!parsedUrl.searchParams.has('width') && width) {
+    // Always override width/height/format to ensure correct sizing
+    if (width) {
       parsedUrl.searchParams.set('width', width.toString());
     }
-    if (height && !parsedUrl.searchParams.has('height')) {
+    if (height) {
       parsedUrl.searchParams.set('height', height.toString());
     }
-    if (format && !parsedUrl.searchParams.has('format')) {
+    if (format) {
       parsedUrl.searchParams.set('format', format);
     }
     return parsedUrl.toString();

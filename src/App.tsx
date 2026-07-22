@@ -3,14 +3,12 @@ import { Toaster } from "react-hot-toast";
 
 // Components
 import Navbar from "./components/Navbar/Navbar";
-import MobileBottomNav from "./components/Navbar/MobileBottomNav";
 import MainContentRouter from "./components/AppRouter/MainContentRouter";
-import ToastNotification from "./components/AppShell/ToastNotification";
-import LogoutConfirmModal from "./components/AppShell/LogoutConfirmModal";
-import LogoutSuccessModal from "./components/AppShell/LogoutSuccessModal";
-import WishlistModal from "./components/AppShell/WishlistModal";
 
 // Lazy components
+const MobileBottomNav = React.lazy(
+  () => import("./components/Navbar/MobileBottomNav"),
+);
 const CartDrawer = React.lazy(
   () => import("./components/CartDrawer/CartDrawer"),
 );
@@ -25,6 +23,18 @@ const LoginModal = React.lazy(
 );
 const AccountModal = React.lazy(
   () => import("./components/AccountModal/AccountModal"),
+);
+const ToastNotification = React.lazy(
+  () => import("./components/AppShell/ToastNotification"),
+);
+const LogoutConfirmModal = React.lazy(
+  () => import("./components/AppShell/LogoutConfirmModal"),
+);
+const LogoutSuccessModal = React.lazy(
+  () => import("./components/AppShell/LogoutSuccessModal"),
+);
+const WishlistModal = React.lazy(
+  () => import("./components/AppShell/WishlistModal"),
 );
 
 // Contexts & Data Hooks
@@ -195,6 +205,7 @@ export default function App() {
         onLogout={() => setShowLogoutConfirm(true)}
       />
 
+      <main id="main-content">
       <MainContentRouter
         activeProductHandle={activeProductHandle}
         productLoading={productLoading}
@@ -223,6 +234,7 @@ export default function App() {
         products={products}
         onAuthRequired={() => handlers.handleSelectCategory("login")}
       />
+      </main>
 
       <React.Suspense fallback={null}>
         <CartDrawer
@@ -254,14 +266,16 @@ export default function App() {
       </React.Suspense>
 
       {/* Mobile Bottom Navigation — mobile only, no desktop impact */}
-      <MobileBottomNav
-        selectedCategory={selectedCategory}
-        onSelectCategory={handlers.handleSelectCategory}
-        onOpenCart={() => setIsCartOpen(true)}
-        onOpenSearch={() => {}}
-        cart={cart}
-        isCartOpen={isCartOpen}
-      />
+      <React.Suspense fallback={null}>
+        <MobileBottomNav
+          selectedCategory={selectedCategory}
+          onSelectCategory={handlers.handleSelectCategory}
+          onOpenCart={() => setIsCartOpen(true)}
+          onOpenSearch={() => {}}
+          cart={cart}
+          isCartOpen={isCartOpen}
+        />
+      </React.Suspense>
 
       <React.Suspense fallback={null}>
         <LoginModal
@@ -292,33 +306,41 @@ export default function App() {
         />
       </React.Suspense>
 
-      <LogoutConfirmModal
-        showLogoutConfirm={showLogoutConfirm}
-        setShowLogoutConfirm={setShowLogoutConfirm}
-        logout={() => logout(handlers.handleSelectCategory)}
-        setShowLogoutSuccess={setShowLogoutSuccess}
-      />
+      <React.Suspense fallback={null}>
+        <LogoutConfirmModal
+          showLogoutConfirm={showLogoutConfirm}
+          setShowLogoutConfirm={setShowLogoutConfirm}
+          logout={() => logout(handlers.handleSelectCategory)}
+          setShowLogoutSuccess={setShowLogoutSuccess}
+        />
+      </React.Suspense>
 
-      <LogoutSuccessModal
-        showLogoutSuccess={showLogoutSuccess}
-        setShowLogoutSuccess={setShowLogoutSuccess}
-        handleSelectCategory={handlers.handleSelectCategory}
-      />
+      <React.Suspense fallback={null}>
+        <LogoutSuccessModal
+          showLogoutSuccess={showLogoutSuccess}
+          setShowLogoutSuccess={setShowLogoutSuccess}
+          handleSelectCategory={handlers.handleSelectCategory}
+        />
+      </React.Suspense>
 
-      <WishlistModal
-        isWishlistModalOpen={isWishlistModalOpen}
-        setIsWishlistModalOpen={setIsWishlistModalOpen}
-        wishlist={wishlist}
-        products={products}
-        handleSelectProduct={handlers.handleSelectProduct}
-        handleToggleWishlistWrapper={handlers.handleToggleWishlistWrapper}
-      />
+      <React.Suspense fallback={null}>
+        <WishlistModal
+          isWishlistModalOpen={isWishlistModalOpen}
+          setIsWishlistModalOpen={setIsWishlistModalOpen}
+          wishlist={wishlist}
+          products={products}
+          handleSelectProduct={handlers.handleSelectProduct}
+          handleToggleWishlistWrapper={handlers.handleToggleWishlistWrapper}
+        />
+      </React.Suspense>
 
-      <ToastNotification
-        showToast={showToast}
-        toastMessage={toastMessage}
-        setShowToast={setShowToast}
-      />
+      <React.Suspense fallback={null}>
+        <ToastNotification
+          showToast={showToast}
+          toastMessage={toastMessage}
+          setShowToast={setShowToast}
+        />
+      </React.Suspense>
     </div>
   );
 }

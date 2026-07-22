@@ -60,25 +60,16 @@ body {
   animation: pulseGlow 2.5s infinite ease-in-out;
 }
 
-/* Hide scrollbars for all internal containers, menus, and carousels while keeping scrolling smooth */
-*:not(html):not(body) {
-  scrollbar-width: none !important; /* Firefox */
-  -ms-overflow-style: none !important; /* IE and Edge */
-  -webkit-overflow-scrolling: touch; /* Momentum scrolling on iOS */
-}
-
-*:not(html):not(body)::-webkit-scrollbar {
-  display: none !important; /* Chrome, Safari, Edge, Opera */
-  width: 0 !important;
-  height: 0 !important;
-}
-
+/* Hide scrollbars for internal containers using targeted class */
 .no-scrollbar::-webkit-scrollbar {
   display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 .no-scrollbar {
   -ms-overflow-style: none !important;
   scrollbar-width: none !important;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Liquid Fill Button Style Base */
@@ -128,15 +119,6 @@ body {
 }
 
 /* Hide floating widgets when mobile search is active */
-.mobile-search-active #inam-whatsapp-widget {
-  display: none !important;
-  opacity: 0;
-  pointer-events: none;
-}
-
-
-
-/* Make absolutely sure floating elements are hidden for search */
 .mobile-search-active #inam-whatsapp-widget {
   display: none !important;
   opacity: 0 !important;
