@@ -512,3 +512,35 @@ export const GET_SHOP_DOMAIN = `
     }
   }
 `;
+
+export const GET_ALL_COLLECTIONS_NAVIGATION = `
+  query getAllCollectionsNavigation($first: Int = 250) {
+    collections(first: $first) {
+      edges {
+        node {
+          id
+          title
+          handle
+          description
+          image {
+            url
+            altText
+          }
+          seo {
+            title
+            description
+          }
+          metafield_nav_parent: metafield(namespace: "custom", key: "navigation_parent") {
+            value
+          }
+          metafield_nav_group: metafield(namespace: "custom", key: "navigation_group") {
+            value
+          }
+          metafield_nav_order: metafield(namespace: "custom", key: "navigation_order") {
+            value
+          }
+        }
+      }
+    }
+  }
+`;

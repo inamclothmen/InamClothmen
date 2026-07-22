@@ -272,7 +272,7 @@ export default function Footer({ onSelectCategory }) {
       </motion.div>
 
       {/* Decorative footer details */}
-      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 flex flex-col md:flex-row items-center justify-between gap-6 text-[10px] text-stone-500 font-poppins">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 pb-[90px] md:pb-8 flex flex-col md:flex-row items-center justify-between gap-6 text-[10px] text-stone-500 font-poppins">
         <p className="text-center md:text-left">
           © 2026 INAM CLOTH MENS TRADING CORPORATION. ALL RIGHTS RESERVED. REGISTERED TRADEMARK.
         </p>
@@ -286,20 +286,6 @@ export default function Footer({ onSelectCategory }) {
         </div>
       </div>
 
-      {/* Socially Connect Credit */}
-      <div className="max-w-7xl mx-auto px-4 md:px-8 mt-6 pt-4 border-t border-[#EAEAEA]/20 text-center pb-[90px] md:pb-4">
-        <p className="text-[12px] md:text-[13px] font-sans text-stone-500">
-          Developed by{" "}
-          <a
-            href="https://sociallyconnect.in/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[#BFA580] font-semibold hover:underline"
-          >
-            Socially Connect
-          </a>
-        </p>
-      </div>
     </footer>
     </>
   );

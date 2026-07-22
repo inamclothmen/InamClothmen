@@ -9,70 +9,9 @@ import FilterDrawer from "./FilterDrawer";
 import FAQSection from "./FAQSection";
 import { useCollections } from "../hooks/useCollections";
 import SEO from "./SEO";
-import { collectionConfig } from "../config/collectionConfig";
 import { useCollectionImagesStore } from "../store/useCollectionImagesStore";
+import { useNavigationStore } from "../store/useNavigationStore";
 import { CatalogSkeleton } from "./Skeletons";
-
-const STITCHED_COLLECTION_ITEMS = [
-  {
-    label: "Kurta Pajama",
-    handle: "kurta-pajama",
-    desc: "Egyptian Cotton & Luxury Weaves",
-  },
-  {
-    label: "Kurta Shalwar",
-    handle: "kurta-shalwar",
-    desc: "Artisanal Tailored Suits",
-  },
-  {
-    label: "Waistcoat",
-    handle: "waistcoat",
-    desc: "Bespoke Structured Elegance",
-  },
-];
-
-const UNSTITCHED_COLLECTION_ITEMS = [
-  {
-    label: "Plain Cotton",
-    handle: "cotton-plain",
-    desc: "Breathable & lightweight fine cotton",
-  },
-  {
-    label: "Embroidered Cotton",
-    handle: "cotton-embroidered",
-    desc: "Elevated cotton with subtle embroidery",
-  },
-  {
-    label: "Plain Boski",
-    handle: "plain-boski",
-    desc: "Traditional spun silk royal drape",
-  },
-  {
-    label: "Embroidered Boski",
-    handle: "boski-embroidered",
-    desc: "Classic Boski with master detailing",
-  },
-  {
-    label: "Plain Wash & Wear",
-    handle: "plain-wash-wear",
-    desc: "Wrinkle-resistant everyday luxury",
-  },
-  {
-    label: "Embroidered Wash & Wear",
-    handle: "embroidered-wash-wear",
-    desc: "Low-maintenance luxury embroidery",
-  },
-  {
-    label: "All Season Fabrics",
-    handle: "all-season-fabrics",
-    desc: "Versatile mid-weight comfort weaves",
-  },
-  {
-    label: "Premium Suiting",
-    handle: "premium-suiting",
-    desc: "Executive bespoke tailoring suiting",
-  },
-];
 
 interface CatalogProps {
   onProductClick: (product: Product) => void;
@@ -264,22 +203,20 @@ export default function Catalog({
   };
 
   const activeCatHandle = selectedCategory === "all-season-fabric" ? "all-season-fabrics" : selectedCategory;
-  const configHero = collectionConfig[activeCatHandle];
 
   const { getCollectionByHandle } = useCollectionImagesStore();
   const shopifyImage = getCollectionByHandle(activeCatHandle)?.imageUrl;
 
   const currentHero = {
-    title: configHero?.title || collection?.title || "Collection",
-    desc:
-      configHero?.description ||
-      collection?.description ||
-      "Explore our premium menswear fabrics.",
+    title: collection?.title || "Collection",
+    desc: collection?.description || "",
     image:
-      shopifyImage ||
       collection?.image ||
+      shopifyImage ||
       "/images/narkins_hero_cotton_1781159750545.png",
   };
+
+  const { tree } = useNavigationStore();
 
   if (loading) {
     return <CatalogSkeleton />;
@@ -571,7 +508,7 @@ export default function Catalog({
           )}
 
           {/* COLLECTION DESCRIPTION */}
-          {currentHero.desc && selectedCategory !== "sale-discount" && (
+          {currentHero.desc && currentHero.desc.trim() !== "" && selectedCategory !== "sale-discount" && (
             <div className="mt-16 pt-10 border-t border-[#F0EAE1] max-w-4xl mx-auto text-center">
               <h3 className="font-poppins text-xl font-bold text-[#1C1B19] mb-4">
                 About {currentHero.title}
@@ -584,33 +521,50 @@ export default function Catalog({
 
           {/* RELATED COLLECTIONS */}
           {(() => {
+            if (!tree || selectedCategory === "all") return null;
             const activeCat = selectedCategory === "all-season-fabric" ? "all-season-fabrics" : selectedCategory;
-            const isStitched = [
-              "stitched",
-              ...STITCHED_COLLECTION_ITEMS.map((item) => item.handle),
-            ].includes(activeCat);
-            const isUnstitched = [
-              "unstitched",
-              ...UNSTITCHED_COLLECTION_ITEMS.map((item) => item.handle),
-            ].includes(activeCat);
+            
+            // Find current collection in the tree to determine its parent
+            let parentCategory = null;
+            let siblings = [];
+            
+            // Extract all flat items
+            const allUnstitched = tree.unstitched?.columns?.flatMap(c => c.items) || [];
+            const allStitched = tree.stitched?.columns?.flatMap(c => c.items) || [];
+            const allTopNav = tree.topNav || [];
 
-            if (!isStitched && !isUnstitched) return null;
+            // Add the parent roots themselves in case we are viewing "stitched" or "unstitched" directly
+            const roots = [
+              { id: 'unstitched', label: 'Unstitched' },
+              { id: 'stitched', label: 'Stitched' }
+            ];
 
-            const sectionTitle = isStitched
-              ? "Related Stitched Collections"
-              : "Related Unstitched Collections";
-            const parentKey = isStitched ? "stitched" : "unstitched";
-            const itemsList = isStitched
-              ? STITCHED_COLLECTION_ITEMS
-              : UNSTITCHED_COLLECTION_ITEMS;
+            if (activeCat === 'unstitched') {
+              parentCategory = 'unstitched';
+              siblings = allUnstitched;
+            } else if (activeCat === 'stitched') {
+              parentCategory = 'stitched';
+              siblings = allStitched;
+            } else if (allUnstitched.some(item => item.id === activeCat)) {
+              parentCategory = 'unstitched';
+              siblings = allUnstitched;
+            } else if (allStitched.some(item => item.id === activeCat)) {
+              parentCategory = 'stitched';
+              siblings = allStitched;
+            } else if (allTopNav.some(item => item.id === activeCat)) {
+              // Top Nav has no "related" sibling groups to show usually, per instructions only Unstitched/Stitched have related sections
+              return null;
+            } else {
+              return null; // Not part of stitched/unstitched
+            }
 
-            const displayItems = itemsList.filter(
-              (item) =>
-                activeCat === parentKey ||
-                item.handle !== activeCat,
-            );
+            const displayItems = siblings.filter(item => item.id !== activeCat);
 
             if (displayItems.length === 0) return null;
+
+            const sectionTitle = parentCategory === 'stitched'
+              ? "Related Stitched Collections"
+              : "Related Unstitched Collections";
 
             return (
               <div className="mt-16 pt-10 border-t border-[#F0EAE1] max-w-6xl mx-auto text-center">
@@ -624,32 +578,45 @@ export default function Catalog({
                   className={`grid gap-4 ${
                     displayItems.length === 1
                       ? "grid-cols-1 max-w-sm mx-auto"
-                      : isStitched
+                      : parentCategory === 'stitched'
                         ? "grid-cols-1 sm:grid-cols-3"
                         : "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
                   }`}
                 >
-                  {displayItems.map((item) => (
-                    <button
-                      key={item.handle}
-                      onClick={() =>
-                        onSelectCategory && onSelectCategory(item.handle)
-                      }
-                      className="group p-6 bg-stone-50 border border-stone-200/80 rounded-xl hover:border-[#C5A880] hover:shadow-lg transition-all duration-300 text-left cursor-pointer flex flex-col justify-between"
-                    >
-                      <div>
-                        <h4 className="font-poppins text-base font-bold text-stone-800 group-hover:text-[#C5A880] transition-colors mb-1">
-                          {item.label}
-                        </h4>
-                        <p className="font-sans text-xs text-stone-500">
-                          {item.desc}
-                        </p>
-                      </div>
-                      <span className="mt-4 text-[11px] font-poppins font-semibold text-[#C5A880] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                        Explore Collection &rarr;
-                      </span>
-                    </button>
-                  ))}
+                  {displayItems.map((item) => {
+                    // Fetch full collection details from store if we need image/desc, but tree only has label/id.
+                    // Wait, tree only has label/id. I need image and description for Related Collections. 
+                    // Let's modify the map inside Related Collections to use the raw collection data? 
+                    // No, `tree` from navigationStore doesn't expose raw description and image on `items`. 
+                    // I need to update navigationStore to return `image` and `description` as well!
+                    // Let me fallback to label and use placeholder desc for now, I'll update navigationService next.
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() =>
+                          onSelectCategory && onSelectCategory(item.id)
+                        }
+                        className="group p-6 bg-stone-50 border border-stone-200/80 rounded-xl hover:border-[#C5A880] hover:shadow-lg transition-all duration-300 text-left cursor-pointer flex flex-col justify-between"
+                      >
+                        <div>
+                          {item.image && (
+                            <div className="w-full h-32 mb-4 overflow-hidden rounded-md bg-stone-200">
+                              <img src={item.image} alt={item.label} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                            </div>
+                          )}
+                          <h4 className="font-poppins text-base font-bold text-stone-800 group-hover:text-[#C5A880] transition-colors mb-1">
+                            {item.label}
+                          </h4>
+                          <p className="font-sans text-xs text-stone-500 line-clamp-2">
+                            {item.description ? item.description.split(" ").slice(0, 5).join(" ") + "..." : "Explore this curated premium collection."}
+                          </p>
+                        </div>
+                        <span className="mt-4 text-[11px] font-poppins font-semibold text-[#C5A880] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                          Explore Collection &rarr;
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             );

@@ -23,95 +23,7 @@ import saleBadgeImg from "../../assets/images/sale_Badge_result.webp";
 import { useProducts } from "../../hooks/useProducts";
 import { useSupabaseAuth } from "../../hooks/useSupabaseAuth";
 
-const NAV_STRUCTURE = [
-  { label: "Home", id: "all", hasChildren: false },
-  {
-    label: "Shop By Collection",
-    id: "shop_by_collection",
-    hasChildren: true,
-    isMegaMenu: true,
-    columns: [
-      {
-        title: "Cotton",
-        items: [
-          { label: "Plain Cotton", id: "cotton-plain" },
-          { label: "Embroidered Cotton", id: "cotton-embroidered" },
-        ],
-      },
-      {
-        title: "Boski",
-        items: [
-          { label: "Plain Boski", id: "plain-boski" },
-          { label: "Embroidered Boski", id: "boski-embroidered" },
-        ],
-      },
-      {
-        title: "Wash & Wear",
-        items: [
-          { label: "Plain Wash & Wear", id: "plain-wash-wear" },
-          {
-            label: "Embroidered Wash & Wear",
-            id: "embroidered-wash-wear",
-          },
-        ],
-      },
-    ],
-  },
-  { label: "New Arrivals", id: "new-arrivals", hasChildren: false },
-  { label: "Sale / Discount", id: "sale-discount", hasChildren: false },
-  {
-    label: "Unstitched",
-    id: "unstitched",
-    hasChildren: true,
-    isMegaMenu: true,
-    columns: [
-      {
-        title: "Cotton",
-        items: [
-          { label: "Plain Cotton", id: "cotton-plain" },
-          { label: "Embroidered Cotton", id: "cotton-embroidered" },
-        ],
-      },
-      {
-        title: "Boski",
-        items: [
-          { label: "Plain Boski", id: "plain-boski" },
-          { label: "Embroidered Boski", id: "boski-embroidered" },
-        ],
-      },
-      {
-        title: "Wash & Wear",
-        items: [
-          { label: "Plain Wash & Wear", id: "plain-wash-wear" },
-          {
-            label: "Embroidered Wash & Wear",
-            id: "embroidered-wash-wear",
-          },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Stitched",
-    id: "stitched",
-    hasChildren: true,
-    columns: [
-      {
-        title: "Stitched",
-        items: [
-          { label: "Kurta Pajama", id: "kurta-pajama" },
-          { label: "Kurta Shalwar", id: "kurta-shalwar" },
-          { label: "Waistcoat", id: "waistcoat" },
-        ],
-      },
-    ],
-  },
-  { label: "All Season Fabrics", id: "all-season-fabrics", hasChildren: false },
-  { label: "Premium Suiting", id: "premium-suiting", hasChildren: false },
-  { label: "Ihrams", id: "ihrams", hasChildren: false },
-  { label: "Contact", id: "contact", hasChildren: false },
-];
-
+import { useNavigationStore } from "../../store/useNavigationStore";
 const MagneticIcon = ({
   children,
   className = "",
@@ -604,15 +516,68 @@ export default function Navbar({
   const { products } = useProducts();
   const { isAdmin, signOut } = useSupabaseAuth();
 
+  const { tree, fetchNavigation } = useNavigationStore();
+
+  useEffect(() => {
+    fetchNavigation();
+  }, [fetchNavigation]);
+
   const dynamicNavStructure = React.useMemo(() => {
-    const isAdminRoute =
-      selectedCategory === "admin" || selectedCategory === "admin-reviews";
-    if (isAdmin && isAdminRoute) {
-      const contactIndex = NAV_STRUCTURE.findIndex(
-        (item) => item.id === "contact",
+    // 1. Construct base array from Shopify Tree or fallback
+    const baseNav = [
+      { label: "Home", id: "all", hasChildren: false },
+    ];
+
+    if (tree) {
+      // Create duplicate of Unstitched for Shop By Collection to reuse identical structure
+      const shopByCollection = {
+        ...tree.unstitched,
+        label: "Shop By Collection",
+        id: "shop_by_collection"
+      };
+
+      const topNavBefore = tree.topNav.filter(item => item.order <= 3);
+      const topNavAfter = tree.topNav.filter(item => item.order > 3);
+
+      baseNav.push(
+        shopByCollection,
+        ...topNavBefore,
+        tree.unstitched,
+        tree.stitched,
+        ...topNavAfter
       );
+    } else {
+      // Fallback while loading or error
+      baseNav.push(
+        { label: "Shop By Collection", id: "shop_by_collection", hasChildren: true, isMegaMenu: true, columns: [] },
+        { label: "White Collection", id: "white-collection", hasChildren: false },
+        { label: "New Arrivals", id: "new-arrivals", hasChildren: false },
+        { label: "Sale / Discount", id: "sale-discount", hasChildren: false },
+        { label: "Unstitched", id: "unstitched", hasChildren: true, isMegaMenu: true, columns: [] },
+        { label: "Stitched", id: "stitched", hasChildren: true, columns: [] }
+      );
+    }
+    
+    // Always append Contact at the end
+    baseNav.push({ label: "Contact", id: "contact", hasChildren: false });
+
+    // Deduplicate by id
+    const uniqueNav = [];
+    const seenIds = new Set();
+    for (const item of baseNav) {
+      if (!seenIds.has(item.id)) {
+        seenIds.add(item.id);
+        uniqueNav.push(item);
+      }
+    }
+    let finalNav = uniqueNav;
+
+    // 2. Apply Admin logic if applicable
+    const isAdminRoute = selectedCategory === "admin" || selectedCategory === "admin-reviews";
+    if (isAdmin && isAdminRoute) {
+      const contactIndex = finalNav.findIndex((item) => item.id === "contact");
       if (contactIndex !== -1) {
-        const updatedNav = [...NAV_STRUCTURE];
+        const updatedNav = [...finalNav];
         updatedNav.splice(contactIndex + 1, 0, {
           label: "Reviews",
           id: "admin-reviews",
@@ -621,12 +586,13 @@ export default function Navbar({
         return updatedNav;
       }
       return [
-        ...NAV_STRUCTURE,
+        ...finalNav,
         { label: "Reviews", id: "admin-reviews", hasChildren: false },
       ];
     }
-    return NAV_STRUCTURE;
-  }, [isAdmin, selectedCategory]);
+    
+    return finalNav;
+  }, [isAdmin, selectedCategory, tree]);
 
   // Local static search suggestion logic
   const searchResults = React.useMemo(() => {
@@ -651,6 +617,7 @@ export default function Navbar({
   const [activeMobileSubMenu, setActiveMobileSubMenu] = useState(null);
   const [unstitchedExpanded, setUnstitchedExpanded] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
+  const [megaMenuPosition, setMegaMenuPosition] = useState({ left: '50%' });
 
   const [hoveredId, setHoveredId] = useState(null);
   const [dropdownOpenId, setDropdownOpenId] = useState(null);
@@ -1027,13 +994,21 @@ export default function Navbar({
                     },
                   }}
                   className={
-                    item.id === "shop_by_collection"
+                    item.id === "shop_by_collection" || item.id === "unstitched"
                       ? "static overflow-visible"
                       : "relative overflow-visible"
                   }
-                  onMouseEnter={() => {
+                  onMouseEnter={(e) => {
                     setHoveredId(item.id);
-                    if (hasChildren) setDropdownOpenId(item.id);
+                    if (hasChildren) {
+                      setDropdownOpenId(item.id);
+                      if (item.id === "unstitched") {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const navRect = e.currentTarget.closest("nav").getBoundingClientRect();
+                        const center = rect.left - navRect.left + (rect.width / 2);
+                        setMegaMenuPosition({ left: center });
+                      }
+                    }
                   }}
                   onMouseLeave={() => {
                     setHoveredId(null);
@@ -1107,13 +1082,14 @@ export default function Navbar({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
                         transition={{ duration: 0.25, ease: "easeOut" }}
-                        className={`absolute top-full mt-2 bg-white border border-[#F0EAE1] shadow-2xl p-6 z-[100] rounded-xl text-left ${
+                        className={`absolute top-full mt-[14px] before:absolute before:-top-[14px] before:left-0 before:w-full before:h-[14px] before:bg-transparent bg-white border border-[#F0EAE1] shadow-2xl p-6 z-[100] rounded-xl text-left ${
                           item.id === "shop_by_collection"
                             ? "left-0 w-full max-w-[780px] grid grid-cols-1 sm:grid-cols-3 gap-6"
                             : item.isMegaMenu
-                            ? "w-[780px] -left-[280px] grid grid-cols-3 gap-6"
+                            ? "w-[780px] -translate-x-1/2 grid grid-cols-3 gap-6"
                             : "min-w-[240px] left-0 flex flex-col gap-4"
                         }`}
+                        style={item.id === "unstitched" ? { left: megaMenuPosition.left } : {}}
                         onMouseEnter={() => setDropdownOpenId(item.id)}
                         onMouseLeave={() => setDropdownOpenId(null)}
                       >
@@ -1166,7 +1142,7 @@ export default function Navbar({
                                 </div>
                               </div>
                             ))
-                          : item.columns[0].items.map((subItem, sIdx) => {
+                          : item.columns?.[0]?.items?.map((subItem, sIdx) => {
                               const isSubSale = subItem.id === "sale-discount";
                               const isNewArrivals =
                                 subItem.id === "new-arrivals";
@@ -1265,392 +1241,59 @@ export default function Navbar({
                   }}
                   className="flex flex-col gap-0.5"
                 >
-                  {/* HOME */}
-                  <motion.div
-                    variants={{
-                      hidden: { y: 20, opacity: 0 },
-                      visible: {
-                        y: 0,
-                        opacity: 1,
-                        transition: { duration: 0.3 },
-                      },
-                    }}
-                  >
-                    <MobileNavItemButton
-                      label="Home"
-                      onClick={() => handleCategoryNav("all")}
-                      hasSub={false}
-                      isExpanded={false}
-                      isActive={selectedCategory === "all"}
-                    />
-                  </motion.div>
-
-                  {/* SHOP BY COLLECTION */}
-                  <motion.div
-                    variants={{
-                      hidden: { y: 20, opacity: 0 },
-                      visible: {
-                        y: 0,
-                        opacity: 1,
-                        transition: { duration: 0.3 },
-                      },
-                    }}
-                  >
-                    <MobileNavItemButton
-                      label="Shop By Collection"
-                      onClick={() =>
-                        setActiveMobileSubMenu(
-                          activeMobileSubMenu === "shop_by_collection"
-                            ? null
-                            : "shop_by_collection",
-                        )
-                      }
-                      hasSub={true}
-                      isExpanded={activeMobileSubMenu === "shop_by_collection"}
-                    />
-                    {activeMobileSubMenu === "shop_by_collection" && (
-                      <div className="bg-stone-50/70 border-y border-stone-100 pl-8 pr-4 py-2 flex flex-col gap-3 my-1 rounded-md">
-                        <span className="font-sans text-[11px] tracking-wider text-[#C5A880] font-bold uppercase mt-1">
-                          Cotton
-                        </span>
-                        <button
-                          onClick={() => handleCategoryNav("cotton-plain")}
-                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                        >
-                          Plain Cotton
-                        </button>
-                        <button
-                          onClick={() =>
-                            handleCategoryNav("cotton-embroidered")
-                          }
-                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                        >
-                          Embroidered Cotton
-                        </button>
-
-                        <span className="font-sans text-[11px] tracking-wider text-[#C5A880] font-bold uppercase mt-2">
-                          Boski
-                        </span>
-                        <button
-                          onClick={() => handleCategoryNav("plain-boski")}
-                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                        >
-                          Plain Boski
-                        </button>
-                        <button
-                          onClick={() => handleCategoryNav("boski-embroidered")}
-                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                        >
-                          Embroidered Boski
-                        </button>
-
-                        <span className="font-sans text-[11px] tracking-wider text-[#C5A880] font-bold uppercase mt-2">
-                          Wash & Wear
-                        </span>
-                        <button
-                          onClick={() => handleCategoryNav("plain-wash-wear")}
-                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                        >
-                          Plain Wash & Wear
-                        </button>
-                        <button
-                          onClick={() =>
-                            handleCategoryNav("embroidered-wash-wear")
-                          }
-                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                        >
-                          Embroidered Wash & Wear
-                        </button>
-                      </div>
-                    )}
-                  </motion.div>
-
-                  {/* NEW ARRIVALS */}
-                  <motion.div
-                    variants={{
-                      hidden: { y: 20, opacity: 0 },
-                      visible: {
-                        y: 0,
-                        opacity: 1,
-                        transition: { duration: 0.3 },
-                      },
-                    }}
-                  >
-                    <MobileNavItemButton
-                      label="New Arrivals"
-                      onClick={() => handleCategoryNav("new-arrivals")}
-                      hasSub={false}
-                      isExpanded={false}
-                      isActive={selectedCategory === "new-arrivals"}
-                    />
-                  </motion.div>
-
-                  {/* SALE / DISCOUNT */}
-                  <motion.div
-                    variants={{
-                      hidden: { y: 20, opacity: 0 },
-                      visible: {
-                        y: 0,
-                        opacity: 1,
-                        transition: { duration: 0.3 },
-                      },
-                    }}
-                  >
-                    <MobileNavItemButton
-                      label="Sale / Discount"
-                      onClick={() => handleCategoryNav("sale-discount")}
-                      hasSub={false}
-                      isExpanded={false}
-                      isActive={selectedCategory === "sale-discount"}
-                    />
-                  </motion.div>
-
-                  {/* UNSTITCHED */}
-                  <motion.div
-                    variants={{
-                      hidden: { y: 20, opacity: 0 },
-                      visible: {
-                        y: 0,
-                        opacity: 1,
-                        transition: { duration: 0.3 },
-                      },
-                    }}
-                  >
-                    <MobileNavItemButton
-                      label="Unstitched"
-                      onClick={() =>
-                        setActiveMobileSubMenu(
-                          activeMobileSubMenu === "unstitched"
-                            ? null
-                            : "unstitched",
-                        )
-                      }
-                      hasSub={true}
-                      isExpanded={activeMobileSubMenu === "unstitched"}
-                    />
-                    {activeMobileSubMenu === "unstitched" && (
-                      <div className="bg-stone-50/70 border-y border-stone-100 pl-8 pr-4 py-2 flex flex-col gap-3 my-1 rounded-md">
-                        <span className="font-sans text-[11px] tracking-wider text-[#C5A880] font-bold uppercase mt-1">
-                          Cotton
-                        </span>
-                        <button
-                          onClick={() => handleCategoryNav("cotton-plain")}
-                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                        >
-                          Plain Cotton
-                        </button>
-                        <button
-                          onClick={() =>
-                            handleCategoryNav("cotton-embroidered")
-                          }
-                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                        >
-                          Embroidered Cotton
-                        </button>
-
-                        <span className="font-sans text-[11px] tracking-wider text-[#C5A880] font-bold uppercase mt-2">
-                          Boski
-                        </span>
-                        <button
-                          onClick={() => handleCategoryNav("plain-boski")}
-                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                        >
-                          Plain Boski
-                        </button>
-                        <button
-                          onClick={() => handleCategoryNav("boski-embroidered")}
-                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                        >
-                          Embroidered Boski
-                        </button>
-
-                        <span className="font-sans text-[11px] tracking-wider text-[#C5A880] font-bold uppercase mt-2">
-                          Wash & Wear
-                        </span>
-                        <button
-                          onClick={() => handleCategoryNav("plain-wash-wear")}
-                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                        >
-                          Plain Wash & Wear
-                        </button>
-                        <button
-                          onClick={() =>
-                            handleCategoryNav("embroidered-wash-wear")
-                          }
-                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                        >
-                          Embroidered Wash & Wear
-                        </button>
-                      </div>
-                    )}
-                  </motion.div>
-
-                  {/* STITCHED */}
-                  <motion.div
-                    variants={{
-                      hidden: { y: 20, opacity: 0 },
-                      visible: {
-                        y: 0,
-                        opacity: 1,
-                        transition: { duration: 0.3 },
-                      },
-                    }}
-                  >
-                    <MobileNavItemButton
-                      label="Stitched"
-                      onClick={() =>
-                        setActiveMobileSubMenu(
-                          activeMobileSubMenu === "stitched"
-                            ? null
-                            : "stitched",
-                        )
-                      }
-                      hasSub={true}
-                      isExpanded={activeMobileSubMenu === "stitched"}
-                    />
-                    {activeMobileSubMenu === "stitched" && (
-                      <div className="bg-stone-50/70 border-y border-stone-100 pl-8 pr-4 py-2 flex flex-col gap-3 my-1 rounded-md">
-                        <span className="font-sans text-[11px] tracking-wider text-[#C5A880] font-bold uppercase mt-1">
-                          Stitched Collection
-                        </span>
-                        <button
-                          onClick={() => handleCategoryNav("kurta-pajama")}
-                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                        >
-                          Kurta Pajama
-                        </button>
-                        <button
-                          onClick={() => handleCategoryNav("kurta-shalwar")}
-                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                        >
-                          Kurta Shalwar
-                        </button>
-                        <button
-                          onClick={() => handleCategoryNav("waistcoat")}
-                          className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
-                        >
-                          Waistcoat
-                        </button>
-                      </div>
-                    )}
-                  </motion.div>
-
-                  {/* ALL SEASON FABRICS */}
-                  <motion.div
-                    variants={{
-                      hidden: { y: 20, opacity: 0 },
-                      visible: {
-                        y: 0,
-                        opacity: 1,
-                        transition: { duration: 0.3 },
-                      },
-                    }}
-                  >
-                    <MobileNavItemButton
-                      label="All Season Fabrics"
-                      onClick={() => handleCategoryNav("all-season-fabrics")}
-                      hasSub={false}
-                      isExpanded={false}
-                      isActive={selectedCategory === "all-season-fabrics"}
-                    />
-                  </motion.div>
-
-                  {/* PREMIUM SUITING */}
-                  <motion.div
-                    variants={{
-                      hidden: { y: 20, opacity: 0 },
-                      visible: {
-                        y: 0,
-                        opacity: 1,
-                        transition: { duration: 0.3 },
-                      },
-                    }}
-                  >
-                    <MobileNavItemButton
-                      label="Premium Suiting"
-                      onClick={() => handleCategoryNav("premium-suiting")}
-                      hasSub={false}
-                      isExpanded={false}
-                      isActive={selectedCategory === "premium-suiting"}
-                    />
-                  </motion.div>
-
-                  {/* IHRAMS */}
-                  <motion.div
-                    variants={{
-                      hidden: { y: 20, opacity: 0 },
-                      visible: {
-                        y: 0,
-                        opacity: 1,
-                        transition: { duration: 0.3 },
-                      },
-                    }}
-                  >
-                    <MobileNavItemButton
-                      label="Ihrams"
-                      onClick={() => handleCategoryNav("ihrams")}
-                      hasSub={false}
-                      isExpanded={false}
-                      isActive={selectedCategory === "ihrams"}
-                    />
-                  </motion.div>
-
-                  {/* CONTACT */}
-                  <motion.div
-                    variants={{
-                      hidden: { y: 20, opacity: 0 },
-                      visible: {
-                        y: 0,
-                        opacity: 1,
-                        transition: { duration: 0.3 },
-                      },
-                    }}
-                  >
-                    <MobileNavItemButton
-                      label="Contact"
-                      onClick={() => {
-                        setIsSideDrawerOpen(false);
-                        handleCategoryNav("contact");
+                  {dynamicNavStructure.map((item) => (
+                    <motion.div
+                      key={item.id}
+                      variants={{
+                        hidden: { y: 20, opacity: 0 },
+                        visible: {
+                          y: 0,
+                          opacity: 1,
+                          transition: { duration: 0.3 },
+                        },
                       }}
-                      hasSub={false}
-                      isExpanded={false}
-                      isActive={selectedCategory === "contact"}
-                    />
-                  </motion.div>
-
-                  {isAdmin &&
-                    (selectedCategory === "admin" ||
-                      selectedCategory === "admin-reviews") && (
-                      <>
-                        <motion.div
-                          variants={{
-                            hidden: { y: 20, opacity: 0 },
-                            visible: {
-                              y: 0,
-                              opacity: 1,
-                              transition: { duration: 0.3 },
-                            },
-                          }}
-                        >
-                          <MobileNavItemButton
-                            label="REVIEWS"
-                            onClick={() => {
-                              setIsSideDrawerOpen(false);
-                              window.history.pushState(
-                                {},
-                                "",
-                                "/admin/reviews",
-                              );
-                              window.dispatchEvent(
-                                new PopStateEvent("popstate"),
-                              );
-                            }}
-                            hasSub={false}
-                            isExpanded={false}
-                          />
-                        </motion.div>
-                      </>
-                    )}
+                    >
+                      <MobileNavItemButton
+                        label={item.label}
+                        onClick={() => {
+                          if (item.hasChildren) {
+                            setActiveMobileSubMenu(
+                              activeMobileSubMenu === item.id ? null : item.id
+                            );
+                          } else if (item.id === "admin-reviews") {
+                            setIsSideDrawerOpen(false);
+                            window.history.pushState({}, "", "/admin/reviews");
+                            window.dispatchEvent(new PopStateEvent("popstate"));
+                          } else {
+                            handleCategoryNav(item.id);
+                          }
+                        }}
+                        hasSub={item.hasChildren}
+                        isExpanded={activeMobileSubMenu === item.id}
+                        isActive={selectedCategory === item.id}
+                      />
+                      {item.hasChildren && activeMobileSubMenu === item.id && item.columns && (
+                        <div className="bg-stone-50/70 border-y border-stone-100 pl-8 pr-4 py-2 flex flex-col gap-3 my-1 rounded-md">
+                          {item.columns.map((col) => (
+                            <React.Fragment key={col.title}>
+                              <span className="font-sans text-[11px] tracking-wider text-[#C5A880] font-bold uppercase mt-1">
+                                {col.title}
+                              </span>
+                              {col.items.map((subItem) => (
+                                <button
+                                  key={subItem.id}
+                                  onClick={() => handleCategoryNav(subItem.id)}
+                                  className="text-left font-sans text-[14px] font-medium text-stone-700 hover:text-black py-1 cursor-pointer"
+                                >
+                                  {subItem.label}
+                                </button>
+                              ))}
+                            </React.Fragment>
+                          ))}
+                        </div>
+                      )}
+                    </motion.div>
+                  ))}
                 </motion.div>
               </div>
 
