@@ -113,7 +113,7 @@ export const collectionConfig = {
   "kurta-shalwar": {
     title: "Kurta Shalwar",
     description:
-      "The quintessential symbol of Pakistani traditional menswear. Our Kurta Shalwar suits feature artisanal handcrafted tailoring, relaxed executive drape, and premium breathable fabrics engineered to maintain their crisp luster and structural integrity throughout day-long wear.",
+      "The quintessential symbol of traditional menswear. Our Kurta Shalwar suits feature artisanal handcrafted tailoring, relaxed executive drape, and premium breathable fabrics engineered to maintain their crisp luster and structural integrity throughout day-long wear.",
     bannerImage:
       "https://cdn.shopify.com/s/files/1/0982/9436/6578/collections/Kurta_Shalwar_result.webp?v=1782719667",
   },

@@ -218,7 +218,7 @@ export default function HomeHeroSection({ onSelectCategory }) {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[280px] sm:h-[380px] md:h-[520px] lg:h-[650px] xl:h-[760px] overflow-hidden bg-[#111] select-none group"
+      className="relative w-full h-[280px] sm:h-[380px] md:h-[520px] lg:h-[650px] xl:h-[760px] overflow-hidden isolation-isolate bg-[#111] select-none group"
       id="home-hero-stacked-banners"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}

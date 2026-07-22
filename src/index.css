@@ -8,15 +8,21 @@
 }
 
 html, body {
-  overflow-x: hidden;
+  overflow-x: hidden !important;
   width: 100%;
+  max-width: 100vw;
+}
+
+#root {
+  overflow-x: hidden !important;
+  width: 100%;
+  max-width: 100%;
 }
 
 /* Keep browser's main page scrollbar styled and visible on far right */
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {
   width: 8px;
-  height: 8px;
 }
 
 html::-webkit-scrollbar-track,
@@ -60,7 +66,19 @@ body {
   animation: pulseGlow 2.5s infinite ease-in-out;
 }
 
-/* Hide scrollbars for internal containers using targeted class */
+/* Hide scrollbars for all internal containers, menus, and carousels so ONLY the main page window scrollbar exists */
+*:not(html):not(body) {
+  scrollbar-width: none !important; /* Firefox */
+  -ms-overflow-style: none !important; /* IE and Edge */
+  -webkit-overflow-scrolling: touch; /* Momentum scrolling on iOS */
+}
+
+*:not(html):not(body)::-webkit-scrollbar {
+  display: none !important; /* Chrome, Safari, Edge, Opera */
+  width: 0 !important;
+  height: 0 !important;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
