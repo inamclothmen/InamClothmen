@@ -1,5 +1,5 @@
 import React from "react";
-import logoImg from "../assets/images/inam_logo.png";
+import logoImg from "../assets/images/inam_logo.webp";
 
 /**
  * INAM Premium Men's Clothing Official Logo Component
@@ -18,6 +18,11 @@ export default function InamLogo({
       <img
         src={logoImg}
         alt="INAM Cloth Mens"
+        width="200"
+        height="96"
+        loading="eager"
+        fetchPriority="high"
+        decoding="sync"
         className={`w-full h-full object-contain ${variant === "dark" ? "invert brightness-200" : ""}`}
         referrerPolicy="no-referrer"
       />

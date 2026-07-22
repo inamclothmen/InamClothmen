@@ -42,7 +42,7 @@ export default function Catalog({
   const { collection, loading, error } = useCollections(selectedCategory);
 
   React.useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [selectedCategory]);
 
   const [showFilters, setShowFilters] = useState(false);
@@ -246,7 +246,7 @@ export default function Catalog({
 
   return (
     <div
-      className="flex flex-col w-full"
+      className="flex flex-col w-full relative overflow-x-hidden"
       id={`collection-page-${selectedCategory}`}
     >
       <SEO 
@@ -266,8 +266,9 @@ export default function Catalog({
           className="relative w-full h-[260px] sm:h-[280px] md:h-[320px] lg:h-[500px] xl:h-[600px] bg-[#1C1B19] overflow-hidden select-none flex items-center group"
         >
           {/* Background Image with Premium Apple/Nike Entrance */}
-          <div className="absolute inset-0 z-0 overflow-hidden">
+          <div className="absolute inset-0 z-0 overflow-hidden isolation-isolate">
             <motion.img
+              key={currentHero.image}
               src={currentHero.image}
               alt={currentHero.title}
               initial={{ scale: 1.15, opacity: 0, filter: "blur(6px)" }}

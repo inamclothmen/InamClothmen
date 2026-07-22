@@ -200,11 +200,12 @@ export default function MainContentRouter({
         </motion.div>
       ) : selectedCategory !== "all" ? (
         <motion.div
-          key={`catalog-${selectedCategory}`}
+          key="catalog-view"
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -15 }}
           transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
+          className="w-full relative overflow-x-hidden"
         >
           <React.Suspense fallback={<div className="min-h-screen"></div>}>
             <Catalog 
@@ -228,6 +229,7 @@ export default function MainContentRouter({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.5 }}
+          className="w-full relative overflow-x-hidden"
         >
           <HomePage
             selectedCategory={selectedCategory}

@@ -1,28 +1,34 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getCollectionByHandle } from "../services/collections";
-import { getCollectionHandle } from "../lib/collectionMap";
 import { getAllProducts, FALLBACK_STITCHED_PRODUCTS } from "../services/products";
 
 export const useCollections = (categoryKey) => {
   const [collection, setCollection] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const currentKeyRef = useRef(categoryKey);
 
   useEffect(() => {
+    currentKeyRef.current = categoryKey;
+    let isSubscribed = true;
+
     const fetchCollection = async () => {
       try {
-        setLoading(true);
+        // If we don't have a collection yet, show loading
+        if (!collection) {
+          setLoading(true);
+        }
+        
+        let data = null;
         if (!categoryKey || categoryKey === "all") {
-          // Fetch all products instead
           const allProds = await getAllProducts();
-          setCollection({
+          data = {
             title: "All Products",
             products: allProds
-          });
+          };
         } else {
-          // Use exact Shopify collection handle from URL directly
-          const handle = categoryKey;
-          let data = await getCollectionByHandle(handle);
+          const handle = categoryKey;
+          data = await getCollectionByHandle(handle);
           
           const stitchedHandles = ["stitched", "kurta-pajama", "kurta-shalwar", "waistcoat"];
           if ((!data || !data.products || data.products.length === 0) && stitchedHandles.includes(handle)) {
@@ -39,18 +45,27 @@ export const useCollections = (categoryKey) => {
               products: matchedProducts
             };
           }
+        }
 
-          if (data) {          } else {          }          
+        if (isSubscribed && currentKeyRef.current === categoryKey) {
           setCollection(data);
+          setError(null);
+          setLoading(false);
         }
       } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
+        if (isSubscribed) {
+          setError(err.message);
+          setLoading(false);
+        }
       }
     };
+
     fetchCollection();
+
+    return () => {
+      isSubscribed = false;
+    };
   }, [categoryKey]);
 
-  return { collection, loading, error };
+  return { collection, loading: loading && !collection, error };
 };

@@ -152,7 +152,7 @@ export default function App() {
   });
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [activeProduct, selectedCategory]);
 
   const sampleUser = customer || {
@@ -205,7 +205,7 @@ export default function App() {
         onLogout={() => setShowLogoutConfirm(true)}
       />
 
-      <main id="main-content">
+      <main id="main-content" className="w-full relative overflow-x-hidden">
       <MainContentRouter
         activeProductHandle={activeProductHandle}
         productLoading={productLoading}

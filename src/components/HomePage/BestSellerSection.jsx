@@ -38,18 +38,26 @@ export default function BestSellerSection({
     const fetchCollections = async () => {
       setLoading(true);
       try {
-        // Fetch All Season Fabrics
-        const allSeasonColl = await getCollectionByHandle("all-season-fabrics");
-        const allSeason = allSeasonColl?.products?.slice(0, 5) || [];
-
-        // Fetch Ihrams
-        const ihramsColl = await getCollectionByHandle("ihrams");
-        const ihrams = ihramsColl?.products?.slice(0, 5) || [];
-
-        // Fetch Stitched: ONLY from Kurta Pajama, Kurta Shalwar, Waistcoat collections
         const stitchedHandles = ["kurta-pajama", "kurta-shalwar", "waistcoat"];
-        const stitchedPromises = stitchedHandles.map(handle => getCollectionByHandle(handle, 10));
-        const stitchedResults = await Promise.all(stitchedPromises);
+        const unstitchedHandles = [
+          "cotton-plain",
+          "cotton-embroidered",
+          "plain-boski",
+          "boski-embroidered",
+          "plain-wash-wear",
+          "embroidered-wash-wear"
+        ];
+
+        // Execute all collection queries in a single parallel batch
+        const [allSeasonColl, ihramsColl, stitchedResults, unstitchedResults] = await Promise.all([
+          getCollectionByHandle("all-season-fabrics"),
+          getCollectionByHandle("ihrams"),
+          Promise.all(stitchedHandles.map(handle => getCollectionByHandle(handle, 10))),
+          Promise.all(unstitchedHandles.map(handle => getCollectionByHandle(handle, 1)))
+        ]);
+
+        const allSeason = allSeasonColl?.products?.slice(0, 5) || [];
+        const ihrams = ihramsColl?.products?.slice(0, 5) || [];
 
         const rawStitched = [];
         stitchedResults.forEach(coll => {
@@ -83,19 +91,6 @@ export default function BestSellerSection({
           });
         }
 
-        // Fetch Unstitched: 1 from each of 6 specific collections
-        const unstitchedHandles = [
-          "cotton-plain",
-          "cotton-embroidered",
-          "plain-boski",
-          "boski-embroidered",
-          "plain-wash-wear",
-          "embroidered-wash-wear"
-        ];
-        
-        const unstitchedPromises = unstitchedHandles.map(handle => getCollectionByHandle(handle, 1));
-        const unstitchedResults = await Promise.all(unstitchedPromises);
-        
         const unstitched = [];
         unstitchedResults.forEach(coll => {
           if (coll && coll.products && coll.products.length > 0) {
@@ -109,7 +104,7 @@ export default function BestSellerSection({
           stitched,
           ihrams
         });
-      } catch (err) {      } finally {
+      } catch (err) {      } finally {
         setLoading(false);
       }
     };
@@ -205,9 +200,9 @@ export default function BestSellerSection({
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.3 }}
                 className="grid grid-cols-2 gap-3 md:flex md:gap-6 w-full"
               >

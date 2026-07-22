@@ -2,8 +2,15 @@ import { shopifyFetch } from "../lib/shopifyClient";
 import { GET_COLLECTION_BY_HANDLE, GET_COLLECTION_IMAGES } from "../lib/graphql";
 import { transformShopifyProduct } from "./products";
 
+const collectionCache = new Map();
+
 export const getCollectionByHandle = async (handle, first = 250) => {
   const lookupHandle = handle === "all-season-fabric" ? "all-season-fabrics" : handle;
+  const cacheKey = `${lookupHandle}_${first}`;
+  if (collectionCache.has(cacheKey)) {
+    return collectionCache.get(cacheKey);
+  }
+
   let data = await shopifyFetch({
     query: GET_COLLECTION_BY_HANDLE,
     variables: { handle: lookupHandle, first }
@@ -31,7 +38,7 @@ export const getCollectionByHandle = async (handle, first = 250) => {
   if (lookupHandle === "all-season-fabrics" || collection.handle === "all-season-fabric") standardizedHandle = "all-season-fabrics";
   if (lookupHandle === "sale-discount" || collection.handle === "sale") standardizedHandle = "sale-discount";
 
-  return {
+  const result = {
     id: collection.id,
     handle: standardizedHandle,
     title: collection.title,
@@ -42,9 +49,17 @@ export const getCollectionByHandle = async (handle, first = 250) => {
       return { ...p, _collectionHandle: standardizedHandle };
     }) || []
   };
+
+  collectionCache.set(cacheKey, result);
+  return result;
 };
 
 export const getCollectionImages = async (first = 10) => {
+  const cacheKey = `images_${first}`;
+  if (collectionCache.has(cacheKey)) {
+    return collectionCache.get(cacheKey);
+  }
+
   const data = await shopifyFetch({
     query: GET_COLLECTION_IMAGES,
     variables: { first }
@@ -60,5 +75,6 @@ export const getCollectionImages = async (first = 10) => {
     altText: edge.node.image?.altText || null
   }));
 
+  collectionCache.set(cacheKey, mappedCollections);
   return mappedCollections;
 };

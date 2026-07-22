@@ -498,7 +498,7 @@ const MobileBottomSheetItemButton = ({
   );
 };
 
-export default function Navbar({
+const Navbar = React.memo(function Navbar({
   cart = [],
   wishlistCount = 0,
   onOpenCart,
@@ -1005,9 +1005,14 @@ export default function Navbar({
                       setDropdownOpenId(item.id);
                       if (item.id === "unstitched") {
                         const rect = e.currentTarget.getBoundingClientRect();
-                        const navRect = e.currentTarget.closest("nav").getBoundingClientRect();
-                        const center = rect.left - navRect.left + (rect.width / 2);
-                        setMegaMenuPosition({ left: center });
+                        const navEl = e.currentTarget.closest("nav");
+                        if (navEl) {
+                          const navRect = navEl.getBoundingClientRect();
+                          const rawCenter = rect.left - navRect.left + (rect.width / 2);
+                          const menuHalfWidth = 390;
+                          const clampedCenter = Math.max(menuHalfWidth, Math.min(navRect.width - menuHalfWidth, rawCenter));
+                          setMegaMenuPosition({ left: clampedCenter });
+                        }
                       }
                     }
                   }}
@@ -1688,4 +1693,6 @@ export default function Navbar({
       </AnimatePresence>
     </motion.div>
   );
-}
+});
+
+export default Navbar;

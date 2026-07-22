@@ -250,6 +250,7 @@ export default function Footer({ onSelectCategory }) {
                 type="email"
                 required
                 placeholder="Enter Email Address"
+                aria-label="Enter Email Address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="bg-transparent text-xs text-white placeholder-stone-500 flex-1 px-2 py-1.5 focus:outline-none"

@@ -147,13 +147,13 @@ export default function HomeHeroSection({ onSelectCategory }) {
         defaults: { ease: "power4.out" },
       });
 
-      gsap.set(containerRef.current, { opacity: 0 });
+      gsap.set(containerRef.current, { opacity: 1 });
 
       if (img) {
         gsap.set(img, {
-          scale: 1.15,
-          opacity: 0,
-          filter: "blur(6px)",
+          scale: 1.05,
+          opacity: 1,
+          filter: "blur(0px)",
         });
       }
 
@@ -254,6 +254,7 @@ export default function HomeHeroSection({ onSelectCategory }) {
             alt={banners[bannerIndex].main}
             loading={bannerIndex === 0 ? "eager" : "lazy"}
             fetchPriority={bannerIndex === 0 ? "high" : "auto"}
+            fetchpriority={bannerIndex === 0 ? "high" : "auto"}
             decoding={bannerIndex === 0 ? "sync" : "async"}
             width="1200"
             height="1600"
