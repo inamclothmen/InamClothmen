@@ -11,12 +11,15 @@ export const useAppRouting = () => {
   useEffect(() => {
     const handleLocationChange = () => {
       const path = window.location.pathname;
-      const authRoutes = ["login", "signup", "forgot-password", "account", "orders", "addresses", "wishlist", "contact", "sso-callback"];
+      const exactRoutes = [
+        "login", "signup", "forgot-password", "account", "orders", "addresses", "wishlist", "contact", "sso-callback",
+        "privacy-policy", "terms-and-conditions", "shipping-policy", "return-refund-policy", "cancellation-policy"
+      ];
       const exactRoute = path.replace(/^\//, "");
       if (path === "/checkout") {
         setSelectedCategory("checkout");
         setActiveProductHandle(null);
-      } else if (authRoutes.includes(exactRoute)) {
+      } else if (exactRoutes.includes(exactRoute)) {
         setSelectedCategory(exactRoute);
         setActiveProductHandle(null);
       } else if (path.startsWith("/product/")) {

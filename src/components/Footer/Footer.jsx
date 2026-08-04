@@ -269,11 +269,39 @@ export default function Footer({ onSelectCategory }) {
             )}
           </form>
         </motion.div>
-
       </motion.div>
 
+      {/* Premium Legal Navigation Row */}
+      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 pb-4 border-t border-white/10 flex justify-center">
+        <nav aria-label="Legal Navigation">
+          <ul className="flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-5 gap-y-2 text-xs font-poppins font-medium tracking-wider text-[#DDD2BE]/70">
+            {[
+              { id: "privacy-policy", label: "Privacy Policy" },
+              { id: "terms-and-conditions", label: "Terms & Conditions" },
+              { id: "shipping-policy", label: "Shipping Policy" },
+              { id: "return-refund-policy", label: "Return & Refund Policy" },
+              { id: "cancellation-policy", label: "Cancellation Policy" }
+            ].map((link, idx) => (
+              <React.Fragment key={link.id}>
+                {idx > 0 && <li aria-hidden="true" className="text-[#C5A880]/40 select-none text-[10px] hidden sm:inline">•</li>}
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onSelectCategory && onSelectCategory(link.id)}
+                    aria-label={`View ${link.label}`}
+                    className="hover:text-[#C5A880] focus:text-[#C5A880] focus:outline-none focus:ring-1 focus:ring-[#C5A880]/50 rounded-xs transition-colors duration-200 cursor-pointer bg-transparent border-none p-0 text-xs font-medium tracking-wider text-[#DDD2BE]/70"
+                  >
+                    {link.label}
+                  </button>
+                </li>
+              </React.Fragment>
+            ))}
+          </ul>
+        </nav>
+      </div>
+
       {/* Decorative footer details */}
-      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8 pb-[90px] md:pb-8 flex flex-col md:flex-row items-center justify-between gap-6 text-[10px] text-stone-500 font-poppins">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-4 pb-[90px] md:pb-8 flex flex-col md:flex-row items-center justify-between gap-6 text-[10px] text-stone-500 font-poppins">
         <p className="text-center md:text-left">
           © 2026 INAM CLOTH MENS TRADING CORPORATION. ALL RIGHTS RESERVED. REGISTERED TRADEMARK.
         </p>

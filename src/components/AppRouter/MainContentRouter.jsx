@@ -15,6 +15,7 @@ const SignUpPage = React.lazy(() => import("../Auth/SignUpPage"));
 const ForgotPasswordPage = React.lazy(() => import("../Auth/ForgotPasswordPage"));
 const AccountPage = React.lazy(() => import("../Auth/AccountPage"));
 const ProtectedRoute = React.lazy(() => import("../Auth/ProtectedRoute"));
+const LegalPage = React.lazy(() => import("../../components/Legal/LegalPage"));
 
 export default function MainContentRouter({
   activeProductHandle,
@@ -84,6 +85,19 @@ export default function MainContentRouter({
         >
           <React.Suspense fallback={<div className="min-h-screen"></div>}>
             <ContactPage />
+          </React.Suspense>
+          <Footer onSelectCategory={handleSelectCategory} />
+        </motion.div>
+      ) : ["privacy-policy", "terms-and-conditions", "shipping-policy", "return-refund-policy", "cancellation-policy"].includes(selectedCategory) ? (
+        <motion.div
+          key={`legal-${selectedCategory}`}
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -15 }}
+          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
+        >
+          <React.Suspense fallback={<div className="min-h-screen bg-white"></div>}>
+            <LegalPage policyType={selectedCategory} onSelectCategory={handleSelectCategory} />
           </React.Suspense>
           <Footer onSelectCategory={handleSelectCategory} />
         </motion.div>

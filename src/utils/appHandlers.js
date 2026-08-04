@@ -17,8 +17,11 @@ export const useAppHandlers = ({
     const cat = rawCat === "all-season-fabric" ? "all-season-fabrics" : rawCat;
     setActiveProductHandle(null);
     setSelectedCategory(cat);
-    const authRoutes = ["login", "signup", "forgot-password", "account", "orders", "addresses", "wishlist", "checkout", "contact"];
-    const targetPath = cat === "all" ? "/" : authRoutes.includes(cat) ? `/${cat}` : `/collection/${cat}`;
+    const exactRoutes = [
+      "login", "signup", "forgot-password", "account", "orders", "addresses", "wishlist", "checkout", "contact",
+      "privacy-policy", "terms-and-conditions", "shipping-policy", "return-refund-policy", "cancellation-policy"
+    ];
+    const targetPath = cat === "all" ? "/" : exactRoutes.includes(cat) ? `/${cat}` : `/collection/${cat}`;
     window.history.pushState(null, "", targetPath);
     window.dispatchEvent(new Event("popstate"));
     window.scrollTo(0, 0);
