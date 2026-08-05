@@ -252,7 +252,6 @@ export default function HomeHeroSection({ onSelectCategory }) {
             alt={banners[bannerIndex].main}
             loading={bannerIndex === 0 ? "eager" : "lazy"}
             fetchPriority={bannerIndex === 0 ? "high" : "auto"}
-            fetchpriority={bannerIndex === 0 ? "high" : "auto"}
             decoding={bannerIndex === 0 ? "sync" : "async"}
             width="1200"
             height="1600"

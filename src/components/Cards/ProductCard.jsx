@@ -467,7 +467,6 @@ const ProductCard = memo(({
               draggable={false}
               onClick={handleImageClick}
               loading={priority && currentImageIndex === 0 ? "eager" : "lazy"}
-              fetchpriority={priority && currentImageIndex === 0 ? "high" : "auto"}
               fetchPriority={priority && currentImageIndex === 0 ? "high" : "auto"}
               decoding={priority && currentImageIndex === 0 ? "sync" : "async"}
               width="400"

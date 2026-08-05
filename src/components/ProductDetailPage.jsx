@@ -38,6 +38,21 @@ export default function ProductDetailPage({
   user,
   onAuthRequired,
 }) {
+  if (!product || typeof product !== "object") {
+    return (
+      <div className="min-h-[70vh] bg-[#FAF9F6] flex flex-col items-center justify-center p-8 text-center font-poppins">
+        <h2 className="text-2xl font-medium text-[#1C1B19] mb-3">Product Specimen Not Found</h2>
+        <p className="text-stone-500 text-sm mb-6">The requested luxury suit specimen could not be located in our catalog.</p>
+        <button
+          onClick={onClose}
+          className="px-6 py-3 bg-[#1C1B19] text-white rounded-full text-xs font-bold uppercase tracking-widest hover:bg-[#C5A880] transition-colors cursor-pointer"
+        >
+          Return to Catalog
+        </button>
+      </div>
+    );
+  }
+
   const { products } = useProducts();
 
   const [selectedCol, setSelectedCol] = useState(
@@ -221,14 +236,14 @@ export default function ProductDetailPage({
     }
   };
 
-  useEffect(() => {  }, [product, collectionTitle, collectionHandle, relatedProducts.length]);
+  useEffect(() => {  }, [product, collectionTitle, collectionHandle, relatedProducts.length]);
 
   // Get breadcrumbs based on product category
   const getBreadcrumbs = (prod) => {
     const crumbs = [{ label: "Home" }];
-    const nameLow = prod.name.toLowerCase();
+    const nameLow = (prod?.name || "").toLowerCase();
 
-    if (prod.category === "cotton") {
+    if (prod?.category === "cotton") {
       crumbs.push({ label: "Unstitched" });
       crumbs.push({ label: "Cotton" });
       crumbs.push({
@@ -236,7 +251,7 @@ export default function ProductDetailPage({
           ? "Embroidered Cotton"
           : "Plain Cotton",
       });
-    } else if (prod.category === "bosky") {
+    } else if (prod?.category === "bosky") {
       crumbs.push({ label: "Unstitched" });
       crumbs.push({ label: "Boski" });
       crumbs.push({
@@ -244,7 +259,7 @@ export default function ProductDetailPage({
           ? "Embroidered Boski"
           : "Plain Boski",
       });
-    } else if (prod.category === "washwear") {
+    } else if (prod?.category === "washwear") {
       crumbs.push({ label: "Unstitched" });
       crumbs.push({ label: "Wash & Wear" });
       crumbs.push({
@@ -252,13 +267,13 @@ export default function ProductDetailPage({
           ? "Embroidered Wash & Wear"
           : "Plain Wash & Wear",
       });
-    } else if (prod.category === "stitched") {
+    } else if (prod?.category === "stitched") {
       crumbs.push({ label: "Shop By Collection" });
       crumbs.push({ label: "Boutique Work" });
     } else {
       crumbs.push({ label: "Shop By Collection" });
     }
-    crumbs.push({ label: prod.name });
+    crumbs.push({ label: prod?.name || "Product" });
     return crumbs;
   };
 
@@ -410,7 +425,7 @@ export default function ProductDetailPage({
             }}
             className="text-[10px] font-poppins tracking-[0.25em] text-[#C5A880] font-black uppercase mb-1 block"
           >
-            INAM MENSWEAR / {product.category.toUpperCase()}
+            INAM MENSWEAR / {(product?.category || "UNSTITCHED").toUpperCase()}
           </motion.span>
 
           {/* Product Title */}
