@@ -18,7 +18,12 @@ interface CatalogProps {
   onAddToCart: (
     product: Product,
     quantity: number,
-    color: { name: string; hex: string },
+    color?: { name: string; hex: string },
+  ) => void;
+  onBuyNow?: (
+    product: Product,
+    quantity: number,
+    color?: { name: string; hex: string },
   ) => void;
   onToggleWishlist: (productId: string) => void;
   wishlist: string[];

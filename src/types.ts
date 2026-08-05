@@ -1,21 +1,26 @@
 export interface Product {
   id: string;
   handle?: string;
+  _collectionHandle?: string;
   name: string;
   category: string;
+  vendor?: string;
   images?: string[];
   price: number;
   originalPrice?: number;
-  description: string;
-  longDescription: string;
+  description?: string;
+  longDescription?: string;
   image: string;
-  colors: { name: string; hex: string }[];
-  specs: { label: string; value: string }[];
+  colors?: { name: string; hex: string }[];
+  specs?: { label: string; value: string }[];
   isNew?: boolean;
   isBestSeller?: boolean;
-  rating: number;
-  reviewsCount: number;
+  rating?: number;
+  reviewsCount?: number;
   badge?: string;
+  isBanner?: boolean;
+  isShowcase?: boolean;
+  isCollectionCard?: boolean;
   fabricDetails?: {
     weave?: string;
     weight?: string; // e.g. "Lightweight (110 gsm)", "Medium (145 gsm)", "Heavy Finish"

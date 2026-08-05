@@ -167,11 +167,12 @@ export default function App() {
   return (
     <div className="bg-stone-50 min-h-screen font-sans selection:bg-[#C5A880] selection:text-[#1C1B19] overflow-x-hidden w-full relative">
       <Toaster
-        position="top-center"
+        position="top-right"
         toastOptions={{
           style: {
             background: "#1C1B19",
-            color: "#fff",
+            color: "#FAF9F6",
+            border: "1px solid #C5A880",
             borderRadius: "100px",
             fontFamily: "Poppins, sans-serif",
             fontSize: "13px",
@@ -181,29 +182,29 @@ export default function App() {
         }}
       />
 
-      <Navbar
-        cart={cart}
-        wishlistCount={wishlist.length}
-        onOpenCart={() => setIsCartOpen(true)}
-        onOpenProfile={() => {
+      {React.createElement(Navbar as any, {
+        cart,
+        wishlistCount: wishlist.length,
+        onOpenCart: () => setIsCartOpen(true),
+        onOpenProfile: () => {
           if (!isLoggedIn) {
             handlers.handleSelectCategory("login");
           } else {
             handlers.handleSelectCategory("account");
           }
-        }}
-        onOpenWishlist={() => handlers.handleSelectCategory("wishlist")}
-        selectedCategory={selectedCategory}
-        onSelectCategory={handlers.handleSelectCategory}
-        searchTerm={searchTerm}
-        onSearchChange={(tm) => {
+        },
+        onOpenWishlist: () => handlers.handleSelectCategory("wishlist"),
+        selectedCategory,
+        onSelectCategory: handlers.handleSelectCategory,
+        searchTerm,
+        onSearchChange: (tm: any) => {
           setActiveProductHandle(null);
           setSearchTerm(tm);
-        }}
-        customer={customer}
-        customerLoading={customerLoading}
-        onLogout={() => setShowLogoutConfirm(true)}
-      />
+        },
+        customer,
+        customerLoading,
+        onLogout: () => setShowLogoutConfirm(true),
+      })}
 
       <main id="main-content" className="w-full relative overflow-x-hidden">
       <MainContentRouter
@@ -267,14 +268,14 @@ export default function App() {
 
       {/* Mobile Bottom Navigation — mobile only, no desktop impact */}
       <React.Suspense fallback={null}>
-        <MobileBottomNav
-          selectedCategory={selectedCategory}
-          onSelectCategory={handlers.handleSelectCategory}
-          onOpenCart={() => setIsCartOpen(true)}
-          onOpenSearch={() => {}}
-          cart={cart}
-          isCartOpen={isCartOpen}
-        />
+        {React.createElement(MobileBottomNav as any, {
+          selectedCategory,
+          onSelectCategory: handlers.handleSelectCategory,
+          onOpenCart: () => setIsCartOpen(true),
+          onOpenSearch: () => {},
+          cart,
+          isCartOpen,
+        })}
       </React.Suspense>
 
       <React.Suspense fallback={null}>
