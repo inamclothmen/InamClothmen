@@ -14,8 +14,7 @@ export function injectJSONLD(schemaId, schemaObj) {
     script.type = "application/ld+json";
     script.innerHTML = JSON.stringify(schemaObj);
     document.head.appendChild(script);
-  } catch (e) {
-  }
+  } catch (e) {}
 }
 
 export function generateProductSchema(product) {
@@ -24,46 +23,47 @@ export function generateProductSchema(product) {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
-    "name": product.name,
-    "image": product.images || [product.image],
-    "description": product.longDescription || product.description,
-    "sku": product.handle || product.id,
-    "brand": {
+    name: product.name,
+    image: product.images || [product.image],
+    description: product.longDescription || product.description,
+    sku: product.handle || product.id,
+    brand: {
       "@type": "Brand",
-      "name": "INAM Cloth Mens"
+      name: "INAM Cloth Mens",
     },
-    "offers": {
+    offers: {
       "@type": "Offer",
-      "url": window.location.href,
-      "priceCurrency": "PKR",
-      "price": product.price,
-      "availability": "https://schema.org/InStock",
-      "priceValidUntil": "2030-12-31"
+      url: window.location.href,
+      priceCurrency: "PKR",
+      price: product.price,
+      availability: "https://schema.org/InStock",
+      priceValidUntil: "2030-12-31",
     },
-    "aggregateRating": {
+    aggregateRating: {
       "@type": "AggregateRating",
-      "ratingValue": product.rating || 4.8,
-      "reviewCount": product.reviewsCount || 45
-    }
+      ratingValue: product.rating || 4.8,
+      reviewCount: product.reviewsCount || 45,
+    },
   };
 }
 
 export function generateCollectionSchema(collection) {
   if (!collection) return null;
 
-  const itemListElement = collection.products?.map((prod, idx) => ({
-    "@type": "ListItem",
-    "position": idx + 1,
-    "url": `${window.location.origin}/product/${prod.handle || prod.id}`
-  })) || [];
+  const itemListElement =
+    collection.products?.map((prod, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      url: `${window.location.origin}/product/${prod.handle || prod.id}`,
+    })) || [];
 
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    "name": collection.title,
-    "description": collection.description,
-    "numberOfItems": itemListElement.length,
-    "itemListElement": itemListElement
+    name: collection.title,
+    description: collection.description,
+    numberOfItems: itemListElement.length,
+    itemListElement: itemListElement,
   };
 }
 
@@ -71,26 +71,29 @@ export function generateOrganizationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": ["Organization", "ClothingStore"],
-    "name": "INAM CLOTH MENS",
-    "url": window.location.origin,
-    "logo": `${window.location.origin}/images/inam_brand_badge.webp`,
-    "telephone": "+91 8510809293",
-    "address": {
+    name: "INAM CLOTH EMPORIUM",
+    legalName: "AHTESHAM UL HUQ",
+    taxID: "07AQVPH5618Q1ZX",
+    url: window.location.origin,
+    logo: `${window.location.origin}/images/inam_brand_badge.webp`,
+    telephone: "+91 8510809293",
+    address: {
       "@type": "PostalAddress",
-      "streetAddress": "A-68, New Noorani Market, Patparganj Road, Near SBI",
-      "addressLocality": "Khureji Khas, Delhi",
-      "postalCode": "110051",
-      "addressCountry": "IN"
+      streetAddress:
+        "A-86, NEW NO.A-68, SHOP NO.A-3, NOORANI MKT, KHUREJI KHAS",
+      addressLocality: "East Delhi, Delhi",
+      postalCode: "110051",
+      addressCountry: "IN",
     },
-    "geo": {
+    geo: {
       "@type": "GeoCoordinates",
-      "addressRegion": "IN-DL",
-      "addressLocality": "Delhi"
+      addressRegion: "IN-DL",
+      addressLocality: "Delhi",
     },
-    "sameAs": [
+    sameAs: [
       "https://www.instagram.com/inamclothmen",
-      "https://www.youtube.com/@inamcloths"
-    ]
+      "https://www.youtube.com/@inamcloths",
+    ],
   };
 }
 
@@ -99,14 +102,16 @@ export function generateBreadcrumbSchema(crumbs) {
 
   const itemListElement = crumbs.map((crumb, idx) => ({
     "@type": "ListItem",
-    "position": idx + 1,
-    "name": crumb.name,
-    "item": crumb.url ? `${window.location.origin}${crumb.url}` : window.location.origin
+    position: idx + 1,
+    name: crumb.name,
+    item: crumb.url
+      ? `${window.location.origin}${crumb.url}`
+      : window.location.origin,
   }));
 
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    "itemListElement": itemListElement
+    itemListElement: itemListElement,
   };
 }

@@ -446,7 +446,7 @@ const ProductCard = memo(({
           onMouseLeave={handleMouseLeave}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="relative bg-[#F7F4F0] overflow-hidden select-none aspect-[4/5] md:aspect-[3/3.5]"
+          className="relative bg-[#F7F4F0] overflow-hidden select-none aspect-[4/5] md:aspect-[4/4.3]"
         >
           <AnimatePresence mode="wait" custom={slideDirection}>
             <motion.img
@@ -571,9 +571,9 @@ const ProductCard = memo(({
         </div>
 
         {/* ── CONTENT ZONE ─────────────────────────────────────────────── */}
-        <div className="px-3 pb-3 pt-2 md:px-4 md:pb-4 md:pt-3 flex-1 flex flex-col justify-between">
+        <div className="px-3 pb-3 pt-2 md:px-4 md:pb-3.5 md:pt-2.5 flex-1 flex flex-col justify-between">
           <div className="flex flex-col">
-            <span className="text-[7.5px] font-poppins text-[#C5A880] font-bold tracking-[0.2em] uppercase block mb-0.5 md:mb-1 truncate w-full">
+            <span className="text-[7.5px] font-poppins text-[#C5A880] font-bold tracking-[0.2em] uppercase block mb-0.5 md:mb-0.5 truncate w-full">
               {product.vendor || `${product.category} COLLECTION`}
             </span>
             
@@ -584,11 +584,11 @@ const ProductCard = memo(({
               </span>
             )}
 
-            <h3 className="font-poppins text-[11px] md:text-[14px] text-[#1C1B19] font-semibold leading-snug truncate mb-1 md:mb-1.5 group-hover:text-[#C5A880] transition-colors duration-200">
+            <h3 className="font-poppins text-[11px] md:text-[13.5px] text-[#1C1B19] font-semibold leading-snug truncate mb-1 md:mb-1 group-hover:text-[#C5A880] transition-colors duration-200">
               {product.name}
             </h3>
 
-            <div className="hidden md:flex items-center gap-1.5 mb-2.5 flex-wrap">
+            <div className="hidden md:flex items-center gap-1.5 mb-1.5 flex-wrap">
               <div className="flex text-amber-500">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Star
@@ -607,7 +607,7 @@ const ProductCard = memo(({
             </div>
 
             {product.colors && product.colors.length > 0 && (
-              <div className="hidden md:flex items-center gap-1.5 mb-3 flex-wrap">
+              <div className="hidden md:flex items-center gap-1.5 mb-2 flex-wrap">
                 {product.colors.map((color) => (
                   <button
                     key={color.name}
@@ -638,7 +638,7 @@ const ProductCard = memo(({
           </div>
 
           {/* Price + CTA */}
-          <div className="flex flex-col pt-1.5 md:pt-2.5 border-t border-[#F0EBE3] mt-auto min-h-[40px] md:min-h-0 justify-center">
+          <div className="flex flex-col pt-1.5 md:pt-2 border-t border-[#F0EBE3] mt-auto justify-center">
             {/* Mobile price layout */}
             <div className="flex md:hidden flex-row items-center gap-1.5">
               <span className="text-[12px] font-poppins font-bold text-[#1C1B19] leading-tight">
@@ -652,45 +652,34 @@ const ProductCard = memo(({
             </div>
 
             {/* Desktop price + CTA row */}
-            <div className="hidden md:flex flex-row items-center justify-between mb-2">
+            <div className="hidden md:flex flex-row items-center justify-between">
               <div className="flex flex-col">
                 {product.originalPrice && (
                   <span className="text-[9px] font-poppins text-red-400 line-through mb-0.5 leading-none">
                     Rs. {product.originalPrice.toLocaleString()}
                   </span>
                 )}
-                <span className="text-[12px] md:text-[13px] font-poppins font-bold text-[#1C1B19] leading-tight">
+                <span className="text-[12px] md:text-[13.5px] font-poppins font-bold text-[#1C1B19] leading-tight">
                   Rs. {product.price.toLocaleString()}
                 </span>
               </div>
 
-              <button
+              <motion.button
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
                 onClick={(e) => {
                   e.stopPropagation();
                   if (onAddToCart) onAddToCart(product, 1, selectedColor);
                 }}
-                className="group/btn btn-liquid btn-liquid-black py-1.5 px-3 bg-white border border-[#1C1B19] text-[#1C1B19] rounded-md font-poppins text-[8.5px] font-extrabold tracking-[0.15em] flex items-center justify-center gap-1.5 cursor-pointer shadow-sm outline-none shrink-0"
+                className="group/btn btn-liquid btn-liquid-white py-2 px-3.5 bg-[#1C1B19] text-white rounded-md font-poppins text-[9.5px] font-extrabold tracking-[0.15em] flex items-center justify-center gap-1.5 cursor-pointer shadow-sm hover:shadow-md outline-none shrink-0 uppercase transition-all duration-300"
                 title="Add to cart"
               >
-                <ShoppingCart className="w-2.5 h-2.5 relative z-10 transition-colors duration-500 group-hover/btn:text-white" />
-                <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-white">
+                <ShoppingCart className="w-3 h-3 relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]" />
+                <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]">
                   ADD TO CART
                 </span>
-              </button>
+              </motion.button>
             </div>
-
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                if (onBuyNow) onBuyNow(product, 1, selectedColor);
-              }}
-              className="hidden md:flex group/btn btn-liquid btn-liquid-white py-2.5 bg-[#1C1B19] text-white rounded-md font-poppins text-[10.5px] font-extrabold tracking-[0.2em] items-center justify-center cursor-pointer shadow-md outline-none w-full uppercase"
-              title="Buy Now"
-            >
-              <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]">
-                BUY NOW
-              </span>
-            </button>
           </div>
         </div>
       </motion.div>

@@ -324,16 +324,16 @@ export default function ProductDetailPage({
         </div>
       </div>
       {/* Main product structure (Gallery + Info) */}
-      <div className="max-w-[1400px] mx-auto px-4 md:px-10 pb-12 grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 lg:gap-10 items-start">
-        {/* COLUMN 1: PRODUCT GALLERY (7 cols on lg) */}
-        <div className="lg:col-span-7 flex flex-col-reverse md:flex-row gap-3 md:gap-4 justify-center">
+      <div className="max-w-[1400px] mx-auto px-4 md:px-10 pb-12 grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 lg:gap-12 items-start">
+        {/* COLUMN 1: PRODUCT GALLERY (6 cols on lg ~50%) */}
+        <div className="lg:col-span-6 flex flex-col-reverse md:flex-row gap-3 md:gap-5 justify-center items-start">
           {/* Thumbnails list */}
-          <div className="flex flex-row md:flex-col gap-2 overflow-x-auto md:overflow-y-auto max-h-[580px] lg:max-h-[620px] xl:max-h-[700px] shrink-0 select-none pb-2 md:pb-0 scrollbar-none">
+          <div className="flex flex-row md:flex-col gap-2 overflow-x-auto md:overflow-y-auto max-h-[520px] lg:max-h-[560px] xl:max-h-[620px] shrink-0 select-none pb-2 md:pb-0 scrollbar-none">
             {imagesList.map((img, i) => (
               <button
                 key={i}
                 onClick={() => setActiveImageIndex(i)}
-                className={`w-[55px] h-[73px] md:w-[65px] md:h-[86px] xl:w-[72px] xl:h-[96px] shrink-0 overflow-hidden bg-[#FAF8F5] border transition-all ${
+                className={`w-[50px] h-[67px] md:w-[60px] md:h-[80px] xl:w-[68px] xl:h-[90px] shrink-0 overflow-hidden bg-[#FAF8F5] border transition-all ${
                   activeImageIndex === i
                     ? "border-[#1C1B19] ring-1 ring-[#1C1B19]"
                     : "border-[#EADFC7] hover:border-stone-500"
@@ -350,7 +350,7 @@ export default function ProductDetailPage({
           </div>
 
           {/* Large display image */}
-          <div className="w-full max-w-[500px] lg:max-w-[465px] xl:max-w-[525px] aspect-[3/4] bg-[#FAF8F5] overflow-hidden relative border border-[#F0EAE1] mx-auto">
+          <div className="w-full max-w-[420px] lg:max-w-[395px] xl:max-w-[430px] aspect-[3/4] bg-[#FAF8F5] overflow-hidden relative border border-[#F0EAE1] mx-auto rounded-lg shadow-2xs">
             <AnimatePresence mode="wait">
               <motion.img
                 key={activeImageIndex}
@@ -387,7 +387,7 @@ export default function ProductDetailPage({
           </div>
         </div>
 
-        {/* COLUMN 2: PRODUCT INFORMATION PANEL (5 cols on lg) */}
+        {/* COLUMN 2: PRODUCT INFORMATION PANEL (6 cols on lg ~50%) */}
         <motion.div
           variants={{
             hidden: { opacity: 0 },
@@ -400,7 +400,7 @@ export default function ProductDetailPage({
           }}
           initial="hidden"
           animate="show"
-          className="lg:col-span-5 flex flex-col justify-start"
+          className="lg:col-span-6 flex flex-col justify-start"
         >
           {/* Brand & Category */}
           <motion.span
@@ -606,14 +606,16 @@ export default function ProductDetailPage({
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={triggerAddToCart}
-                  className={`w-full h-full font-poppins text-xs font-bold tracking-widest flex items-center justify-center gap-2 border cursor-pointer transition-all rounded-full shadow-sm hover:shadow-md outline-none ${
+                  className={`group/btn btn-liquid ${
                     addedConfirm
                       ? "bg-green-600 text-white border-transparent"
-                      : "bg-[#1C1B19] text-[#FAF8F5] border-transparent hover:bg-[#C5A880] hover:text-stone-900"
-                  }`}
+                      : "btn-liquid-white bg-[#1C1B19] text-[#FAF8F5] border-transparent"
+                  } w-full h-full font-poppins text-xs font-bold tracking-widest flex items-center justify-center gap-2 border cursor-pointer transition-all rounded-full shadow-sm hover:shadow-md outline-none`}
                 >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>{addedConfirm ? "ADDED TO BAG" : "ADD TO CART"}</span>
+                  <ShoppingBag className="w-4 h-4 relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]" />
+                  <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]">
+                    {addedConfirm ? "ADDED TO BAG" : "ADD TO CART"}
+                  </span>
                 </motion.button>
               </div>
             </div>
@@ -627,9 +629,11 @@ export default function ProductDetailPage({
                   onBuyNow(product, orderQty, selectedCol, selectedSize);
                 }
               }}
-              className="w-full py-3 bg-white text-[#1C1B19] border border-[#1C1B19] hover:bg-[#1C1B19] hover:text-white font-poppins text-xs font-bold tracking-widest transition-all rounded-full shadow-sm hover:shadow-md outline-none cursor-pointer"
+              className="group/btn btn-liquid btn-liquid-black w-full py-3.5 bg-white text-[#1C1B19] border border-[#1C1B19] font-poppins text-xs font-bold tracking-widest rounded-full shadow-sm hover:shadow-md outline-none cursor-pointer"
             >
-              BUY IT NOW
+              <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-white">
+                BUY IT NOW
+              </span>
             </motion.button>
           </motion.div>
 

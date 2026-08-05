@@ -88,19 +88,19 @@ export default function FeaturedProduct({ onAddToCart, onToggleWishlist, wishlis
         </div>
 
         {/* Multi-Column Responsive Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
           
-          {/* LEFT SIDE: Image Gallery & Vertical Thumbnails (7 Columns) */}
-          <div className="lg:col-span-7 flex flex-col md:flex-row gap-5 w-full">
+          {/* LEFT SIDE: Image Gallery & Vertical Thumbnails (6 Columns ~50%) */}
+          <div className="lg:col-span-6 flex flex-col md:flex-row gap-4 w-full items-start justify-center">
             
             {/* Vertical thumbnails on desktop, horizontal on mobile */}
-            <div className="flex row md:flex-col gap-3.5 order-2 md:order-1 overflow-x-auto md:overflow-y-auto no-scrollbar py-1 md:py-0 select-none">
+            <div className="flex row md:flex-col gap-3 order-2 md:order-1 overflow-x-auto md:overflow-y-auto no-scrollbar py-1 md:py-0 select-none shrink-0">
               {product.images?.map((img, i) => (
                 <button
                   key={i}
                   type="button"
                   onClick={() => setCurrentImgIndex(i)}
-                  className={`w-16 h-20 md:w-22 md:h-28 border flex-shrink-0 transition-all duration-300 relative overflow-hidden rounded-lg cursor-pointer outline-none ${
+                  className={`w-14 h-[72px] md:w-20 md:h-26 border flex-shrink-0 transition-all duration-300 relative overflow-hidden rounded-lg cursor-pointer outline-none ${
                     i === currentImgIndex
                       ? "border-[#C5A880] ring-1 ring-[#C5A880] shadow-md"
                       : "border-stone-200 hover:border-stone-400"
@@ -119,11 +119,11 @@ export default function FeaturedProduct({ onAddToCart, onToggleWishlist, wishlis
               ))}
             </div>
 
-            {/* Main Visual Display Window with Premium Double Frame */}
-            <div className="flex-1 order-1 md:order-2">
-              <div className="p-1.5 bg-white border border-[#DDD2BE]/50 shadow-[0_15px_40px_rgba(28,27,25,0.05)] rounded-2xl">
+            {/* Main Visual Display Window (~15-20% smaller max-width) */}
+            <div className="w-full max-w-[420px] lg:max-w-[390px] xl:max-w-[430px] order-1 md:order-2 mx-auto">
+              <div className="p-1.5 bg-white border border-[#DDD2BE]/50 shadow-[0_12px_35px_rgba(28,27,25,0.04)] rounded-2xl">
                 <div 
-                  className="relative aspect-[4/5] bg-stone-50 overflow-hidden rounded-xl select-none cursor-zoom-in"
+                  className="relative aspect-[3/4] bg-stone-50 overflow-hidden rounded-xl select-none cursor-zoom-in"
                   onMouseMove={handleMouseMove}
                   onMouseLeave={handleMouseLeave}
                 >
@@ -146,7 +146,7 @@ export default function FeaturedProduct({ onAddToCart, onToggleWishlist, wishlis
                   </AnimatePresence>
 
                   {/* Prestige badge tag */}
-                  <div className="absolute top-4 left-4 bg-[#1C1B19] text-white text-[9px] font-poppins tracking-[0.25em] px-4 py-2 uppercase font-semibold shadow-md rounded-sm border-l-2 border-[#C5A880]">
+                  <div className="absolute top-3.5 left-3.5 bg-[#1C1B19] text-white text-[8.5px] font-poppins tracking-[0.25em] px-3.5 py-1.5 uppercase font-semibold shadow-md rounded-sm border-l-2 border-[#C5A880]">
                     100% SUPREME GIZA
                   </div>
                 </div>
@@ -155,8 +155,8 @@ export default function FeaturedProduct({ onAddToCart, onToggleWishlist, wishlis
 
           </div>
 
-          {/* RIGHT SIDE: Interactive Configuration Specs & Pricing (5 Columns) */}
-          <div className="lg:col-span-5 flex flex-col justify-start h-full text-left">
+          {/* RIGHT SIDE: Interactive Configuration Specs & Pricing (6 Columns) */}
+          <div className="lg:col-span-6 flex flex-col justify-start h-full text-left">
             <div>
               {/* Collection breadcrumb */}
               <span className="text-[10px] font-poppins text-[#C5A880] tracking-[0.3em] font-semibold uppercase block mb-3">
@@ -277,10 +277,10 @@ export default function FeaturedProduct({ onAddToCart, onToggleWishlist, wishlis
                 </button>
               </div>
 
-              {/* Master Add-To-Cart Button */}
+              {/* Master Add-To-Cart Button with Premium Liquid Fill Animation */}
               <button
                 onClick={handleAddToCart}
-                className="group/btn btn-liquid btn-liquid-white flex-1 py-4 bg-[#1C1B19] text-white rounded-none font-poppins text-xs font-bold tracking-[0.25em] flex items-center justify-center gap-2 cursor-pointer shadow-xl outline-none"
+                className="group/btn btn-liquid btn-liquid-white flex-1 py-4 bg-[#1C1B19] text-white rounded-full font-poppins text-xs font-bold tracking-[0.25em] flex items-center justify-center gap-2 cursor-pointer shadow-xl outline-none"
               >
                 <ShoppingCart className="w-4 h-4 relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]" />
                 <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]">ADD TO CART</span>

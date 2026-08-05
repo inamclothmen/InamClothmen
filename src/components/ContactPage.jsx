@@ -2,9 +2,13 @@ import React from "react";
 import { Mail, Phone, MapPin, MessageSquare, Clock } from "lucide-react";
 import FAQSection from "./FAQSection";
 import ContactForm from "./ContactForm";
+import BusinessInfoCard from "./BusinessInfoCard";
 import { motion } from "motion/react";
 
 export default function ContactPage() {
+  const mapAddressLink =
+    "https://maps.google.com/?q=INAM+CLOTH+EMPORIUM,+A-86,+NEW+NO.A-68,+SHOP+NO.A-3,+NOORANI+MKT,+KIFRULI+KHAS,+East+Delhi,+Delhi+110051";
+
   return (
     <div className="w-full bg-[#FAF9F6] min-h-screen flex flex-col items-center pb-16">
       {/* 1. Page Header (No Image Banner) */}
@@ -15,7 +19,7 @@ export default function ContactPage() {
         className="max-w-7xl mx-auto px-6 md:px-12 text-center w-full flex flex-col items-center pt-8 pb-12"
       >
         <span className="text-[10px] font-poppins tracking-[0.3em] text-[#C5A880] font-black uppercase mb-3 block">
-          Client Relations
+          Client Relations & Official Directory
         </span>
         <h1 className="font-poppins text-4xl md:text-5xl font-medium tracking-tight mb-5 text-[#1C1B19]">
           Contact Us
@@ -44,7 +48,7 @@ export default function ContactPage() {
             <MessageSquare size={14} /> WhatsApp
           </a>
           <a
-            href="https://maps.google.com/?q=Inam+Cloth+Emporium,+A-68,+New+Noorani+Market,+Patparganj+Road,+Khureji+Khas,+Delhi+110051"
+            href={mapAddressLink}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full sm:w-auto bg-white text-[#1C1B19] border border-[#1C1B19] hover:bg-stone-100 py-3.5 px-6 rounded-full font-poppins text-xs font-bold tracking-widest uppercase transition-all duration-300 flex items-center justify-center gap-2 shadow-sm hover:shadow-md hover:scale-105"
@@ -78,15 +82,21 @@ export default function ContactPage() {
             },
             {
               icon: MapPin,
-              title: "Headquarters",
-              detail: "A-68, New Noorani Market, Delhi",
-              link: "https://maps.google.com/?q=Inam+Cloth+Emporium,+A-68,+New+Noorani+Market,+Patparganj+Road,+Khureji+Khas,+Delhi+110051",
+              title: "Registered Address",
+              detail:
+                "A-86, NEW NO.A-68, SHOP NO.A-3, NOORANI MKT, KHUREJI KHAS, East Delhi, Delhi - 110051",
+              link: mapAddressLink,
             },
           ].map((item, idx) => (
             <motion.a
               key={idx}
               href={item.link}
-              target={item.title === "WhatsApp Chat" ? "_blank" : "_self"}
+              target={
+                item.title === "WhatsApp Chat" ||
+                item.title === "Registered Address"
+                  ? "_blank"
+                  : "_self"
+              }
               rel="noreferrer"
               initial={{ opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -107,7 +117,7 @@ export default function ContactPage() {
               <h3 className="font-poppins text-[11px] tracking-widest text-[#C5A880] font-bold uppercase mb-2">
                 {item.title}
               </h3>
-              <p className="font-sans text-[13.5px] text-[#1C1B19] font-medium">
+              <p className="font-sans text-xs text-[#1C1B19] font-medium leading-snug">
                 {item.detail}
               </p>
             </motion.a>
@@ -125,15 +135,26 @@ export default function ContactPage() {
           <ContactForm title="Send a Message" className="shadow-sm" />
         </motion.div>
 
-        {/* 4. Premium Business Information Section (Replacing Map & Business Hours) */}
+        {/* 4. Official Business Registration Certificate Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="w-full mt-12 mb-8"
+          className="max-w-3xl mx-auto w-full"
         >
-          <div className="text-center mb-10">
+          <BusinessInfoCard className="shadow-sm" />
+        </motion.div>
+
+        {/* 5. Business Directory */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="w-full mt-4 mb-4"
+        >
+          <div className="text-center mb-8">
             <span className="text-[10px] font-poppins tracking-[0.3em] text-[#C5A880] font-black uppercase mb-2 block">
               Official Outposts & Channels
             </span>
@@ -167,10 +188,10 @@ export default function ContactPage() {
                 action: "Call Now",
               },
               {
-                title: "Business Address",
-                detail: "A-68, New Noorani Market, Delhi",
-                desc: "Visit our flagship fabrics lounge.",
-                link: "https://maps.google.com/?q=Inam+Cloth+Emporium,+A-68,+New+Noorani+Market,+Patparganj+Road,+Khureji+Khas,+Delhi+110051",
+                title: "Registered Office",
+                detail: "INAM CLOTH EMPORIUM",
+                desc: "A-86, NEW NO.A-68, SHOP NO.A-3, NOORANI MKT, KHUREJI KHAS, East Delhi, Delhi - 110051",
+                link: mapAddressLink,
                 action: "Get Directions",
               },
             ].map((card, index) => (
@@ -190,7 +211,7 @@ export default function ContactPage() {
                   <h3 className="font-poppins text-xs font-bold tracking-widest text-[#C5A880] uppercase mb-2">
                     {card.title}
                   </h3>
-                  <p className="font-poppins text-[15px] font-semibold text-[#1C1B19] mb-1.5 break-words">
+                  <p className="font-poppins text-[14px] font-semibold text-[#1C1B19] mb-1.5 break-words">
                     {card.detail}
                   </p>
                   <p className="font-sans text-[11.5px] text-stone-500 font-light leading-relaxed mb-6">
@@ -201,7 +222,7 @@ export default function ContactPage() {
                   href={card.link}
                   target={
                     card.title === "WhatsApp Support" ||
-                    card.title === "Business Address"
+                    card.title === "Registered Office"
                       ? "_blank"
                       : "_self"
                   }
