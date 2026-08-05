@@ -55,21 +55,26 @@ export const useCart = (customerId = null) => {
     }
   };
 
-  const handleUpdateCartQty = async (productId, quantity, colorName) => {
+  const handleUpdateCartQty = async (productId, arg2, arg3) => {
     try {
       setLoading(true);
       const cartKey = getCartKey();
       const cartId = localStorage.getItem(cartKey);
-      // Find the lineId associated with this product
-      // Since local cart was using productId and colorName, we find matching line
-      const line = cart.lines.find(l => l.product.id === productId && l.selectedColor.name === colorName);
+
+      let targetQty = typeof arg2 === "number" ? arg2 : (typeof arg3 === "number" ? arg3 : 1);
+      let targetColor = typeof arg3 === "string" ? arg3 : (typeof arg2 === "string" ? arg2 : null);
+
+      const line = cart.lines.find(l => 
+        l.product.id === productId && 
+        (!targetColor || l.selectedColor?.name === targetColor || !l.selectedColor)
+      );
       if (!line) return;
 
-      if (quantity <= 0) {
+      if (targetQty <= 0) {
         const updatedCart = await removeCartLine(cartId, line.id);
         setCart(updatedCart);
       } else {
-        const updatedCart = await updateCartLine(cartId, line.id, quantity);
+        const updatedCart = await updateCartLine(cartId, line.id, targetQty);
         setCart(updatedCart);
       }
     } catch (err) {

@@ -16,6 +16,7 @@ const ForgotPasswordPage = React.lazy(() => import("../Auth/ForgotPasswordPage")
 const AccountPage = React.lazy(() => import("../Auth/AccountPage"));
 const ProtectedRoute = React.lazy(() => import("../Auth/ProtectedRoute"));
 const LegalPage = React.lazy(() => import("../../components/Legal/LegalPage"));
+const CartPage = React.lazy(() => import("../../components/CartPage/CartPage"));
 
 export default function MainContentRouter({
   activeProductHandle,
@@ -25,8 +26,13 @@ export default function MainContentRouter({
   searchTerm,
   setSearchTerm,
   wishlist,
+  cart,
+  updateCartQty,
+  clearCart,
+  checkoutUrl,
   handleCloseProductDetail,
   handleAddToCartWrapper,
+  handleRemoveFromCartWrapper,
   handleToggleWishlistWrapper,
   handleSelectProduct,
   handleSelectCategory,
@@ -209,6 +215,29 @@ export default function MainContentRouter({
         >
           <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading Dashboard...</div>}>
             <AdminReviewsPage />
+          </React.Suspense>
+          <Footer onSelectCategory={handleSelectCategory} />
+        </motion.div>
+      ) : selectedCategory === "cart" ? (
+        <motion.div
+          key="cart-page"
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -15 }}
+          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
+          className="w-full relative overflow-x-hidden"
+        >
+          <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center text-xs font-poppins text-stone-400">Loading Shopping Cart...</div>}>
+            <CartPage
+              cart={cart}
+              onUpdateQuantity={updateCartQty}
+              onRemoveItem={handleRemoveFromCartWrapper}
+              onClearCart={clearCart}
+              checkoutUrl={checkoutUrl}
+              customer={customer}
+              onSelectCategory={handleSelectCategory}
+              onSelectProduct={handleSelectProduct}
+            />
           </React.Suspense>
           <Footer onSelectCategory={handleSelectCategory} />
         </motion.div>

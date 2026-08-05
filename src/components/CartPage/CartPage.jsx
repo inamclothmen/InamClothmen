@@ -1,0 +1,431 @@
+import React, { useState } from "react";
+import { 
+  ShoppingBag, 
+  Trash2, 
+  Plus, 
+  Minus, 
+  ArrowLeft, 
+  ShieldCheck, 
+  Truck, 
+  Tag, 
+  ChevronRight,
+  Lock,
+  ArrowRight
+} from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
+import { getOptimizedShopifyImage } from "../../utils/imageUtils";
+import ContactForm from "../ContactForm";
+import BusinessInfoCard from "../BusinessInfoCard";
+import SEO from "../SEO";
+
+export default function CartPage({
+  cart = [],
+  onUpdateQuantity,
+  onRemoveItem,
+  onClearCart,
+  checkoutUrl,
+  customer,
+  onSelectCategory,
+  onSelectProduct,
+}) {
+  const [couponCode, setCouponCode] = useState("");
+  const [couponApplied, setCouponApplied] = useState(false);
+  const [couponError, setCouponError] = useState("");
+
+  const subtotal = cart.reduce((acc, item) => acc + (item.product.price * item.quantity), 0);
+  const originalSubtotal = cart.reduce((acc, item) => {
+    const orig = item.product.originalPrice || item.product.price;
+    return acc + (orig * item.quantity);
+  }, 0);
+  const totalSavings = originalSubtotal > subtotal ? originalSubtotal - subtotal : 0;
+  
+  const discountAmount = couponApplied ? Math.round(subtotal * 0.1) : 0;
+  const finalTotal = subtotal - discountAmount;
+
+  const handleApplyCoupon = (e) => {
+    e.preventDefault();
+    if (!couponCode.trim()) return;
+    if (couponCode.toUpperCase() === "INAM10" || couponCode.toUpperCase() === "WELCOME10") {
+      setCouponApplied(true);
+      setCouponError("");
+    } else {
+      setCouponError("Invalid voucher code. Try INAM10");
+    }
+  };
+
+  const handleProceedToCheckout = () => {
+    if (checkoutUrl) {
+      window.location.href = checkoutUrl;
+    } else {
+      onSelectCategory("checkout");
+    }
+  };
+
+  return (
+    <div className="w-full bg-[#FAF9F6] min-h-screen text-[#1C1B19] font-poppins pb-20 text-left">
+      <SEO 
+        title="Shopping Cart Luggage | INAM Cloth Mens"
+        description="Review your unstitched suitings and luxury menswear selection in your INAM shopping cart."
+        url="/cart"
+      />
+
+      {/* Page Header & Breadcrumb */}
+      <div className="bg-white border-b border-[#F0EAE1] py-6 px-4 md:px-8">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 text-xs text-[#8A847A] mb-1">
+              <button 
+                onClick={() => onSelectCategory("all")}
+                className="hover:text-black cursor-pointer transition-colors"
+              >
+                Home
+              </button>
+              <ChevronRight size={12} className="text-stone-300" />
+              <span className="text-black font-semibold">Shopping Cart</span>
+            </div>
+            <h1 className="text-2xl md:text-3xl font-medium tracking-tight text-[#1C1B19]">
+              Shopping Cart Bag <span className="text-base text-stone-400 font-light">({cart.length} {cart.length === 1 ? 'Item' : 'Items'})</span>
+            </h1>
+          </div>
+
+          <button
+            onClick={() => onSelectCategory("all")}
+            className="inline-flex items-center gap-2 text-xs font-bold tracking-widest text-[#1C1B19] hover:text-[#C5A880] uppercase transition-colors self-start md:self-auto cursor-pointer"
+          >
+            <ArrowLeft size={14} />
+            <span>Continue Shopping</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-8">
+        {cart.length === 0 ? (
+          /* EMPTY CART STATE */
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-white rounded-3xl border border-[#F0EAE1] p-12 md:p-16 text-center max-w-2xl mx-auto my-8 shadow-xs flex flex-col items-center"
+          >
+            <div className="w-20 h-20 bg-[#FAF9F6] rounded-full flex items-center justify-center mb-6 text-[#C5A880] border border-[#F0EAE1]">
+              <ShoppingBag size={36} strokeWidth={1.5} />
+            </div>
+            <span className="text-[10px] tracking-[0.3em] text-[#C5A880] font-black uppercase mb-2 block">
+              HERITAGE SELECTION
+            </span>
+            <h2 className="text-2xl md:text-3xl font-medium text-[#1C1B19] mb-3">
+              Your Shopping Cart is Empty
+            </h2>
+            <p className="text-stone-500 text-sm font-sans font-light max-w-md mx-auto leading-relaxed mb-8">
+              Explore our master unstitched Egyptian Giza cottons, Mulberry Silk Boski, and executive wash & wear fabrics.
+            </p>
+            <button
+              onClick={() => onSelectCategory("all")}
+              className="group/btn btn-liquid btn-liquid-white py-3.5 px-8 bg-[#1C1B19] text-white rounded-full font-poppins text-xs font-bold tracking-widest uppercase transition-all duration-300 shadow-md hover:shadow-xl cursor-pointer"
+            >
+              <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]">
+                EXPLORE COLLECTIONS →
+              </span>
+            </button>
+          </motion.div>
+        ) : (
+          /* CART HAS PRODUCTS */
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            
+            {/* LEFT 68% - PRODUCT ITEMS LIST */}
+            <div className="lg:col-span-8 flex flex-col gap-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#EADFC7] text-xs font-bold text-stone-500 uppercase tracking-wider">
+                <span>Selected Suit Specimen</span>
+                {cart.length > 1 && (
+                  <button 
+                    onClick={onClearCart}
+                    className="text-stone-400 hover:text-red-600 transition-colors text-[11px] font-normal cursor-pointer"
+                  >
+                    Clear All Items
+                  </button>
+                )}
+              </div>
+
+              <AnimatePresence>
+                {cart.map((item, index) => {
+                  const prod = item.product;
+                  const itemImg = prod.image || prod.images?.[0];
+                  const origPrice = prod.originalPrice || prod.price;
+                  const hasDiscount = origPrice > prod.price;
+                  const discountPercent = hasDiscount ? Math.round(((origPrice - prod.price) / origPrice) * 100) : 0;
+
+                  return (
+                    <motion.div
+                      key={`${prod.id}-${item.selectedColor?.name || index}`}
+                      initial={{ opacity: 0, y: 15 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                      transition={{ duration: 0.3 }}
+                      className="bg-white rounded-2xl p-4 md:p-6 border border-[#F0EAE1] shadow-xs flex flex-col sm:flex-row gap-5 items-start sm:items-center justify-between"
+                    >
+                      {/* Product Image & Meta Info */}
+                      <div className="flex gap-4 items-center flex-1">
+                        <div 
+                          onClick={() => onSelectProduct && onSelectProduct(prod)}
+                          className="w-20 h-26 md:w-24 md:h-32 bg-[#FAF9F6] rounded-xl overflow-hidden shrink-0 border border-[#F0EAE1] cursor-pointer group"
+                        >
+                          <img
+                            src={itemImg}
+                            alt={prod.name}
+                            className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                          />
+                        </div>
+
+                        <div className="flex flex-col text-left">
+                          <span className="text-[9px] font-poppins text-[#C5A880] font-bold tracking-widest uppercase mb-1">
+                            {prod.category?.toUpperCase() || "UNSTITCHED"} FABRIC
+                          </span>
+                          <h3 
+                            onClick={() => onSelectProduct && onSelectProduct(prod)}
+                            className="text-sm md:text-base font-semibold text-[#1C1B19] hover:text-[#C5A880] transition-colors cursor-pointer leading-snug mb-1"
+                          >
+                            {prod.name}
+                          </h3>
+
+                          {/* Color & Spec Badges */}
+                          <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-stone-500">
+                            {item.selectedColor && (
+                              <div className="flex items-center gap-1.5 bg-[#FAF9F6] px-2.5 py-1 rounded-full border border-stone-200 text-[11px]">
+                                <span
+                                  className="w-2.5 h-2.5 rounded-full border border-stone-300 shrink-0"
+                                  style={{ backgroundColor: item.selectedColor.hex }}
+                                />
+                                <span>{item.selectedColor.name}</span>
+                              </div>
+                            )}
+                            <span className="bg-[#FAF9F6] px-2.5 py-1 rounded-full border border-stone-200 text-[11px]">
+                              Standard 4.5m Cut
+                            </span>
+                          </div>
+
+                          {/* Price breakdown for mobile */}
+                          <div className="flex items-baseline gap-2 mt-3 sm:hidden">
+                            <span className="text-sm font-bold text-[#1C1B19]">
+                              Rs. {(prod.price * item.quantity).toLocaleString()}
+                            </span>
+                            {hasDiscount && (
+                              <span className="text-xs text-stone-400 line-through">
+                                Rs. {(origPrice * item.quantity).toLocaleString()}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Quantity & Desktop Price & Remove */}
+                      <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-0 border-stone-100">
+                        {/* Quantity Selector */}
+                        <div className="flex items-center border border-stone-200 rounded-full py-1.5 px-3 bg-[#FAF9F6]">
+                          <button
+                            onClick={() => onUpdateQuantity(prod.id, item.quantity - 1, item.selectedColor?.name)}
+                            className="w-6 h-6 flex items-center justify-center text-stone-600 hover:text-black transition-colors cursor-pointer"
+                            aria-label="Decrease quantity"
+                          >
+                            <Minus size={12} />
+                          </button>
+                          <span className="px-3 font-bold text-xs min-w-[24px] text-center">
+                            {item.quantity}
+                          </span>
+                          <button
+                            onClick={() => onUpdateQuantity(prod.id, item.quantity + 1, item.selectedColor?.name)}
+                            className="w-6 h-6 flex items-center justify-center text-stone-600 hover:text-black transition-colors cursor-pointer"
+                            aria-label="Increase quantity"
+                          >
+                            <Plus size={12} />
+                          </button>
+                        </div>
+
+                        {/* Desktop Price */}
+                        <div className="hidden sm:flex flex-col items-end min-w-[100px]">
+                          <span className="text-base font-bold text-[#1C1B19]">
+                            Rs. {(prod.price * item.quantity).toLocaleString()}
+                          </span>
+                          {hasDiscount && (
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-xs text-red-400 line-through">
+                                Rs. {(origPrice * item.quantity).toLocaleString()}
+                              </span>
+                              <span className="text-[9px] bg-red-50 text-red-600 font-bold px-1.5 py-0.5 rounded">
+                                -{discountPercent}%
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Delete Button */}
+                        <button
+                          onClick={() => onRemoveItem(prod.id, item.selectedColor?.name)}
+                          className="p-2 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors cursor-pointer"
+                          aria-label="Remove item"
+                          title="Remove from cart"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
+
+              {/* Security Trust Features */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 bg-white p-5 rounded-2xl border border-[#F0EAE1]">
+                <div className="flex items-center gap-3">
+                  <Truck className="text-[#C5A880] shrink-0" size={20} />
+                  <div className="text-left">
+                    <p className="text-xs font-bold text-[#1C1B19]">Express Nationwide Dispatch</p>
+                    <p className="text-[11px] text-stone-500 font-light">Dispatched within 24 hours</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <ShieldCheck className="text-[#C5A880] shrink-0" size={20} />
+                  <div className="text-left">
+                    <p className="text-xs font-bold text-[#1C1B19]">100% Cotton Compliant</p>
+                    <p className="text-[11px] text-stone-500 font-light">Authenticity & Drape Guaranteed</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Lock className="text-[#C5A880] shrink-0" size={20} />
+                  <div className="text-left">
+                    <p className="text-xs font-bold text-[#1C1B19]">Secured Encrypted Checkout</p>
+                    <p className="text-[11px] text-stone-500 font-light">Shopify SSL 256-bit Protection</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT 32% - STICKY ORDER SUMMARY CARD */}
+            <div className="lg:col-span-4 sticky top-24">
+              <div className="bg-white rounded-3xl p-6 border border-[#F0EAE1] shadow-sm flex flex-col gap-6">
+                <div className="border-b border-[#F0EAE1] pb-4 text-left">
+                  <span className="text-[10px] tracking-[0.25em] text-[#C5A880] font-black uppercase block mb-1">
+                    VALUATION SPECIFICATIONS
+                  </span>
+                  <h2 className="text-xl font-medium text-[#1C1B19]">
+                    Order Summary
+                  </h2>
+                </div>
+
+                {/* Pricing Rows */}
+                <div className="flex flex-col gap-3.5 text-xs text-stone-600 font-poppins">
+                  <div className="flex justify-between items-center">
+                    <span>Bag Subtotal</span>
+                    <span className="font-semibold text-[#1C1B19]">Rs. {subtotal.toLocaleString()}</span>
+                  </div>
+
+                  {totalSavings > 0 && (
+                    <div className="flex justify-between items-center text-green-600 font-medium">
+                      <span>Catalog Discount</span>
+                      <span>- Rs. {totalSavings.toLocaleString()}</span>
+                    </div>
+                  )}
+
+                  {couponApplied && (
+                    <div className="flex justify-between items-center text-green-600 font-medium">
+                      <span>Voucher Code (10% OFF)</span>
+                      <span>- Rs. {discountAmount.toLocaleString()}</span>
+                    </div>
+                  )}
+
+                  <div className="flex justify-between items-center">
+                    <span>Estimated Shipping</span>
+                    <span className="text-green-600 font-bold uppercase text-[11px] bg-green-50 px-2 py-0.5 rounded">FREE EXPRESS</span>
+                  </div>
+
+                  <div className="flex justify-between items-center">
+                    <span>Applicable Taxes & GST</span>
+                    <span className="text-stone-400 text-[11px]">Included in Prices</span>
+                  </div>
+                </div>
+
+                {/* Voucher Code Form */}
+                <form onSubmit={handleApplyCoupon} className="flex flex-col gap-2 pt-2 border-t border-stone-100">
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <input
+                        type="text"
+                        placeholder="Voucher Code (e.g. INAM10)"
+                        value={couponCode}
+                        onChange={(e) => setCouponCode(e.target.value)}
+                        className="w-full bg-[#FAF9F6] border border-[#DDD2BE] rounded-xl px-3.5 py-2.5 text-xs uppercase focus:outline-none focus:border-[#C5A880]"
+                      />
+                      <Tag size={13} className="absolute right-3 top-3 text-stone-400" />
+                    </div>
+                    <button
+                      type="submit"
+                      className="px-4 py-2.5 bg-[#1C1B19] text-white rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-[#C5A880] transition-colors cursor-pointer"
+                    >
+                      Apply
+                    </button>
+                  </div>
+                  {couponApplied && (
+                    <p className="text-[11px] text-green-600 font-medium">✓ Voucher applied! 10% extra discount included.</p>
+                  )}
+                  {couponError && (
+                    <p className="text-[11px] text-red-500 font-medium">{couponError}</p>
+                  )}
+                </form>
+
+                {/* Final Total */}
+                <div className="border-t border-[#F0EAE1] pt-4 flex justify-between items-baseline">
+                  <div>
+                    <span className="text-xs font-bold text-[#1C1B19] block">Total Payable</span>
+                    <span className="text-[10px] text-stone-400">All India Taxes Included</span>
+                  </div>
+                  <span className="text-2xl font-bold text-[#1C1B19]">
+                    Rs. {finalTotal.toLocaleString()}
+                  </span>
+                </div>
+
+                {/* Proceed to Checkout Button */}
+                <button
+                  onClick={handleProceedToCheckout}
+                  className="group/btn btn-liquid btn-liquid-white w-full py-4 bg-[#1C1B19] text-white rounded-full font-poppins text-xs font-bold tracking-[0.2em] flex items-center justify-center gap-2 cursor-pointer shadow-lg hover:shadow-xl transition-all"
+                >
+                  <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]">
+                    PROCEED TO CHECKOUT
+                  </span>
+                  <ArrowRight size={16} className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]" />
+                </button>
+
+                <p className="text-[10px] text-stone-400 text-center font-light">
+                  Free 7-Day Hassle Free Returns & Exchanges Policy
+                </p>
+              </div>
+            </div>
+
+          </div>
+        )}
+
+        {/* 50% / 50% BOTTOM SECTION: REUSED BUSINESS INFORMATION & CONTACT FORM */}
+        <section className="mt-20 pt-12 border-t border-[#F0EAE1] w-full">
+          <div className="text-center mb-10">
+            <span className="text-[10px] tracking-[0.3em] text-[#C5A880] font-black uppercase mb-2 block">
+              OFFICIAL GOVERNMENT REGISTERED BUSINESS & ASSISTANCE
+            </span>
+            <h2 className="text-2xl md:text-3xl text-[#1C1B19] font-medium tracking-tight">
+              Official Business & Concierge Support
+            </h2>
+            <div className="w-12 h-[2px] bg-[#C5A880] mt-3.5 mx-auto"></div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start max-w-7xl mx-auto w-full">
+            {/* Left 50% - Reused Official Business Registration Certificate */}
+            <div className="w-full">
+              <BusinessInfoCard className="shadow-xs" />
+            </div>
+
+            {/* Right 50% - Reused Compact Contact Form */}
+            <div className="w-full">
+              <ContactForm title="Concierge Inquiry" className="shadow-xs" />
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  );
+}

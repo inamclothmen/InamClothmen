@@ -18,7 +18,7 @@ export const useAppHandlers = ({
     setActiveProductHandle(null);
     setSelectedCategory(cat);
     const exactRoutes = [
-      "login", "signup", "forgot-password", "account", "orders", "addresses", "wishlist", "checkout", "contact",
+      "login", "signup", "forgot-password", "account", "orders", "addresses", "wishlist", "checkout", "contact", "cart",
       "privacy-policy", "terms-and-conditions", "shipping-policy", "return-refund-policy", "cancellation-policy"
     ];
     const targetPath = cat === "all" ? "/" : exactRoutes.includes(cat) ? `/${cat}` : `/collection/${cat}`;
@@ -30,7 +30,8 @@ export const useAppHandlers = ({
   const handleAddToCartWrapper = async (product, quantity, color) => {
     try {
       await addToCart(product, quantity, color);
-      triggerToast(`✓ Added ${quantity} unstitched ${product.name} suit (${color.name}) to your cart luggage!`);
+      triggerToast(`✓ Added ${quantity} unstitched ${product.name} suit (${color?.name || 'Default'}) to your cart!`);
+      handleSelectCategory("cart");
     } catch(err) {
       triggerToast(`✕ Failed to add ${product.name} to cart.`);
     }

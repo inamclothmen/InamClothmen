@@ -123,14 +123,14 @@ export default function ContactForm({ title = "Send a Message", className = "" }
   };
 
   return (
-    <div className={`bg-white p-6 md:p-10 rounded-3xl border border-[#F0EAE1] w-full font-poppins ${className}`}>
+    <div className={`bg-white p-5 md:p-7 rounded-3xl border border-[#F0EAE1] w-full max-w-[550px] mx-auto font-poppins ${className}`}>
       {title && (
-        <h2 className="font-poppins text-xl md:text-2xl font-medium text-[#1C1B19] mb-6 text-left">
+        <h2 className="font-poppins text-lg md:text-xl font-medium text-[#1C1B19] mb-4 text-left">
           {title}
         </h2>
       )}
-      <form onSubmit={handleContactSubmit} className="flex flex-col gap-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+      <form onSubmit={handleContactSubmit} className="flex flex-col gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <FormInput 
             label="Full Name *" 
             name="name"
@@ -149,7 +149,7 @@ export default function ContactForm({ title = "Send a Message", className = "" }
             placeholder="john@example.com"
           />
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <FormInput
             label="Phone Number"
             name="phone"
@@ -164,7 +164,7 @@ export default function ContactForm({ title = "Send a Message", className = "" }
             value={formData.subject}
             onChange={handleChange}
             required 
-            placeholder="Order / Policy Inquiry" 
+            placeholder="Order Inquiry" 
           />
         </div>
         <FormTextarea
@@ -179,9 +179,9 @@ export default function ContactForm({ title = "Send a Message", className = "" }
         <button
           type="submit"
           disabled={isSubmitting}
-          className={`mt-2 bg-[#1C1B19] hover:bg-[#C5A880] text-white py-3.5 px-8 rounded-full font-poppins text-xs font-bold tracking-widest uppercase transition-all duration-300 flex items-center justify-center gap-2 self-start shadow-md hover:shadow-lg outline-none cursor-pointer ${isSubmitting ? 'opacity-70 pointer-events-none' : ''}`}
+          className={`mt-1 bg-[#1C1B19] hover:bg-[#C5A880] text-white py-3 px-6 rounded-full font-poppins text-[11px] font-bold tracking-widest uppercase transition-all duration-300 flex items-center justify-center gap-2 self-start shadow-md hover:shadow-lg outline-none cursor-pointer ${isSubmitting ? 'opacity-70 pointer-events-none' : ''}`}
         >
-          <Send size={14} className={isSubmitting ? 'animate-pulse' : ''} />
+          <Send size={13} className={isSubmitting ? 'animate-pulse' : ''} />
           {isSubmitting ? 'Sending...' : 'Send Message'}
         </button>
       </form>

@@ -12,7 +12,7 @@ export const useAppRouting = () => {
     const handleLocationChange = () => {
       const path = window.location.pathname;
       const exactRoutes = [
-        "login", "signup", "forgot-password", "account", "orders", "addresses", "wishlist", "contact", "sso-callback",
+        "login", "signup", "forgot-password", "account", "orders", "addresses", "wishlist", "contact", "cart", "sso-callback",
         "privacy-policy", "terms-and-conditions", "shipping-policy", "return-refund-policy", "cancellation-policy"
       ];
       const exactRoute = path.replace(/^\//, "");

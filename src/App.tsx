@@ -9,9 +9,6 @@ import MainContentRouter from "./components/AppRouter/MainContentRouter";
 const MobileBottomNav = React.lazy(
   () => import("./components/Navbar/MobileBottomNav"),
 );
-const CartDrawer = React.lazy(
-  () => import("./components/CartDrawer/CartDrawer"),
-);
 const VirtualConcierge = React.lazy(
   () => import("./components/VirtualConcierge"),
 );
@@ -185,7 +182,7 @@ export default function App() {
       {React.createElement(Navbar as any, {
         cart,
         wishlistCount: wishlist.length,
-        onOpenCart: () => setIsCartOpen(true),
+        onOpenCart: () => handlers.handleSelectCategory("cart"),
         onOpenProfile: () => {
           if (!isLoggedIn) {
             handlers.handleSelectCategory("login");
@@ -215,8 +212,13 @@ export default function App() {
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
         wishlist={wishlist}
+        cart={cart}
+        updateCartQty={updateCartQty}
+        clearCart={clearCart}
+        checkoutUrl={checkoutUrl}
         handleCloseProductDetail={handlers.handleCloseProductDetail}
         handleAddToCartWrapper={handlers.handleAddToCartWrapper}
+        handleRemoveFromCartWrapper={handlers.handleRemoveFromCartWrapper}
         handleBuyNowWrapper={handlers.handleBuyNowWrapper}
         handleToggleWishlistWrapper={handlers.handleToggleWishlistWrapper}
         handleSelectProduct={handlers.handleSelectProduct}
@@ -238,22 +240,6 @@ export default function App() {
       </main>
 
       <React.Suspense fallback={null}>
-        <CartDrawer
-          isOpen={isCartOpen}
-          onClose={() => setIsCartOpen(false)}
-          cart={cart}
-          cartId={cartId}
-          buyerIdentity={buyerIdentity}
-          onUpdateQuantity={updateCartQty}
-          onRemoveItem={handlers.handleRemoveFromCartWrapper}
-          onClearCart={clearCart}
-          checkoutUrl={checkoutUrl}
-          customer={customer}
-          onLoginRequest={() => setIsLoginModalOpen(true)}
-        />
-      </React.Suspense>
-
-      <React.Suspense fallback={null}>
         <VirtualConcierge
           isOpen={isConciergeOpen}
           onClose={() => setIsConciergeOpen(false)}
@@ -271,10 +257,10 @@ export default function App() {
         {React.createElement(MobileBottomNav as any, {
           selectedCategory,
           onSelectCategory: handlers.handleSelectCategory,
-          onOpenCart: () => setIsCartOpen(true),
+          onOpenCart: () => handlers.handleSelectCategory("cart"),
           onOpenSearch: () => {},
           cart,
-          isCartOpen,
+          isCartOpen: selectedCategory === "cart",
         })}
       </React.Suspense>
 
