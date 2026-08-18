@@ -14,7 +14,16 @@ export const useAppHandlers = ({
   triggerToast, checkoutUrl, isLoggedIn
 }) => {
   const handleSelectCategory = (rawCat) => {
-    const cat = rawCat === "all-season-fabric" ? "all-season-fabrics" : rawCat;
+    let cat = rawCat;
+    if (typeof cat === "string") {
+      cat = cat.trim();
+      if (cat.startsWith("/collection/")) {
+        cat = cat.replace("/collection/", "");
+      } else if (cat.startsWith("/")) {
+        cat = cat.replace(/^\/+/, "");
+      }
+    }
+    cat = cat === "all-season-fabric" ? "all-season-fabrics" : cat;
     setActiveProductHandle(null);
     setSelectedCategory(cat);
     const exactRoutes = [

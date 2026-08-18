@@ -1,22 +1,56 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ShoppingCart, Heart, Plus, Minus, Star, ShieldCheck, HelpCircle } from "lucide-react";
+import { getCollectionByHandle } from "../../services/collections";
 import { useProducts } from "../../hooks/useProducts";
 
 export default function FeaturedProduct({ onAddToCart, onToggleWishlist, wishlist = [] }) {
-  const { products } = useProducts();
-  const product = products.find((p) => p.id === "giza-100") || products[0];
+  const { products: fallbackProducts } = useProducts();
+  const [featuredProduct, setFeaturedProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [currentImgIndex, setCurrentImgIndex] = useState(0);
   const [selectedColor, setSelectedColor] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [zoomStyle, setZoomStyle] = useState({ transformOrigin: "center" });
 
+  useEffect(() => {
+    let isMounted = true;
+    const fetchFeatured = async () => {
+      try {
+        setLoading(true);
+        const coll = await getCollectionByHandle("home-page-first-products");
+        if (coll && coll.products && coll.products.length > 0) {
+          if (isMounted) {
+            setFeaturedProduct(coll.products[0]);
+          }
+        } else if (fallbackProducts && fallbackProducts.length > 0) {
+          if (isMounted) {
+            setFeaturedProduct(fallbackProducts[0]);
+          }
+        }
+      } catch (e) {
+        if (isMounted && fallbackProducts && fallbackProducts.length > 0) {
+          setFeaturedProduct(fallbackProducts[0]);
+        }
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+    fetchFeatured();
+    return () => {
+      isMounted = false;
+    };
+  }, [fallbackProducts]);
+
+  const product = featuredProduct || fallbackProducts?.[0];
+
   // Update selectedColor when product is loaded
-  React.useEffect(() => {
-    if (product && !selectedColor) {
+  useEffect(() => {
+    if (product) {
+      setCurrentImgIndex(0);
       setSelectedColor(product.colors?.[0] || { name: "Default", hex: "#CCCCCC" });
     }
-  }, [product, selectedColor]);
+  }, [product]);
 
   if (!product) {
     return (

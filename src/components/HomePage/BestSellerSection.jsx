@@ -12,7 +12,7 @@ export default function BestSellerSection({
   onToggleWishlist,
   onProductClick
 }) {
-  const [activeTab, setActiveTab] = useState("All Season Fabrics");
+  const [activeTab, setActiveTab] = useState("Unstitched");
   const carouselRef = useRef(null);
 
   // Reset scroll position on tab change
@@ -32,7 +32,7 @@ export default function BestSellerSection({
     ihrams: []
   });
 
-  const TABS = ["All Season Fabrics", "Unstitched", "Stitched", "Ihrams"];
+  const TABS = ["Unstitched", "Stitched", "All Season Fabrics", "Ihrams"];
 
   useEffect(() => {
     const fetchCollections = async () => {
@@ -112,12 +112,12 @@ export default function BestSellerSection({
   }, []);
 
   // Filter products by category tab
-  const filteredProducts = activeTab === "All Season Fabrics" 
-    ? collectionsData.allSeason
-    : activeTab === "Unstitched"
+  const filteredProducts = activeTab === "Unstitched"
     ? collectionsData.unstitched
     : activeTab === "Stitched"
     ? collectionsData.stitched
+    : activeTab === "All Season Fabrics" 
+    ? collectionsData.allSeason
     : activeTab === "Ihrams"
     ? collectionsData.ihrams
     : [];

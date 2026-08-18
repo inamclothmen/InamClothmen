@@ -61,6 +61,9 @@ export function useSupabaseAuth() {
   };
 
   const signIn = async (email, password) => {
+    if (!supabase) {
+      throw new Error("Supabase database is not configured. Please check VITE_SUPABASE_URL in your environment.");
+    }
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
     return data;

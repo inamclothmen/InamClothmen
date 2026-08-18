@@ -42,7 +42,12 @@ export default function AdminLogin() {
         setError('Unauthorized: Administrative privileges required.');
       }
     } catch (err) {
-      setError(err.message || 'Authentication failed.');
+      const errMsg = err?.message || String(err);
+      if (errMsg.includes('Failed to fetch') || errMsg.includes('Fetch') || err?.name === 'TypeError') {
+        setError('Network Error: Unable to connect to Supabase server. Please verify that your Supabase project is active (Restore from Supabase Dashboard) and VITE_SUPABASE_URL is correct.');
+      } else {
+        setError(errMsg || 'Authentication failed.');
+      }
     } finally {
       setLoading(false);
     }

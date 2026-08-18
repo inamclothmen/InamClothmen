@@ -15,65 +15,77 @@ export default function CategoryShowcaseGrid({ onSelectCategory }) {
     const fetchHomeProducts = async () => {
       try {
         setLoading(true);
-        let collection = await getCollectionByHandle("home-page");
+        let collection = await getCollectionByHandle("frontpage");
         
-        // Fallback to frontpage if home-page handle is empty or not found
+        // Fallback to home-page if frontpage is empty
         if (!collection || !collection.products || collection.products.length === 0) {
-          collection = await getCollectionByHandle("frontpage");
+          collection = await getCollectionByHandle("home-page");
         }
 
-        // Fetch new arrivals to inject into the grid
-        const newArrivals = await getCollectionByHandle("new-arrivals");
-        const newArrivalsProduct = await getProductByHandle("new-arrivals");
-
         if (collection && collection.products) {
-          let items = collection.products.slice(0, 6).reverse();
+          let items = collection.products.slice(0, 6);
           
           items = items.map(product => {
-            // Replace 'Unstitched' card with 'New Arrivals'
-            if (product.handle === "unstitched" || product.name === "Unstitched" || product.category === "unstitched") {
-              if (newArrivals) {
-                return {
-                  ...product,
-                  name: newArrivals.title || "New Arrivals",
-                  handle: "new-arrivals", // Use exact handle from Navbar
-                  category: "LATEST",
-                  image: newArrivalsProduct?.image || newArrivals.image || product.image,
-                  description: newArrivals.description || "Discover the latest premium additions to our collection.",
-                };
-              } else {
-                // Fallback if newArrivals fetching failed
-                return {
-                  ...product,
-                  name: "New Arrivals",
-                  handle: "new-arrivals",
-                  category: "LATEST",
-                  description: "Discover the latest premium additions to our collection.",
-                };
-              }
+            const rawDesc = (product.description || "").trim();
+            const rawTitle = (product.name || "").trim();
+            
+            // 1. Extract target collection slug from description URL if present
+            let targetSlug = "";
+            const collectionMatch = rawDesc.match(/\/collection\/([a-zA-Z0-9_-]+)/i);
+            if (collectionMatch && collectionMatch[1]) {
+              targetSlug = collectionMatch[1].toLowerCase();
+            } else if (rawDesc.startsWith("/")) {
+              targetSlug = rawDesc.replace(/^\/+/, "").replace(/^collection\//, "").toLowerCase();
+            } else if (rawTitle.toLowerCase().includes("white") || product.handle?.includes("white")) {
+              targetSlug = "white-collection";
+            } else if (rawTitle.toLowerCase().includes("all season") || product.handle?.includes("all-season")) {
+              targetSlug = "all-season-fabrics";
+            } else if (rawTitle.toLowerCase().includes("boutique") || product.handle?.includes("boutique")) {
+              targetSlug = "boutique-work";
+            } else if (rawTitle.toLowerCase().includes("arrival") || product.handle?.includes("new-arrivals")) {
+              targetSlug = "new-arrivals";
+            } else if (rawTitle.toLowerCase().includes("ihram") || product.handle?.includes("ihram")) {
+              targetSlug = "ihrams";
+            } else {
+              targetSlug = product.handle || "all";
             }
-            // Ensure All Season Fabrics links correctly
-            if (product.name === "All Season Fabrics") {
-              return {
-                ...product,
-                handle: "all-season-fabrics",
+
+            // Clean title formatting (e.g., 'White_Collection' -> 'White Collection')
+            const cleanTitle = rawTitle.replace(/_/g, " ") || "Collection";
+
+            // Clean luxury description caption for UI presentation
+            let displayDesc = rawDesc;
+            if (!displayDesc || displayDesc.startsWith("/") || displayDesc.includes("/collection/")) {
+              const fallbackDescriptions = {
+                "white-collection": "Signature luxury fabrics in pristine whites and soft ivory tones.",
+                "boutique-work": "Exclusive boutique pieces crafted with bespoke intricate detailing.",
+                "new-arrivals": "Discover the latest seasonal additions to our premium collection.",
+                "all-season-fabrics": "Versatile all-weather fabrics engineered for effortless year-round comfort.",
+                "ihrams": "Pure breathable sacred wear tailored for spiritual pilgrimage journeys.",
+                "plain-boski": "Traditional Boski spun silk with a signature drape and timeless lustre.",
+                "cotton-plain": "Breathable, lightweight, and exceptionally soft luxury plain cotton.",
               };
+              displayDesc = fallbackDescriptions[targetSlug] || "Explore our exclusive handcrafted luxury menswear collection.";
             }
-            return product;
+
+            return {
+              ...product,
+              name: cleanTitle,
+              targetHandle: targetSlug,
+              displayDesc: displayDesc,
+            };
           });
 
           setHomeProducts(items);
         } else {
           setHomeProducts([]);
         }
-      } catch (err) {      } finally {
+      } catch (err) {      } finally {
         setLoading(false);
       }
     };
     fetchHomeProducts();
   }, []);
-
-
 
   return (
     <section
@@ -107,7 +119,7 @@ export default function CategoryShowcaseGrid({ onSelectCategory }) {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {/* 6-Card Category Grid */}
+            {/* Category Grid */}
             {homeProducts.map((product, idx) => (
               <motion.div
                 key={idx}
@@ -121,10 +133,13 @@ export default function CategoryShowcaseGrid({ onSelectCategory }) {
                   transition: { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }
                 }}
                 onClick={() => {
-                  onSelectCategory && onSelectCategory(product.handle);
+                  const target = product.targetHandle || product.handle;
+                  if (onSelectCategory) {
+                    onSelectCategory(target);
+                  }
                 }}
                 className="group relative cursor-pointer overflow-hidden aspect-[4/5] bg-stone-100 shadow-[0_4px_20px_rgba(28,27,25,0.02)] border border-stone-200/40 rounded-2xl transition-colors duration-400 ease-out"
-                id={`category-card-${product.handle}-${idx}`}
+                id={`category-card-${product.targetHandle || product.handle}-${idx}`}
               >
                 {/* Image with premium hover zoom and brightness effect */}
                 <div className="absolute inset-0 w-full h-full overflow-hidden">
@@ -157,7 +172,7 @@ export default function CategoryShowcaseGrid({ onSelectCategory }) {
                     {product.name}
                   </h3>
                   <p className="text-stone-300 font-sans font-light text-xs leading-relaxed transform transition-transform duration-300 max-w-xs line-clamp-2">
-                    {product.description || "Explore our premium selection."}
+                    {product.displayDesc || "Explore our premium selection."}
                   </p>
 
                 {/* Micro Action Button */}
