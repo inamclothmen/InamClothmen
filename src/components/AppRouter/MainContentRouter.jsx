@@ -73,6 +73,7 @@ export default function MainContentRouter({
                 onToggleWishlist={handleToggleWishlistWrapper}
                 wishlist={wishlist}
                 onSelectProduct={handleSelectProduct}
+                onSelectCategory={handleSelectCategory}
                 user={customer}
                 onAuthRequired={onAuthRequired}
               />

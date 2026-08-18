@@ -39,9 +39,8 @@ export const useCart = (customerId = null) => {
   const handleAddToCart = async (product, quantity, color) => {
     try {
       setLoading(true);
-      // product parameter here should ideally contain a variantId.
-      // For fallback if variantId is not directly passed but we have variants list:
-      const variantId = product.variants?.[0]?.id || product.variantId;
+      // product parameter here should contain selectedVariantId, variantId or variants list:
+      const variantId = product.selectedVariantId || product.variantId || product.variants?.[0]?.id;
       if (!variantId) throw new Error("Variant ID not found for product.");
       
       const cartKey = getCartKey();

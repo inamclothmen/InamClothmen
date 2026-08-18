@@ -11,17 +11,46 @@ export const transformShopifyProduct = (node) => {
   const images = node.images?.edges?.map(edge => edge.node.url) || [];
   if (images.length === 0 && node.featuredImage) images.push(node.featuredImage.url);
 
+  // Dynamic Options extraction
+  const rawOptions = node.options || [];
+  const options = rawOptions
+    .filter(opt => opt && opt.name && !(opt.name.toLowerCase() === 'title' && opt.values?.[0] === 'Default Title'))
+    .map(opt => ({
+      name: opt.name,
+      values: opt.values || []
+    }));
+
+  // Dynamic Variants extraction
+  const variants = node.variants?.edges?.map(edge => {
+    const v = edge.node;
+    const vPrice = v.price?.amount ? parseFloat(v.price.amount) : price;
+    const vComparePrice = v.compareAtPrice?.amount ? parseFloat(v.compareAtPrice.amount) : undefined;
+    return {
+      id: v.id,
+      title: v.title,
+      availableForSale: v.availableForSale ?? true,
+      price: vPrice,
+      originalPrice: vComparePrice && vComparePrice > vPrice ? vComparePrice : undefined,
+      selectedOptions: v.selectedOptions || [],
+      image: v.image?.url || null
+    };
+  }) || [];
+
   // Dynamic Color Extraction
   let colors = [];
-  if (node.options) {
-    const colorOption = node.options.find(opt => opt.name.toLowerCase() === 'color' || opt.name.toLowerCase() === 'colour');
-    if (colorOption && colorOption.values) {
-      colors = colorOption.values.map(val => ({ name: val, hex: val.toLowerCase() }));
-    }
+  const colorOption = options.find(opt => opt.name.toLowerCase() === 'color' || opt.name.toLowerCase() === 'colour');
+  if (colorOption && colorOption.values && colorOption.values.length > 0) {
+    colors = colorOption.values.map(val => ({ name: val, hex: val.toLowerCase() }));
   }
 
-  // Dynamic Fabric Extraction (Metafields -> Tags -> Product Type)
+  // Dynamic Fabric Extraction (Metafields -> Options -> Tags -> Product Type)
   let fabric = node.metafield_fabric?.value;
+  if (!fabric) {
+    const fabricOpt = options.find(opt => opt.name.toLowerCase() === 'fabric' || opt.name.toLowerCase() === 'material');
+    if (fabricOpt && fabricOpt.values && fabricOpt.values.length > 0) {
+      fabric = fabricOpt.values[0];
+    }
+  }
   if (!fabric && node.tags && node.tags.length > 0) {
     const knownFabrics = ['Cotton', 'Boski', 'Wash & Wear', 'Lawn', 'Silk', 'Japanese', 'Turkish'];
     const matchingTag = node.tags.find(tag => knownFabrics.some(kf => tag.toLowerCase() === kf.toLowerCase()));
@@ -30,6 +59,10 @@ export const transformShopifyProduct = (node) => {
   if (!fabric && node.productType) {
     fabric = node.productType;
   }
+
+  // Dynamic Collection Extraction
+  const rawCollections = node.collections?.edges?.map(e => e.node) || [];
+  const primaryCollection = rawCollections.find(c => c.handle !== 'frontpage' && c.handle !== 'all') || rawCollections[0];
 
   return {
     id: node.id,
@@ -49,8 +82,13 @@ export const transformShopifyProduct = (node) => {
     tags: node.tags || [],
     rating: 0,
     reviewsCount: 0,
-    // Add Shopify specific raw data if needed
-    variants: node.variants?.edges?.map(e => e.node) || []
+    options: options,
+    variants: variants,
+    collections: rawCollections,
+    collectionTitle: primaryCollection?.title || null,
+    collectionHandle: primaryCollection?.handle || null,
+    _collectionTitle: primaryCollection?.title || null,
+    _collectionHandle: primaryCollection?.handle || null
   };
 };
 

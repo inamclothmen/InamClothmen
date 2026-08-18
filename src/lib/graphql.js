@@ -70,6 +70,15 @@ export const PRODUCT_FRAGMENT = `
       name
       values
     }
+    collections(first: 5) {
+      edges {
+        node {
+          id
+          title
+          handle
+        }
+      }
+    }
   }
 `;
 
