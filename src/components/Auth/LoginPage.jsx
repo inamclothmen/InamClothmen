@@ -223,19 +223,6 @@ export default function LoginPage({ onSelectCategory, login }) {
             {!isLoading && <ArrowRight className="w-4 h-4" />}
           </button>
         </form>
-
-        <div className="pt-6 mt-6 border-t border-stone-100 text-center">
-          <p className="text-xs text-stone-500">
-            Don't have an account?{" "}
-            <button
-              type="button"
-              onClick={() => onSelectCategory("signup")}
-              className="font-bold text-[#1C1B19] hover:text-[#C5A880] underline underline-offset-4 transition-colors cursor-pointer ml-1"
-            >
-              Sign Up
-            </button>
-          </p>
-        </div>
       </motion.div>
     </div>
   );

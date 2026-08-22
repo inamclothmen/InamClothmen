@@ -871,18 +871,12 @@ const Navbar = React.memo(function Navbar({
                 </MagneticIcon>
               </>
             ) : (
-              <div className="flex items-center gap-2 mr-1">
+              <div className="flex items-center mr-1">
                 <button
                   onClick={() => onSelectCategory("login")}
                   className="px-3 py-1.5 text-xs font-poppins font-semibold text-stone-700 hover:text-[#C5A880] transition-colors cursor-pointer"
                 >
                   Login
-                </button>
-                <button
-                  onClick={() => onSelectCategory("signup")}
-                  className="px-3 py-1.5 text-xs font-poppins font-semibold text-stone-700 hover:text-[#C5A880] transition-colors cursor-pointer"
-                >
-                  Signup
                 </button>
               </div>
             )}
@@ -1326,24 +1320,15 @@ const Navbar = React.memo(function Navbar({
                     <span>{`Account (${customer?.firstName || "Client"})`}</span>
                   </button>
                 ) : (
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center">
                     <button
                       onClick={() => {
                         setIsSideDrawerOpen(false);
                         onSelectCategory("login");
                       }}
-                      className="px-4 py-2 bg-stone-200 hover:bg-stone-300 text-stone-900 rounded-full text-xs font-semibold tracking-wider transition-colors cursor-pointer"
+                      className="w-full px-5 py-2.5 bg-stone-900 hover:bg-[#C5A880] text-white hover:text-[#1C1B19] rounded-full text-xs font-semibold tracking-wider transition-all duration-300 cursor-pointer text-center"
                     >
                       Login
-                    </button>
-                    <button
-                      onClick={() => {
-                        setIsSideDrawerOpen(false);
-                        onSelectCategory("signup");
-                      }}
-                      className="px-4 py-2 bg-stone-200 hover:bg-stone-300 text-stone-900 rounded-full text-xs font-semibold tracking-wider transition-colors cursor-pointer"
-                    >
-                      Signup
                     </button>
                   </div>
                 )}
@@ -1508,24 +1493,15 @@ const Navbar = React.memo(function Navbar({
                         <span>{`Account (${customer?.firstName || "Client"})`}</span>
                       </button>
                     ) : (
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center">
                         <button
                           onClick={() => {
                             setIsBottomSheetOpen(false);
                             onSelectCategory("login");
                           }}
-                          className="flex-1 py-3 bg-stone-200 hover:bg-stone-300 text-stone-900 font-semibold text-[13px] tracking-wider transition-colors cursor-pointer rounded-full"
+                          className="w-full py-3 bg-stone-900 hover:bg-[#C5A880] text-white hover:text-[#1C1B19] font-semibold text-[13px] tracking-wider transition-all duration-300 cursor-pointer rounded-full text-center"
                         >
                           Login
-                        </button>
-                        <button
-                          onClick={() => {
-                            setIsBottomSheetOpen(false);
-                            onSelectCategory("signup");
-                          }}
-                          className="flex-1 py-3 bg-stone-200 hover:bg-stone-300 text-stone-900 font-semibold text-[13px] tracking-wider transition-colors cursor-pointer rounded-full"
-                        >
-                          Signup
                         </button>
                       </div>
                     )}

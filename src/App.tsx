@@ -49,9 +49,14 @@ import { useAppHandlers } from "./utils/appHandlers";
 
 import { useCollectionImagesStore } from "./store/useCollectionImagesStore";
 import { getCollectionImages } from "./services/collections";
+import { initGokwik } from "./services/gokwik";
 
 export default function App() {
   const { collections, setCollections } = useCollectionImagesStore();
+
+  useEffect(() => {
+    initGokwik();
+  }, []);
 
   useEffect(() => {
     async function loadCollectionImages() {
@@ -213,6 +218,7 @@ export default function App() {
         setSearchTerm={setSearchTerm}
         wishlist={wishlist}
         cart={cart}
+        cartId={cartId}
         updateCartQty={updateCartQty}
         clearCart={clearCart}
         checkoutUrl={checkoutUrl}
@@ -269,7 +275,6 @@ export default function App() {
           isOpen={isLoginModalOpen}
           onClose={() => setIsLoginModalOpen(false)}
           onLoginSubmit={handlers.handleLoginSuccess}
-          onSignupSubmit={handlers.handleSignupSuccess}
           onForgotPassword={forgotPassword}
         />
       </React.Suspense>

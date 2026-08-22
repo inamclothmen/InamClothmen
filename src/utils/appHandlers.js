@@ -1,4 +1,5 @@
 import { createCart, addToCart as apiAddToCart, getShopPrimaryDomain } from "../services/cart";
+import { triggerGokwikCheckout } from "../services/gokwik";
 
 export const useAppHandlers = ({
   setActiveProductHandle,
@@ -182,6 +183,26 @@ export const useAppHandlers = ({
       sessionStorage.setItem("inam_buy_now_item", JSON.stringify(buyNowPayload));
       localStorage.setItem("inam_checkout_source", "buy_now");
       localStorage.setItem("inam_buy_now_item", JSON.stringify(buyNowPayload));
+
+      // Attempt GoKwik Instant 1-Click Checkout
+      try {
+        const customerToken = localStorage.getItem("inam_shopify_customer_token");
+        const singleItemCart = await createCart(customerToken, [
+          {
+            merchandiseId: variantId,
+            quantity: validQty
+          }
+        ]);
+
+        if (singleItemCart?.id) {
+          const launched = triggerGokwikCheckout(singleItemCart.id);
+          if (launched) {
+            return;
+          }
+        }
+      } catch (gkErr) {
+        console.warn("[GoKwik] Buy now single-cart direct trigger fallback:", gkErr);
+      }
 
       handleSelectCategory("checkout");
     } catch(err) {

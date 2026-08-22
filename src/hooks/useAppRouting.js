@@ -19,6 +19,9 @@ export const useAppRouting = () => {
       if (path === "/checkout") {
         setSelectedCategory("checkout");
         setActiveProductHandle(null);
+      } else if (exactRoute === "signup") {
+        setSelectedCategory("login");
+        setActiveProductHandle(null);
       } else if (exactRoutes.includes(exactRoute)) {
         setSelectedCategory(exactRoute);
         setActiveProductHandle(null);

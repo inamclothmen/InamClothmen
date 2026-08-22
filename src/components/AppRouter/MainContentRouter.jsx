@@ -11,7 +11,6 @@ const CheckoutPage = React.lazy(() => import("../../components/CheckoutPage/Chec
 const AdminReviewsPage = React.lazy(() => import("../../components/Reviews/AdminReviewsPage"));
 const AdminLogin = React.lazy(() => import("../../components/Reviews/AdminLogin"));
 const LoginPage = React.lazy(() => import("../Auth/LoginPage"));
-const SignUpPage = React.lazy(() => import("../Auth/SignUpPage"));
 const ForgotPasswordPage = React.lazy(() => import("../Auth/ForgotPasswordPage"));
 const AccountPage = React.lazy(() => import("../Auth/AccountPage"));
 const ProtectedRoute = React.lazy(() => import("../Auth/ProtectedRoute"));
@@ -27,6 +26,7 @@ export default function MainContentRouter({
   setSearchTerm,
   wishlist,
   cart,
+  cartId,
   updateCartQty,
   clearCart,
   checkoutUrl,
@@ -121,7 +121,7 @@ export default function MainContentRouter({
           </React.Suspense>
           <Footer onSelectCategory={handleSelectCategory} />
         </motion.div>
-      ) : selectedCategory === "login" ? (
+      ) : selectedCategory === "login" || selectedCategory === "signup" ? (
         <motion.div
           key="login-page"
           initial={{ opacity: 0, y: 15 }}
@@ -131,19 +131,6 @@ export default function MainContentRouter({
         >
           <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading Sign In...</div>}>
             <LoginPage onSelectCategory={handleSelectCategory} login={login} />
-          </React.Suspense>
-          <Footer onSelectCategory={handleSelectCategory} />
-        </motion.div>
-      ) : selectedCategory === "signup" ? (
-        <motion.div
-          key="signup-page"
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -15 }}
-          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-        >
-          <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading Create Account...</div>}>
-            <SignUpPage onSelectCategory={handleSelectCategory} register={register} login={login} />
           </React.Suspense>
           <Footer onSelectCategory={handleSelectCategory} />
         </motion.div>
@@ -231,6 +218,7 @@ export default function MainContentRouter({
           <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center text-xs font-poppins text-stone-400">Loading Shopping Cart...</div>}>
             <CartPage
               cart={cart}
+              cartId={cartId}
               onUpdateQuantity={updateCartQty}
               onRemoveItem={handleRemoveFromCartWrapper}
               onClearCart={clearCart}

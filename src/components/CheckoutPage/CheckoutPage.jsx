@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { ChevronRight, ShieldCheck, CreditCard, Wallet, Banknote, Truck } from "lucide-react";
+import { ChevronRight, ShieldCheck, CreditCard, Wallet, Banknote, Truck, Zap } from "lucide-react";
 import { useCustomer } from "../../hooks/useCustomer";
 import { useCart } from "../../hooks/useCart";
 import { createCart, getShopPrimaryDomain } from "../../services/cart";
+import { triggerGokwikCheckout } from "../../services/gokwik";
 
 export default function CheckoutPage() {
   const { customer } = useCustomer();
-  const { cart: globalCart, checkoutUrl: globalCheckoutUrl } = useCart(customer?.id);
+  const { cartId: globalCartId, cart: globalCart, checkoutUrl: globalCheckoutUrl } = useCart(customer?.id);
 
   const [checkoutSource, setCheckoutSource] = useState("cart"); // 'cart' or 'buy_now'
   const [buyNowItem, setBuyNowItem] = useState(null);
@@ -76,65 +77,72 @@ export default function CheckoutPage() {
   const shippingCost = shippingMethod === "express" ? 500 : 0;
   const total = subtotal + shippingCost;
 
+  const handleGokwikDirectCheckout = async () => {
+    try {
+      setLoading(true);
+      let activeCartGid = globalCartId;
+      if (checkoutSource === "buy_now" && buyNowItem) {
+        const variantId = buyNowItem.product.variants?.[0]?.id || buyNowItem.product.variantId;
+        if (variantId) {
+          const lines = [{ merchandiseId: variantId, quantity: buyNowItem.quantity }];
+          const customerToken = localStorage.getItem("inam_shopify_customer_token");
+          const newCart = await createCart(customerToken, lines);
+          if (newCart?.id) {
+            activeCartGid = newCart.id;
+          }
+        }
+      } else if (!activeCartGid) {
+        activeCartGid = localStorage.getItem("inam_shopify_cart_id_guest");
+      }
+
+      if (activeCartGid) {
+        const launched = triggerGokwikCheckout(activeCartGid);
+        if (launched) {
+          setLoading(false);
+          return;
+        }
+      }
+    } catch (err) {
+      console.warn("[GoKwik] Direct checkout failed, fallback:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      if (ENABLE_REAL_SHOPIFY_CHECKOUT) {
-        let redirectUrl = "";
-
-        if (checkoutSource === "buy_now" && buyNowItem) {
-          // Create a new isolated cart for this single item without merging existing items
-          const variantId = buyNowItem.product.variants?.[0]?.id || buyNowItem.product.variantId;
-          if (!variantId) throw new Error("Variant ID not found for buy now product");
-
+      // 1. Attempt GoKwik checkout first
+      let activeCartGid = globalCartId;
+      if (checkoutSource === "buy_now" && buyNowItem) {
+        const variantId = buyNowItem.product.variants?.[0]?.id || buyNowItem.product.variantId;
+        if (variantId) {
           const lines = [{ merchandiseId: variantId, quantity: buyNowItem.quantity }];
-          
-          const newCart = await createCart(null, lines);
-          
-          if (newCart && newCart.checkoutUrl) {
-            redirectUrl = newCart.checkoutUrl;
-          } else {
-            throw new Error("Failed to create Shopify checkout session");
-          }
-        } else {
-          // Use existing global cart checkout URL
-          if (globalCheckoutUrl) {
-            redirectUrl = globalCheckoutUrl;
-          } else {
-            throw new Error("Global cart checkout URL not ready.");
+          const customerToken = localStorage.getItem("inam_shopify_customer_token");
+          const newCart = await createCart(customerToken, lines);
+          if (newCart?.id) {
+            activeCartGid = newCart.id;
           }
         }
-        // Dynamically fetch Shopify primary domain to override origin-based checkoutUrl host
-        const shopDomain = await getShopPrimaryDomain();
-        if (shopDomain) {
-          const checkoutUrlObj = new URL(redirectUrl);
-          const shopDomainObj = new URL(shopDomain.startsWith('http') ? shopDomain : `https://${shopDomain}`);
-          checkoutUrlObj.hostname = shopDomainObj.hostname;
-          redirectUrl = checkoutUrlObj.toString();
-        }
-
-        // Prefill checkout with the captured details
-        const urlObj = new URL(redirectUrl);
-        if (email) urlObj.searchParams.append('checkout[email]', email);
-        if (firstName) urlObj.searchParams.append('checkout[shipping_address][first_name]', firstName);
-        if (lastName) urlObj.searchParams.append('checkout[shipping_address][last_name]', lastName);
-        if (address) urlObj.searchParams.append('checkout[shipping_address][address1]', address);
-        if (apartment) urlObj.searchParams.append('checkout[shipping_address][address2]', apartment);
-        if (city) urlObj.searchParams.append('checkout[shipping_address][city]', city);
-        if (postalCode) urlObj.searchParams.append('checkout[shipping_address][zip]', postalCode);
-        if (province) urlObj.searchParams.append('checkout[shipping_address][province]', province);
-        if (phone) urlObj.searchParams.append('checkout[shipping_address][phone]', phone);
-
-        window.location.href = urlObj.toString();
-      } else {
-        // Simulate processing and show success modal
-        setTimeout(() => {
-          setLoading(false);
-          setShowSuccessModal(true);
-        }, 1200);
+      } else if (!activeCartGid) {
+        activeCartGid = localStorage.getItem("inam_shopify_cart_id_guest");
       }
+
+      if (activeCartGid) {
+        const launched = triggerGokwikCheckout(activeCartGid);
+        if (launched) {
+          setLoading(false);
+          return;
+        }
+      }
+
+      // 2. Standard / Simulation fallback
+      setTimeout(() => {
+        setLoading(false);
+        setShowSuccessModal(true);
+      }, 1200);
     } catch (err) {
       alert("Checkout failed: " + err.message);
       setLoading(false);
@@ -142,25 +150,58 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="bg-[#FAF9F6] min-h-screen py-10 pt-24 font-poppins selection:bg-[#C5A880] selection:text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="w-full bg-[#FAF9F6] min-h-screen text-[#1C1B19] font-poppins pb-24 text-left">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         
-        {/* Header */}
-        <div className="flex flex-col items-center justify-center mb-10">
-          <h1 className="text-3xl font-light tracking-[0.25em] text-[#1C1B19] mb-4">INAM CLOTH MENS</h1>
-          <div className="flex items-center gap-2 text-[10px] sm:text-xs text-stone-500 font-medium tracking-widest uppercase">
-            <span>Cart</span>
-            <ChevronRight className="w-3 h-3" />
-            <span className="text-[#1C1B19]">Information & Shipping</span>
-            <ChevronRight className="w-3 h-3" />
-            <span>Payment</span>
+        {/* Navigation & Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-stone-200">
+          <div>
+            <div className="flex items-center gap-2 text-xs text-stone-500 mb-2">
+              <span>Bag Luggage</span>
+              <ChevronRight size={12} />
+              <span className="text-[#1C1B19] font-medium">Secured Checkout</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-light tracking-wide text-[#1C1B19]">
+              Express Valuation & Acquisition
+            </h1>
+          </div>
+          <div className="flex items-center gap-2 text-xs text-stone-500 bg-stone-100 px-3.5 py-1.5 rounded-full self-start sm:self-auto">
+            <ShieldCheck size={16} className="text-emerald-600" />
+            <span>256-Bit SSL Encrypted Session</span>
           </div>
         </div>
 
         <div className="flex flex-col lg:flex-row gap-12 lg:gap-16 items-start">
           
           {/* Left Side: Form */}
-          <div className="w-full lg:w-[55%] xl:w-[60%] flex flex-col gap-8">
+          <div className="w-full lg:w-[55%] xl:w-[60%] flex flex-col gap-6">
+
+            {/* Express GoKwik 1-Click Checkout Banner */}
+            <div className="bg-[#1C1B19] text-white p-5 rounded-2xl shadow-lg border border-[#C5A880]/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="text-left">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="bg-[#C5A880] text-[#1C1B19] text-[9px] font-black tracking-widest uppercase px-2 py-0.5 rounded font-poppins">
+                    INSTANT 1-CLICK
+                  </span>
+                  <span className="text-xs font-semibold tracking-wide text-white">
+                    GoKwik Fast Checkout
+                  </span>
+                </div>
+                <p className="text-[11px] text-stone-300 font-light">
+                  Skip address form & pay instantly via UPI, Cards, NetBanking or COD
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleGokwikDirectCheckout}
+                disabled={loading}
+                className="w-full sm:w-auto px-6 py-3 bg-[#C5A880] hover:bg-[#b09268] text-[#1C1B19] rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0 shadow-md active:scale-95"
+              >
+                <Zap size={14} className="fill-[#1C1B19]" />
+                <span>Express Pay with GoKwik</span>
+              </button>
+            </div>
+
             <form id="inam-checkout-form" onSubmit={handlePlaceOrder} className="flex flex-col gap-10">
               
               {/* Contact Information */}

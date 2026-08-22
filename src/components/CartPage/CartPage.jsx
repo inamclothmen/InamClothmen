@@ -14,12 +14,14 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { getOptimizedShopifyImage } from "../../utils/imageUtils";
+import { triggerGokwikCheckout } from "../../services/gokwik";
 import ContactForm from "../ContactForm";
 import BusinessInfoCard from "../BusinessInfoCard";
 import SEO from "../SEO";
 
 export default function CartPage({
   cart = [],
+  cartId,
   onUpdateQuantity,
   onRemoveItem,
   onClearCart,
@@ -54,6 +56,17 @@ export default function CartPage({
   };
 
   const handleProceedToCheckout = () => {
+    // Attempt GoKwik Fast Checkout
+    const effectiveCartId =
+      cartId ||
+      localStorage.getItem("inam_shopify_cart_id_guest") ||
+      (customer?.id ? localStorage.getItem(`inam_shopify_cart_id_${customer.id}`) : null);
+
+    if (effectiveCartId) {
+      const launched = triggerGokwikCheckout(effectiveCartId);
+      if (launched) return;
+    }
+
     if (checkoutUrl) {
       window.location.href = checkoutUrl;
     } else {
@@ -392,7 +405,7 @@ export default function CartPage({
                 </button>
 
                 <p className="text-[10px] text-stone-400 text-center font-light">
-                  Free 7-Day Hassle Free Returns & Exchanges Policy
+                  
                 </p>
               </div>
             </div>
