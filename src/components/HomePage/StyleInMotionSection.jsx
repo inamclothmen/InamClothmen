@@ -9,7 +9,6 @@ import {
   ExternalLink,
   Volume2,
   VolumeX,
-  Sparkles,
   Instagram,
 } from "lucide-react";
 import { videoService } from "../../services/videoService";
@@ -207,9 +206,8 @@ export default function StyleInMotionSection() {
       <div className="relative z-10 mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 mb-8 sm:mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
           {/* Luxury Badge */}
-          <div className="inline-flex items-center gap-2 mb-3 px-4 py-1.5 rounded-full bg-amber-500/5 border border-amber-500/20">
-            <Sparkles className="w-3.5 h-3.5 text-[#C5A880]" />
-            <span className="font-poppins text-[10px] sm:text-xs font-semibold uppercase tracking-[0.25em] text-[#A68A60]">
+          <div className="inline-flex items-center mb-3 px-3.5 py-1 rounded-full bg-amber-500/5 border border-amber-500/20">
+            <span className="font-poppins text-[9.5px] sm:text-[11px] font-semibold uppercase tracking-[0.25em] text-[#A68A60]">
               Dynamic Elegance
             </span>
           </div>
@@ -217,9 +215,8 @@ export default function StyleInMotionSection() {
           <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-[#1C1B19]">
             Style In <span className="font-normal text-[#9C8258]">Motion</span>
           </h2>
-          <p className="mt-3 max-w-xl font-poppins text-xs sm:text-sm md:text-base font-light leading-relaxed text-stone-600">
-            Experience the fluid drape, regal movement, and artisanal mastery of
-            bespoke luxury fabrics captured in 9:16 vertical motion.
+          <p className="mt-2.5 max-w-xl font-poppins text-xs sm:text-sm font-light leading-relaxed text-stone-600">
+            Experience the royal drape and premium texture of luxury fabrics in motion.
           </p>
         </div>
 

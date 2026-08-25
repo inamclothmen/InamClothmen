@@ -1,8 +1,11 @@
 import { useState, useEffect } from "react";
 import { getAllProducts, getProductByHandle } from "../services/products";
 
+/**
+ * @returns {{ products: import('../types').Product[], loading: boolean, error: string | null }}
+ */
 export const useProducts = () => {
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState(/** @type {import('../types').Product[]} */ ([]));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 

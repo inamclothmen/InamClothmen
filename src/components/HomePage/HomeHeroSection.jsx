@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
-import gsap from "gsap";
 
 const wrap = (min, max, v) => {
   const rangeSize = max - min;
@@ -52,7 +51,7 @@ const baseBanners = [
 
 const wrapVariants = {
   enter: (dir) => ({
-    x: dir > 0 ? "10%" : "-10%",
+    x: dir > 0 ? "5%" : "-5%",
     opacity: 0,
     zIndex: 0,
   }),
@@ -60,42 +59,36 @@ const wrapVariants = {
     x: 0,
     opacity: 1,
     zIndex: 1,
-    transition: { duration: 1.1, ease: [0.25, 0.1, 0.25, 1] },
+    transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
   },
   exit: (dir) => ({
-    x: dir < 0 ? "10%" : "-10%",
+    x: dir < 0 ? "5%" : "-5%",
     opacity: 0,
     zIndex: 0,
-    transition: { duration: 0.9, ease: [0.25, 0.1, 0.25, 1] },
+    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
   }),
 };
 
 const imageVariants = {
-  enter: (dir) => ({
-    scale: 1.12,
-    x: dir > 0 ? 15 : -15,
-    filter: "blur(3px)",
-  }),
+  enter: {
+    scale: 1.04,
+  },
   center: {
     scale: 1,
-    x: 0,
-    filter: "blur(0px)",
-    transition: { duration: 1.2, ease: [0.25, 0.1, 0.25, 1] },
+    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] },
   },
-  exit: (dir) => ({
-    scale: 1.08,
-    x: dir < 0 ? 15 : -15,
-    filter: "blur(2px)",
-    transition: { duration: 1.2, ease: [0.25, 0.1, 0.25, 1] },
-  }),
+  exit: {
+    scale: 1.02,
+    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
+  },
 };
 
 const textVariants = {
-  hidden: { y: 30, opacity: 0 },
-  show: (delay) => ({
+  hidden: { y: 15, opacity: 0 },
+  show: (delay = 0) => ({
     y: 0,
     opacity: 1,
-    transition: { duration: 0.8, delay, ease: [0.25, 0.1, 0.25, 1] },
+    transition: { duration: 0.5, delay, ease: [0.16, 1, 0.3, 1] },
   }),
 };
 
@@ -118,7 +111,6 @@ export default function HomeHeroSection({ onSelectCategory }) {
       image: shopifyImg || banner.fallbackImage
     };
   });
-  const isFirstLoad = useRef(true);
 
   const bannerIndex = wrap(0, banners.length, page);
 
@@ -133,82 +125,6 @@ export default function HomeHeroSection({ onSelectCategory }) {
     }, 5000);
     return () => clearInterval(timer);
   }, [page, isHovered]);
-
-  // First-load animation (matches HeroBanner's GSAP intro sequence exactly)
-  useEffect(() => {
-    if (containerRef.current) {
-      const img = containerRef.current.querySelector(".hero-bg-img");
-      const titles = containerRef.current.querySelectorAll(".hero-title-part");
-      const button = containerRef.current.querySelector(".hero-button");
-
-      const tl = gsap.timeline({
-        defaults: { ease: "power4.out" },
-      });
-
-      gsap.set(containerRef.current, { opacity: 1 });
-
-      if (img) {
-        gsap.set(img, {
-          scale: 1.05,
-          opacity: 1,
-          filter: "blur(0px)",
-        });
-      }
-
-      if (titles.length) {
-        gsap.set(titles, {
-          y: 20,
-          opacity: 0,
-        });
-      }
-
-      if (button) {
-        gsap.set(button, {
-          scale: 0.95,
-          opacity: 0,
-        });
-      }
-
-      tl.to(containerRef.current, {
-        opacity: 1,
-        duration: 0.3,
-      })
-        .to(
-          img,
-          {
-            scale: 1,
-            opacity: 1,
-            filter: "blur(0px)",
-            duration: 1.4,
-            ease: "power4.out",
-          },
-          "-=0.2",
-        )
-        .to(
-          titles,
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.8,
-            stagger: 0.1,
-          },
-          "-=0.9",
-        )
-        .to(
-          button,
-          {
-            scale: 1,
-            opacity: 1,
-            duration: 0.8,
-          },
-          "-=0.7",
-        )
-        .call(() => {
-          isFirstLoad.current = false;
-        });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const swipeConfidenceThreshold = 10000;
   const swipePower = (offset, velocity) => Math.abs(offset) * velocity;

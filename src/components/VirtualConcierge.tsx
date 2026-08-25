@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { X, Sparkles, ArrowRight, ArrowLeft, RefreshCw, Star, ShoppingCart } from "lucide-react";
+import { X, Sparkles, ArrowRight, ArrowLeft, RefreshCw } from "lucide-react";
 import { Product, WizardState } from "../types";
 import { useProducts } from "../hooks/useProducts";
 
@@ -24,6 +24,7 @@ export default function VirtualConcierge({
   onAddToCart
 }: VirtualConciergeProps) {
   const { products } = useProducts();
+  const allProducts: Product[] = (products as Product[]) || [];
 
   const [step, setStep] = useState(1);
   const [selections, setSelections] = useState<WizardState>(INITIAL_WIZARD_STATE);
@@ -52,7 +53,7 @@ export default function VirtualConcierge({
   const matches = useMemo(() => {
     if (step <= totalSteps && !selections.occasion && !selections.finish) return [];
 
-    return products.filter((product) => {
+    return allProducts.filter((product: Product) => {
       let score = 0;
 
       // Occasion Matchers
@@ -76,17 +77,17 @@ export default function VirtualConcierge({
 
       // Color Matches (Check hex approximations or color names)
       if (selections.colorPreference === "light") {
-        const hasWhite = product.colors.some(
+        const hasWhite = product.colors?.some(
           (c) => c.name.toLowerCase().includes("white") || c.name.toLowerCase().includes("ivory") || c.name.toLowerCase().includes("cream")
         );
         if (hasWhite) score += 2;
       } else if (selections.colorPreference === "dark") {
-        const hasDark = product.colors.some(
+        const hasDark = product.colors?.some(
           (c) => c.name.toLowerCase().includes("black") || c.name.toLowerCase().includes("charcoal") || c.name.toLowerCase().includes("blue")
         );
         if (hasDark) score += 2;
       } else if (selections.colorPreference === "beiges") {
-        const hasEarth = product.colors.some(
+        const hasEarth = product.colors?.some(
           (c) => c.name.toLowerCase().includes("sand") || c.name.toLowerCase().includes("champagne") || c.name.toLowerCase().includes("amber")
         );
         if (hasEarth) score += 2;
@@ -101,8 +102,8 @@ export default function VirtualConcierge({
 
       // We only return it if it matches at least some score criteria
       return score >= 4;
-    }).sort((a, b) => b.rating - a.rating); // sort highest rated first
-  }, [selections, step]);
+    }).sort((a, b) => (b.rating || 0) - (a.rating || 0)); // sort highest rated first
+  }, [allProducts, selections, step]);
 
   return (
     <div
@@ -331,7 +332,7 @@ export default function VirtualConcierge({
                   </p>
                   <button
                     onClick={() => {
-                      const fallbackProd = products.find((p) => p.id === "giza-100");
+                      const fallbackProd = allProducts.find((p: Product) => p.id === "giza-100");
                       if (fallbackProd) onSelectProduct(fallbackProd);
                       onClose();
                     }}
@@ -360,7 +361,7 @@ export default function VirtualConcierge({
                         <div className="text-left">
                           <p className="text-xs font-sans text-[#C5A880] uppercase tracking-wider">{product.category}</p>
                           <p className="text-xs font-sans font-semibold text-[#1C1B19]">{product.name}</p>
-                          <p className="text-[10px] text-[#8A847A] font-sans">Verified rating: {product.rating} ★</p>
+                          <p className="text-[10px] text-[#8A847A] font-sans">Verified rating: {product.rating || 5} ★</p>
                         </div>
                       </div>
 
@@ -369,7 +370,7 @@ export default function VirtualConcierge({
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            onAddToCart(product, 1, product.colors[0]);
+                            onAddToCart(product, 1, product.colors?.[0] || { name: "Default", hex: "#000000" });
                           }}
                           className="p-1 px-2.5 bg-[#C5A880] text-white rounded-none text-[10px] font-sans hover:bg-[#1C1B19] transition-colors"
                         >

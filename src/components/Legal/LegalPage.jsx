@@ -77,7 +77,7 @@ const LEGAL_CONTENT = {
         title: "5. Client Data Rights & Security Controls",
         paragraphs: [
           "You retain full authority over your personal records. Under applicable data privacy laws, you possess the right to inspect, update, or request complete erasure of your personal records stored within our dossier system ('Right to be Forgotten').",
-          "To exercise any of these rights, please contact our Data Governance Officer at care@inamclothmens.com.",
+          "To exercise any of these rights, please contact our Data Governance Officer at Inamclothmen@gmail.com.",
         ],
       },
     ],
@@ -277,7 +277,7 @@ const LEGAL_CONTENT = {
           "You can request an instant cancellation through any of the following direct concierge channels:",
           "• WhatsApp Concierge: Send 'CANCEL [Order ID]' to +91 8510809293.",
           "• Client Account Portal: Log in to your INAM Dossier, navigate to 'Orders', and select 'Cancel Order' if eligible.",
-          "• Client Relations Email: Email care@inamclothmens.com with subject line 'Order Cancellation - [Order ID]'.",
+          "• Client Relations Email: Email Inamclothmen@gmail.com with subject line 'Order Cancellation - [Order ID]'.",
         ],
       },
       {
@@ -426,7 +426,7 @@ export default function LegalPage({
                 <div className="flex flex-col gap-5 text-xs md:text-sm font-sans text-stone-700">
                   {/* Email */}
                   <a
-                    href="mailto:care@inamclothmens.com"
+                    href="mailto:Inamclothmen@gmail.com"
                     className="flex items-start gap-3.5 group hover:text-[#C5A880] transition-colors"
                   >
                     <div className="w-9 h-9 bg-white rounded-xl border border-[#F0EAE1] flex items-center justify-center shrink-0 text-[#C5A880] group-hover:bg-[#1C1B19] group-hover:text-white transition-colors">
@@ -437,7 +437,7 @@ export default function LegalPage({
                         EMAIL SUPPORT
                       </span>
                       <span className="font-medium text-[#1C1B19] group-hover:text-[#C5A880] transition-colors">
-                        care@inamclothmens.com
+                        Inamclothmen@gmail.com
                       </span>
                     </div>
                   </a>

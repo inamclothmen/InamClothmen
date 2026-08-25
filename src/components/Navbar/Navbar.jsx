@@ -723,10 +723,7 @@ const Navbar = React.memo(function Navbar({
   };
 
   return (
-    <motion.div
-      initial={{ y: -30, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
+    <header
       className="w-full relative z-50 font-sans"
       id="inam-navbar"
       role="banner"
@@ -1667,7 +1664,7 @@ const Navbar = React.memo(function Navbar({
           </div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </header>
   );
 });
 

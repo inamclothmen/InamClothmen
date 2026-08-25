@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Star, ShieldCheck, ShoppingCart, Info, Award } from "lucide-react";
+import { ShieldCheck, ShoppingCart, Info, Award } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useProducts } from "../../hooks/useProducts";
 
@@ -101,24 +101,9 @@ export default function PremiumProductShowcase({ onAddToCart, onSelectCategory }
               </span>
 
               {/* Product Title */}
-              <h3 className="font-sans text-2xl md:text-3xl text-[#1C1B19] font-medium leading-snug mb-3 select-none">
+              <h3 className="font-sans text-2xl md:text-3xl text-[#1C1B19] font-medium leading-snug mb-5 select-none">
                 {product.name}
               </h3>
-
-              {/* Verified Product Rating */}
-              <div className="flex items-center gap-2 mb-4">
-                <div className="flex text-amber-500">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      className="w-4 h-4 fill-amber-500 text-amber-500"
-                    />
-                  ))}
-                </div>
-                <span className="text-xs text-stone-500 font-sans">
-                  (310 Verified Custodians)
-                </span>
-              </div>
 
               {/* Pricing Spec block */}
               <div className="flex items-baseline gap-3 mb-5 border-b border-[#F0EAE1] pb-4">

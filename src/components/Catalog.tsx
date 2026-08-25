@@ -268,24 +268,21 @@ export default function Catalog({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
-          className="relative w-full h-[260px] sm:h-[280px] md:h-[320px] lg:h-[500px] xl:h-[600px] bg-[#1C1B19] overflow-hidden select-none flex items-center group"
+          className="relative w-full h-[260px] sm:h-[280px] md:h-[320px] lg:h-[500px] xl:h-[600px] bg-[#1C1B19] overflow-hidden select-none flex items-center"
         >
           {/* Background Image with Premium Apple/Nike Entrance */}
-          <div className="absolute inset-0 z-0 overflow-hidden isolation-isolate">
+          <div className="absolute inset-0 z-0 overflow-hidden isolation-isolate pointer-events-none">
             <motion.img
               key={currentHero.image}
               src={currentHero.image}
               alt={currentHero.title}
-              initial={{ scale: 1.15, opacity: 0, filter: "blur(6px)" }}
-              animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
-              whileHover={{ scale: 1.03, filter: "brightness(1.03)" }}
+              initial={{ scale: 1.1, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
               transition={{
-                scale: { duration: 1.4, ease: [0.23, 1, 0.32, 1] },
-                opacity: { duration: 1.4, ease: [0.23, 1, 0.32, 1] },
-                filter: { duration: 1.4, ease: [0.23, 1, 0.32, 1] },
-                default: { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] },
+                duration: 1.2,
+                ease: [0.23, 1, 0.32, 1],
               }}
-              style={{ willChange: "transform, opacity, filter" }}
+              style={{ willChange: "transform, opacity" }}
               className="w-full h-full object-cover object-[70%_center]"
             />
 
@@ -341,10 +338,10 @@ export default function Catalog({
       )}
 
       <section
-        className="py-6 md:py-16 px-4 md:px-8 bg-white border-t border-[#F5EFE6]"
+        className="py-6 md:py-12 px-4 md:px-6 bg-white border-t border-[#F5EFE6]"
         id="inam-shop-section"
       >
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-6xl mx-auto">
           {/* Header & Filter Trigger */}
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8 border-b border-[#F0EAE1] pb-6">
             <div>
@@ -493,7 +490,7 @@ export default function Catalog({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-3 gap-y-5 md:gap-x-6 md:gap-y-10">
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-2.5 gap-y-4 md:gap-x-4 md:gap-y-6">
               {sortedAndFilteredProducts.map((product, index) => {
                 const currentSelColor = getSelectedColor(product);
                 const isWishlisted =

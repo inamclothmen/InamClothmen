@@ -175,9 +175,9 @@ export default function ContactPage() {
               },
               {
                 title: "Email Support",
-                detail: "care@inamclothmens.com",
+                detail: "Inamclothmen@gmail.com",
                 desc: "Send us your custom measurements or bulk order queries.",
-                link: "mailto:care@inamclothmens.com",
+                link: "mailto:Inamclothmen@gmail.com",
                 action: "Send Email",
               },
               {

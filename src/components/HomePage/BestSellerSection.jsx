@@ -32,7 +32,7 @@ export default function BestSellerSection({
     ihrams: []
   });
 
-  const TABS = ["Unstitched", "Stitched", "All Season Fabrics", "Ihrams"];
+  const TABS = ["Unstitched", "Stitched", "Ihrams"];
 
   useEffect(() => {
     const fetchCollections = async () => {
@@ -49,14 +49,12 @@ export default function BestSellerSection({
         ];
 
         // Execute all collection queries in a single parallel batch
-        const [allSeasonColl, ihramsColl, stitchedResults, unstitchedResults] = await Promise.all([
-          getCollectionByHandle("all-season-fabrics"),
+        const [ihramsColl, stitchedResults, unstitchedResults] = await Promise.all([
           getCollectionByHandle("ihrams"),
           Promise.all(stitchedHandles.map(handle => getCollectionByHandle(handle, 10))),
           Promise.all(unstitchedHandles.map(handle => getCollectionByHandle(handle, 1)))
         ]);
 
-        const allSeason = allSeasonColl?.products?.slice(0, 5) || [];
         const ihrams = ihramsColl?.products?.slice(0, 5) || [];
 
         const rawStitched = [];
@@ -99,7 +97,6 @@ export default function BestSellerSection({
         });
 
         setCollectionsData({
-          allSeason,
           unstitched,
           stitched,
           ihrams
@@ -116,8 +113,6 @@ export default function BestSellerSection({
     ? collectionsData.unstitched
     : activeTab === "Stitched"
     ? collectionsData.stitched
-    : activeTab === "All Season Fabrics" 
-    ? collectionsData.allSeason
     : activeTab === "Ihrams"
     ? collectionsData.ihrams
     : [];
@@ -216,7 +211,7 @@ export default function BestSellerSection({
                       initial={{ opacity: 0, y: 15 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.4, delay: idx * 0.05 }}
-                      className="w-full md:flex-shrink-0 md:w-[280px] lg:w-[320px]"
+                      className="w-full md:flex-shrink-0 md:w-[230px] lg:w-[260px]"
                     >
                       <ProductCard
                         product={product}

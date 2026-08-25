@@ -1,6 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect, memo } from "react";
 import {
-  Star,
   Heart,
   ShoppingCart,
   Eye,
@@ -436,7 +435,7 @@ const ProductCard = memo(({
             "0 24px 52px rgba(28,27,25,0.10), 0 4px 16px rgba(197,168,128,0.08)",
         }}
         onClick={() => onProductClick(product)}
-        className="group relative flex flex-col bg-white/90 backdrop-blur-md rounded-2xl border border-white/40 hover:border-[#C5A880]/50 shadow-[0_8px_30px_rgba(0,0,0,0.08)] transition-all duration-300 ease-out cursor-pointer text-left overflow-hidden font-poppins w-full mx-auto md:max-w-[330px]"
+        className="group relative flex flex-col bg-white/90 backdrop-blur-md rounded-xl border border-white/40 hover:border-[#C5A880]/50 shadow-[0_4px_20px_rgba(0,0,0,0.06)] transition-all duration-300 ease-out cursor-pointer text-left overflow-hidden font-poppins w-full mx-auto md:max-w-[270px]"
         title={`View details of ${product.name}`}
       >
         {/* ── IMAGE ZONE ───────────────────────────────────────────────── */}
@@ -446,7 +445,7 @@ const ProductCard = memo(({
           onMouseLeave={handleMouseLeave}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="relative bg-[#F7F4F0] overflow-hidden select-none aspect-[4/5] md:aspect-[4/4.3]"
+          className="relative bg-[#F7F4F0] overflow-hidden select-none aspect-[4/4.8] md:aspect-[4/4.4]"
         >
           <AnimatePresence mode="wait" custom={slideDirection}>
             <motion.img
@@ -570,43 +569,25 @@ const ProductCard = memo(({
         </div>
 
         {/* ── CONTENT ZONE ─────────────────────────────────────────────── */}
-        <div className="px-3 pb-3 pt-2 md:px-4 md:pb-3.5 md:pt-2.5 flex-1 flex flex-col justify-between">
+        <div className="px-2.5 pb-2.5 pt-1.5 md:px-3 md:pb-3 md:pt-2 flex-1 flex flex-col justify-between">
           <div className="flex flex-col">
-            <span className="text-[7.5px] font-poppins text-[#C5A880] font-bold tracking-[0.2em] uppercase block mb-0.5 md:mb-0.5 truncate w-full">
+            <span className="text-[7px] md:text-[7.5px] font-poppins text-[#C5A880] font-bold tracking-[0.2em] uppercase block mb-0.5 md:mb-0.5 truncate w-full">
               {product.vendor || `${product.category} COLLECTION`}
             </span>
             
             {/* Mobile Discount (Above title) */}
             {discountRatio > 0 && (
-              <span className="md:hidden text-[9px] font-poppins font-bold text-red-500 tracking-wide mb-0.5">
+              <span className="md:hidden text-[8.5px] font-poppins font-bold text-red-500 tracking-wide mb-0.5">
                 {discountRatio}% OFF
               </span>
             )}
 
-            <h3 className="font-poppins text-[11px] md:text-[13.5px] text-[#1C1B19] font-semibold leading-snug truncate mb-1 md:mb-1 group-hover:text-[#C5A880] transition-colors duration-200">
+            <h3 className="font-poppins text-[10.5px] md:text-[12px] text-[#1C1B19] font-semibold leading-snug truncate mb-1 md:mb-1 group-hover:text-[#C5A880] transition-colors duration-200">
               {product.name}
             </h3>
 
-            <div className="hidden md:flex items-center gap-1.5 mb-1.5 flex-wrap">
-              <div className="flex text-amber-500">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`w-2.5 h-2.5 ${i < Math.floor(product.rating || 5) ? "fill-amber-500" : "opacity-20"}`}
-                  />
-                ))}
-              </div>
-              <span className="text-[9.5px] text-stone-500 font-poppins">
-                {product.rating || "4.8"}
-              </span>
-              <span className="text-[9.5px] text-stone-300">·</span>
-              <span className="text-[9.5px] text-stone-400 font-poppins">
-                {product.reviewsCount || 25} reviews
-              </span>
-            </div>
-
             {product.colors && product.colors.length > 0 && (
-              <div className="hidden md:flex items-center gap-1.5 mb-2 flex-wrap">
+              <div className="hidden md:flex items-center gap-1.5 mb-1.5 flex-wrap">
                 {product.colors.map((color) => (
                   <button
                     key={color.name}
@@ -614,7 +595,7 @@ const ProductCard = memo(({
                       e.stopPropagation();
                       onColorPick(product.id, color);
                     }}
-                    className={`w-3 h-3 rounded-full border transition-all pointer-events-auto relative ${
+                    className={`w-2.5 h-2.5 rounded-full border transition-all pointer-events-auto relative ${
                       selectedColor && selectedColor.name === color.name
                         ? "ring-2 ring-[#C5A880] border-white scale-110 shadow-sm"
                         : "border-stone-200 hover:scale-110"
@@ -628,7 +609,7 @@ const ProductCard = memo(({
                   </button>
                 ))}
                 {selectedColor && (
-                  <span className="text-[9px] font-poppins text-stone-400 ml-0.5 truncate max-w-[80px]">
+                  <span className="text-[8.5px] font-poppins text-stone-400 ml-0.5 truncate max-w-[70px]">
                     {selectedColor.name}
                   </span>
                 )}
@@ -640,11 +621,11 @@ const ProductCard = memo(({
           <div className="flex flex-col pt-1.5 md:pt-2 border-t border-[#F0EBE3] mt-auto justify-center">
             {/* Mobile price layout */}
             <div className="flex md:hidden flex-row items-center gap-1.5">
-              <span className="text-[12px] font-poppins font-bold text-[#1C1B19] leading-tight">
+              <span className="text-[11.5px] font-poppins font-bold text-[#1C1B19] leading-tight">
                 Rs. {product.price.toLocaleString()}
               </span>
               {product.originalPrice && (
-                <span className="text-[9.5px] font-poppins text-stone-400 line-through leading-none">
+                <span className="text-[9px] font-poppins text-stone-400 line-through leading-none">
                   Rs. {product.originalPrice.toLocaleString()}
                 </span>
               )}
@@ -654,11 +635,11 @@ const ProductCard = memo(({
             <div className="hidden md:flex flex-row items-center justify-between">
               <div className="flex flex-col">
                 {product.originalPrice && (
-                  <span className="text-[9px] font-poppins text-red-400 line-through mb-0.5 leading-none">
+                  <span className="text-[8.5px] font-poppins text-red-400 line-through mb-0.5 leading-none">
                     Rs. {product.originalPrice.toLocaleString()}
                   </span>
                 )}
-                <span className="text-[12px] md:text-[13.5px] font-poppins font-bold text-[#1C1B19] leading-tight">
+                <span className="text-[11.5px] md:text-[12.5px] font-poppins font-bold text-[#1C1B19] leading-tight">
                   Rs. {product.price.toLocaleString()}
                 </span>
               </div>
@@ -670,10 +651,10 @@ const ProductCard = memo(({
                   e.stopPropagation();
                   if (onAddToCart) onAddToCart(product, 1, selectedColor);
                 }}
-                className="group/btn btn-liquid btn-liquid-white py-2 px-3.5 bg-[#1C1B19] text-white rounded-md font-poppins text-[9.5px] font-extrabold tracking-[0.15em] flex items-center justify-center gap-1.5 cursor-pointer shadow-sm hover:shadow-md outline-none shrink-0 uppercase transition-all duration-300"
+                className="group/btn btn-liquid btn-liquid-white py-1.5 px-3 bg-[#1C1B19] text-white rounded-md font-poppins text-[8.5px] font-extrabold tracking-[0.15em] flex items-center justify-center gap-1.5 cursor-pointer shadow-sm hover:shadow-md outline-none shrink-0 uppercase transition-all duration-300"
                 title="Add to cart"
               >
-                <ShoppingCart className="w-3 h-3 relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]" />
+                <ShoppingCart className="w-2.5 h-2.5 relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]" />
                 <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]">
                   ADD TO CART
                 </span>

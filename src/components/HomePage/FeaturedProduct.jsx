@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ShoppingCart, Heart, Plus, Minus, Star, ShieldCheck, HelpCircle } from "lucide-react";
+import { ShoppingCart, Heart, Plus, Minus, ShieldCheck, HelpCircle } from "lucide-react";
 import { getCollectionByHandle } from "../../services/collections";
 import { useProducts } from "../../hooks/useProducts";
 
@@ -197,23 +197,10 @@ export default function FeaturedProduct({ onAddToCart, onToggleWishlist, wishlis
                 Unstitched Egyptian Heritage
               </span>
 
-              {/* Title & Star Count */}
-              <h3 className="font-poppins text-3xl md:text-3.5xl text-[#1C1B19] font-medium leading-tight mb-3 tracking-tight">
+              {/* Title */}
+              <h3 className="font-poppins text-3xl md:text-3.5xl text-[#1C1B19] font-medium leading-tight mb-6 tracking-tight">
                 {product.name}
               </h3>
-
-              {product.reviewsCount > 0 && (
-                <div className="flex items-center gap-2 mb-6">
-                  <div className="flex text-amber-500">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                    ))}
-                  </div>
-                  <span className="text-xs text-stone-500 font-poppins tracking-wider font-medium">
-                    {product.rating} / 5.0 ({product.reviewsCount} verified reviews)
-                  </span>
-                </div>
-              )}
 
               {/* Cost Specifications Box - Redesigned as a Premium Card */}
               <div className="bg-[#FAF9F6] border border-stone-200/60 rounded-xl p-4.5 flex items-center justify-between mb-6 shadow-[inset_0_1px_2px_rgba(0,0,0,0.01)]">

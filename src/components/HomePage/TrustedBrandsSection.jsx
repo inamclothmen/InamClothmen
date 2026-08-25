@@ -94,8 +94,6 @@ const cardVariants = {
 };
 
 export default function TrustedBrandsSection() {
-  const [marqueeReady, setMarqueeReady] = useState(false);
-
   // Duplicate array for 100% seamless infinite looping marquee
   const loopedLogos = [...BRAND_LOGOS, ...BRAND_LOGOS];
 
@@ -105,11 +103,6 @@ export default function TrustedBrandsSection() {
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.15 }}
-      onViewportEnter={() => {
-        setTimeout(() => {
-          setMarqueeReady(true);
-        }, 600);
-      }}
       variants={sectionVariants}
       className="relative w-full overflow-hidden bg-[#FAFAFA] pt-10 sm:pt-12 md:pt-14 pb-14 sm:pb-16 md:pb-18 border-t border-stone-200/60"
     >
@@ -171,21 +164,13 @@ export default function TrustedBrandsSection() {
         {/* Right Edge Gradient Mask */}
         <div className="pointer-events-none absolute right-0 top-0 bottom-0 z-20 w-10 sm:w-20 md:w-32 bg-gradient-to-l from-[#FAFAFA] via-[#FAFAFA]/85 to-transparent" />
 
-        {/* Framer Motion Stagger Wrapper (Outer) */}
-        <motion.div variants={trackVariants} className="w-full">
-          {/* Pure CSS Marquee Track (Inner) - Isolated from Framer Motion */}
-          <div
-            className={`flex w-max items-center gap-3 sm:gap-4 md:gap-5 py-4 px-2 ${
-              marqueeReady ? "animate-trusted-marquee" : ""
-            }`}
-          >
+        {/* Pure CSS Marquee Track - Continuous Left to Right Scrolling */}
+        <div className="w-full">
+          <div className="flex w-max items-center gap-3 sm:gap-4 md:gap-5 py-4 px-2 animate-trusted-marquee">
             {loopedLogos.map((logo, index) => (
-              <motion.div
+              <div
                 key={`${logo.id}-${index}`}
-                variants={cardVariants}
-                whileHover={{ y: -4, scale: 1.03 }}
-                transition={{ duration: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
-                className="group relative flex h-[52px] w-[110px] sm:h-[60px] sm:w-[130px] md:h-[68px] md:w-[150px] lg:h-[74px] lg:w-[166px] shrink-0 items-center justify-center rounded-xl bg-white p-1 sm:p-1.5 md:p-2 border border-stone-200/70 shadow-[0_2px_12px_-3px_rgba(0,0,0,0.03)] hover:border-[#C5A880]/60 hover:shadow-[0_8px_24px_-4px_rgba(197,168,128,0.22)] cursor-pointer"
+                className="group relative flex h-[52px] w-[110px] sm:h-[60px] sm:w-[130px] md:h-[68px] md:w-[150px] lg:h-[74px] lg:w-[166px] shrink-0 items-center justify-center rounded-xl bg-white p-1 sm:p-1.5 md:p-2 border border-stone-200/70 shadow-[0_2px_12px_-3px_rgba(0,0,0,0.03)] hover:border-[#C5A880]/60 hover:shadow-[0_8px_24px_-4px_rgba(197,168,128,0.22)] hover:-translate-y-1 hover:scale-105 transition-all duration-300 cursor-pointer"
               >
                 {/* Subtle Gold Corner Glow on Card Hover */}
                 <div className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-br from-[#C5A880]/0 via-transparent to-[#C5A880]/0 opacity-0 transition-opacity duration-300 group-hover:from-[#C5A880]/8 group-hover:opacity-100" />
@@ -193,14 +178,14 @@ export default function TrustedBrandsSection() {
                 <img
                   src={logo.src}
                   alt={`Trusted Fabric Partner - ${logo.name}`}
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                   className="h-[88%] w-[92%] object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                 />
-              </motion.div>
+              </div>
             ))}
           </div>
-        </motion.div>
+        </div>
       </div>
     </motion.section>
   );
