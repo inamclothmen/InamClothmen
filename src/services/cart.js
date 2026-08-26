@@ -1,15 +1,26 @@
 import { shopifyFetch } from "../lib/shopifyClient";
-import { CREATE_CART, GET_CART, ADD_TO_CART, UPDATE_CART_LINE, REMOVE_CART_LINE, CART_BUYER_IDENTITY_UPDATE, GET_SHOP_DOMAIN } from "../lib/graphql";
+import { 
+  CREATE_CART, 
+  GET_CART, 
+  ADD_TO_CART, 
+  UPDATE_CART_LINE, 
+  REMOVE_CART_LINE, 
+  CART_DISCOUNT_CODES_UPDATE,
+  CART_BUYER_IDENTITY_UPDATE, 
+  GET_SHOP_DOMAIN 
+} from "../lib/graphql";
 
 // Helper to transform Shopify Cart to Local Cart format
 export const transformShopifyCart = (shopifyCart) => {
-  if (!shopifyCart) return { id: null, lines: [], checkoutUrl: "", totalQuantity: 0, cost: {}, buyerIdentity: null };
+  if (!shopifyCart) return { id: null, lines: [], checkoutUrl: "", totalQuantity: 0, cost: {}, buyerIdentity: null, discountCodes: [], discountAllocations: [] };
   return {
     id: shopifyCart.id,
     checkoutUrl: shopifyCart.checkoutUrl,
     buyerIdentity: shopifyCart.buyerIdentity,
     totalQuantity: shopifyCart.totalQuantity,
-    cost: shopifyCart.cost,
+    cost: shopifyCart.cost || {},
+    discountCodes: shopifyCart.discountCodes || [],
+    discountAllocations: shopifyCart.discountAllocations || [],
     lines: shopifyCart.lines?.edges?.map(edge => {
       const node = edge.node;
       const merch = node.merchandise;
@@ -21,6 +32,7 @@ export const transformShopifyCart = (shopifyCart) => {
         quantity: node.quantity,
         variantId: merch.id,
         selectedColor: colorOption ? { name: colorOption.value, hex: "#000000" } : { name: "Default", hex: "#000000" },
+        discountAllocations: node.discountAllocations || [],
         product: {
           id: product.id,
           handle: product.handle,
@@ -33,7 +45,7 @@ export const transformShopifyCart = (shopifyCart) => {
   };
 };
 
-export const createCart = async (buyerIdentityData = null, lines = null) => {
+export const createCart = async (buyerIdentityData = null, lines = null, discountCodes = null) => {
   const input = {};
   if (buyerIdentityData) {
     // If a string is passed (legacy token), convert it.
@@ -50,6 +62,22 @@ export const createCart = async (buyerIdentityData = null, lines = null) => {
     input.lines = lines;
   }
   
+  // Attach saved discount code from storage or argument
+  const activeDiscount = discountCodes !== null 
+    ? discountCodes 
+    : (() => {
+        try {
+          const saved = localStorage.getItem("shopify_discount_code");
+          return saved ? [saved.trim().toUpperCase()] : null;
+        } catch {
+          return null;
+        }
+      })();
+
+  if (activeDiscount && activeDiscount.length > 0) {
+    input.discountCodes = activeDiscount;
+  }
+  
   const data = await shopifyFetch({
     query: CREATE_CART,
     variables: { input }
@@ -57,6 +85,26 @@ export const createCart = async (buyerIdentityData = null, lines = null) => {
   const res = transformShopifyCart(data?.cartCreate?.cart);
   if (data?.cartCreate?.userErrors && data.cartCreate.userErrors.length > 0) {
     res.userErrors = data.cartCreate.userErrors;
+  }
+  return res;
+};
+
+export const updateCartDiscountCodes = async (cartId, discountCodes) => {
+  if (!cartId) return null;
+  const codes = Array.isArray(discountCodes) 
+    ? discountCodes 
+    : (discountCodes ? [discountCodes] : []);
+
+  const data = await shopifyFetch({
+    query: CART_DISCOUNT_CODES_UPDATE,
+    variables: {
+      cartId,
+      discountCodes: codes
+    }
+  });
+  const res = transformShopifyCart(data?.cartDiscountCodesUpdate?.cart);
+  if (data?.cartDiscountCodesUpdate?.userErrors && data.cartDiscountCodesUpdate.userErrors.length > 0) {
+    res.userErrors = data.cartDiscountCodesUpdate.userErrors;
   }
   return res;
 };

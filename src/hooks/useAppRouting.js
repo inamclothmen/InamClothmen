@@ -16,7 +16,24 @@ export const useAppRouting = () => {
         "privacy-policy", "terms-and-conditions", "shipping-policy", "return-refund-policy", "cancellation-policy"
       ];
       const exactRoute = path.replace(/^\//, "");
-      if (path === "/checkout") {
+      if (path.startsWith("/discount/") || path === "/discount") {
+        const rawCode = path.replace(/^\/discount\/?/, "").split("/")[0].split("?")[0];
+        const normalizedCode = rawCode ? decodeURIComponent(rawCode).trim().toUpperCase() : "";
+        if (normalizedCode) {
+          try {
+            localStorage.setItem("shopify_discount_code", normalizedCode);
+            window.dispatchEvent(new CustomEvent("discountCodeCaptured", { detail: { code: normalizedCode } }));
+          } catch (e) {
+            console.warn("[Router] Failed saving discount code:", e);
+          }
+        }
+        const urlParams = new URLSearchParams(window.location.search);
+        const redirectTarget = urlParams.get("redirect") || "/";
+        window.history.replaceState(null, "", redirectTarget);
+        setActiveProductHandle(null);
+        setSelectedCategory("all");
+        return;
+      } else if (path === "/checkout") {
         setSelectedCategory("checkout");
         setActiveProductHandle(null);
       } else if (exactRoute === "signup") {

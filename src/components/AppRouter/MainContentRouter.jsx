@@ -26,6 +26,14 @@ export default function MainContentRouter({
   setSearchTerm,
   wishlist,
   cart,
+  fullCart,
+  cartCost,
+  discountCodes,
+  discountAllocations,
+  appliedDiscountCode,
+  isDiscountApplicable,
+  applyDiscountCode,
+  removeDiscountCode,
   cartId,
   updateCartQty,
   clearCart,
@@ -218,6 +226,14 @@ export default function MainContentRouter({
           <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center text-xs font-poppins text-stone-400">Loading Shopping Cart...</div>}>
             <CartPage
               cart={cart}
+              fullCart={fullCart}
+              cartCost={cartCost}
+              discountCodes={discountCodes}
+              discountAllocations={discountAllocations}
+              appliedDiscountCode={appliedDiscountCode}
+              isDiscountApplicable={isDiscountApplicable}
+              applyDiscountCode={applyDiscountCode}
+              removeDiscountCode={removeDiscountCode}
               cartId={cartId}
               onUpdateQuantity={updateCartQty}
               onRemoveItem={handleRemoveFromCartWrapper}

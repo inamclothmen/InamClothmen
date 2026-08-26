@@ -1,50 +1,175 @@
-import { useState, useEffect } from "react";
-import { createCart, getCart, addToCart, updateCartLine, removeCartLine, updateCartBuyerIdentity } from "../services/cart";
+import { useState, useEffect, useCallback } from "react";
+import { 
+  createCart, 
+  getCart, 
+  addToCart, 
+  updateCartLine, 
+  removeCartLine, 
+  updateCartBuyerIdentity,
+  updateCartDiscountCodes 
+} from "../services/cart";
 
 export const useCart = (customerId = null) => {
-  const [cart, setCart] = useState({ id: null, lines: [], checkoutUrl: "", totalQuantity: 0, cost: {} });
+  const [cart, setCart] = useState({ 
+    id: null, 
+    lines: [], 
+    checkoutUrl: "", 
+    totalQuantity: 0, 
+    cost: {},
+    discountCodes: [],
+    discountAllocations: []
+  });
   const [loading, setLoading] = useState(true);
 
-  const getCartKey = () => {
+  const getCartKey = useCallback(() => {
     return customerId ? `inam_shopify_cart_id_${customerId}` : "inam_shopify_cart_id_guest";
-  };
+  }, [customerId]);
 
-  // Initialize Cart
+  // Initialize Cart with persistent discount sync
   useEffect(() => {
     const initCart = async () => {
       try {
         setLoading(true);
         const cartKey = getCartKey();
         let cartId = localStorage.getItem(cartKey);
+        const savedDiscount = localStorage.getItem("shopify_discount_code");
+
         if (cartId) {
-          const existingCart = await getCart(cartId);
+          let existingCart = await getCart(cartId);
           if (existingCart && existingCart.id) {
+            // If a saved discount code exists and is not present in Shopify cart, sync it immediately
+            if (savedDiscount) {
+              const normalizedCode = savedDiscount.trim().toUpperCase();
+              const hasCode = existingCart.discountCodes?.some(
+                dc => dc.code.toUpperCase() === normalizedCode
+              );
+              if (!hasCode) {
+                const discountedCart = await updateCartDiscountCodes(existingCart.id, [normalizedCode]);
+                if (discountedCart && discountedCart.id) {
+                  existingCart = discountedCart;
+                }
+              }
+            }
             setCart(existingCart);
             setLoading(false);
             return;
           }
         }
+
         const token = localStorage.getItem("inam_shopify_customer_token");
-        const newCart = await createCart(token);
-        localStorage.setItem(cartKey, newCart.id);
+        const newCart = await createCart(
+          token, 
+          null, 
+          savedDiscount ? [savedDiscount.trim().toUpperCase()] : null
+        );
+        if (newCart?.id) {
+          localStorage.setItem(cartKey, newCart.id);
+        }
         setCart(newCart);
       } catch (err) {
+        console.warn("[useCart] Init cart failed:", err);
       } finally {
         setLoading(false);
       }
     };
     initCart();
-  }, [customerId]);
+  }, [customerId, getCartKey]);
+
+  const handleApplyDiscountCode = async (code) => {
+    if (!code || typeof code !== "string" || !code.trim()) return null;
+    const normalizedCode = code.trim().toUpperCase();
+    try {
+      setLoading(true);
+      localStorage.setItem("shopify_discount_code", normalizedCode);
+      const cartKey = getCartKey();
+      let cartId = cart.id || localStorage.getItem(cartKey);
+
+      if (!cartId) {
+        const token = localStorage.getItem("inam_shopify_customer_token");
+        const newCart = await createCart(token, null, [normalizedCode]);
+        if (newCart?.id) {
+          localStorage.setItem(cartKey, newCart.id);
+        }
+        setCart(newCart);
+        return newCart;
+      }
+
+      const updatedCart = await updateCartDiscountCodes(cartId, [normalizedCode]);
+      if (updatedCart && updatedCart.id) {
+        setCart(updatedCart);
+        return updatedCart;
+      }
+      return null;
+    } catch (err) {
+      console.error("[useCart] Failed to apply discount code:", err);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRemoveDiscountCode = async () => {
+    try {
+      setLoading(true);
+      localStorage.removeItem("shopify_discount_code");
+      const cartKey = getCartKey();
+      const cartId = cart.id || localStorage.getItem(cartKey);
+
+      if (cartId) {
+        const updatedCart = await updateCartDiscountCodes(cartId, []);
+        if (updatedCart && updatedCart.id) {
+          setCart(updatedCart);
+          return updatedCart;
+        }
+      }
+      return null;
+    } catch (err) {
+      console.error("[useCart] Failed to remove discount code:", err);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Listen for discount code captured event from URL (/discount/:code)
+  useEffect(() => {
+    const onDiscountCaptured = async (e) => {
+      const code = e.detail?.code;
+      if (code) {
+        await handleApplyDiscountCode(code);
+      }
+    };
+    window.addEventListener("discountCodeCaptured", onDiscountCaptured);
+    return () => {
+      window.removeEventListener("discountCodeCaptured", onDiscountCaptured);
+    };
+  }, [cart.id, getCartKey]);
 
   const handleAddToCart = async (product, quantity, color) => {
     try {
       setLoading(true);
-      // product parameter here should contain selectedVariantId, variantId or variants list:
       const variantId = product.selectedVariantId || product.variantId || product.variants?.[0]?.id;
       if (!variantId) throw new Error("Variant ID not found for product.");
       
       const cartKey = getCartKey();
-      const cartId = localStorage.getItem(cartKey);
+      let cartId = cart.id || localStorage.getItem(cartKey);
+
+      if (!cartId) {
+        const token = localStorage.getItem("inam_shopify_customer_token");
+        const savedDiscount = localStorage.getItem("shopify_discount_code");
+        const initialLines = [{ merchandiseId: variantId, quantity: quantity || 1 }];
+        const newCart = await createCart(
+          token, 
+          initialLines, 
+          savedDiscount ? [savedDiscount.trim().toUpperCase()] : null
+        );
+        if (newCart?.id) {
+          localStorage.setItem(cartKey, newCart.id);
+        }
+        setCart(newCart);
+        return;
+      }
+
       const updatedCart = await addToCart(cartId, variantId, quantity);
       setCart(updatedCart);
     } catch (err) {
@@ -58,7 +183,7 @@ export const useCart = (customerId = null) => {
     try {
       setLoading(true);
       const cartKey = getCartKey();
-      const cartId = localStorage.getItem(cartKey);
+      const cartId = cart.id || localStorage.getItem(cartKey);
 
       let targetQty = typeof arg2 === "number" ? arg2 : (typeof arg3 === "number" ? arg3 : 1);
       let targetColor = typeof arg3 === "string" ? arg3 : (typeof arg2 === "string" ? arg2 : null);
@@ -77,6 +202,7 @@ export const useCart = (customerId = null) => {
         setCart(updatedCart);
       }
     } catch (err) {
+      console.warn("[useCart] Update qty error:", err);
     } finally {
       setLoading(false);
     }
@@ -86,13 +212,14 @@ export const useCart = (customerId = null) => {
     try {
       setLoading(true);
       const cartKey = getCartKey();
-      const cartId = localStorage.getItem(cartKey);
+      const cartId = cart.id || localStorage.getItem(cartKey);
       const line = cart.lines.find(l => l.product.id === productId && l.selectedColor.name === colorName);
       if (!line) return;
       
       const updatedCart = await removeCartLine(cartId, line.id);
       setCart(updatedCart);
     } catch (err) {
+      console.warn("[useCart] Remove line error:", err);
     } finally {
       setLoading(false);
     }
@@ -103,10 +230,18 @@ export const useCart = (customerId = null) => {
       setLoading(true);
       const cartKey = getCartKey();
       const token = localStorage.getItem("inam_shopify_customer_token");
-      const newCart = await createCart(token);
-      localStorage.setItem(cartKey, newCart.id);
+      const savedDiscount = localStorage.getItem("shopify_discount_code");
+      const newCart = await createCart(
+        token, 
+        null, 
+        savedDiscount ? [savedDiscount.trim().toUpperCase()] : null
+      );
+      if (newCart?.id) {
+        localStorage.setItem(cartKey, newCart.id);
+      }
       setCart(newCart);
     } catch (err) {
+      console.warn("[useCart] Clear cart error:", err);
     } finally {
       setLoading(false);
     }
@@ -119,12 +254,19 @@ export const useCart = (customerId = null) => {
         setCart(updatedCart);
       }
     } catch (err) {
+      console.warn("[useCart] Attach identity error:", err);
     }
   };
 
   return {
     cartId: cart.id,
     cart: cart.lines,
+    fullCart: cart,
+    cost: cart.cost || {},
+    discountCodes: cart.discountCodes || [],
+    discountAllocations: cart.discountAllocations || [],
+    appliedDiscountCode: cart.discountCodes?.[0]?.code || (typeof window !== "undefined" ? localStorage.getItem("shopify_discount_code") : null),
+    isDiscountApplicable: cart.discountCodes?.[0]?.applicable ?? false,
     checkoutUrl: cart.checkoutUrl,
     buyerIdentity: cart.buyerIdentity,
     cartLoading: loading,
@@ -132,8 +274,11 @@ export const useCart = (customerId = null) => {
     updateCartQty: handleUpdateCartQty,
     removeFromCart: handleRemoveFromCart,
     clearCart: handleClearCart,
+    applyDiscountCode: handleApplyDiscountCode,
+    removeDiscountCode: handleRemoveDiscountCode,
     attachIdentity
   };
 };
+
 
 

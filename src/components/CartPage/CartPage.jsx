@@ -21,6 +21,14 @@ import SEO from "../SEO";
 
 export default function CartPage({
   cart = [],
+  fullCart,
+  cartCost,
+  discountCodes = [],
+  discountAllocations = [],
+  appliedDiscountCode,
+  isDiscountApplicable,
+  applyDiscountCode,
+  removeDiscountCode,
   cartId,
   onUpdateQuantity,
   onRemoveItem,
@@ -31,27 +39,84 @@ export default function CartPage({
   onSelectProduct,
 }) {
   const [couponCode, setCouponCode] = useState("");
-  const [couponApplied, setCouponApplied] = useState(false);
-  const [couponError, setCouponError] = useState("");
+  const [isApplying, setIsApplying] = useState(false);
+  const [couponStatus, setCouponStatus] = useState({ type: "", message: "" });
 
-  const subtotal = cart.reduce((acc, item) => acc + (item.product.price * item.quantity), 0);
-  const originalSubtotal = cart.reduce((acc, item) => {
+  // 1. Raw Cart Items Subtotal (Sum of product item prices in bag)
+  const bagSubtotal = cart.reduce((acc, item) => acc + (item.product.price * item.quantity), 0);
+
+  // 2. Catalog compareAt savings (if originalPrice > price)
+  const originalCompareTotal = cart.reduce((acc, item) => {
     const orig = item.product.originalPrice || item.product.price;
     return acc + (orig * item.quantity);
   }, 0);
-  const totalSavings = originalSubtotal > subtotal ? originalSubtotal - subtotal : 0;
-  
-  const discountAmount = couponApplied ? Math.round(subtotal * 0.1) : 0;
-  const finalTotal = subtotal - discountAmount;
+  const catalogSavings = originalCompareTotal > bagSubtotal ? originalCompareTotal - bagSubtotal : 0;
 
-  const handleApplyCoupon = (e) => {
+  // 3. Real Shopify Voucher Discount Amount (from allocations or Shopify total difference)
+  const cartDiscountAllocated = discountAllocations.reduce((sum, da) => {
+    return sum + (da?.discountedAmount?.amount ? parseFloat(da.discountedAmount.amount) : 0);
+  }, 0);
+  const lineDiscountAllocated = cart.reduce((sum, item) => {
+    const itemDisc = (item.discountAllocations || []).reduce((dSum, da) => {
+      return dSum + (da?.discountedAmount?.amount ? parseFloat(da.discountedAmount.amount) : 0);
+    }, 0);
+    return sum + itemDisc;
+  }, 0);
+  const totalAllocatedDiscount = cartDiscountAllocated + lineDiscountAllocated;
+  
+  const shopifyTotalAmount = cartCost?.totalAmount?.amount ? parseFloat(cartCost.totalAmount.amount) : null;
+  const shopifyDiscountAmount = totalAllocatedDiscount > 0 
+    ? totalAllocatedDiscount 
+    : (shopifyTotalAmount !== null && shopifyTotalAmount < bagSubtotal ? (bagSubtotal - shopifyTotalAmount) : 0);
+
+  // 4. Final Total Payable (Shopify's total or bagSubtotal - discount)
+  const finalTotalPayable = shopifyTotalAmount !== null 
+    ? shopifyTotalAmount 
+    : Math.max(0, bagSubtotal - shopifyDiscountAmount);
+
+  const activeDiscountEntry = discountCodes?.[0] || null;
+  const activeCodeName = activeDiscountEntry?.code || appliedDiscountCode || (typeof window !== "undefined" ? localStorage.getItem("shopify_discount_code") : "");
+  const isCodeApplicable = activeDiscountEntry ? activeDiscountEntry.applicable : (shopifyDiscountAmount > 0 || isDiscountApplicable);
+
+  const handleApplyCoupon = async (e) => {
     e.preventDefault();
     if (!couponCode.trim()) return;
-    if (couponCode.toUpperCase() === "INAM10" || couponCode.toUpperCase() === "WELCOME10") {
-      setCouponApplied(true);
-      setCouponError("");
-    } else {
-      setCouponError("Invalid voucher code. Try INAM10");
+    setIsApplying(true);
+    setCouponStatus({ type: "", message: "" });
+    try {
+      if (applyDiscountCode) {
+        const res = await applyDiscountCode(couponCode);
+        const firstDiscount = res?.discountCodes?.[0];
+        if (firstDiscount) {
+          if (firstDiscount.applicable) {
+            setCouponStatus({ type: "success", message: `✓ Discount code ${firstDiscount.code} applied!` });
+          } else {
+            setCouponStatus({ type: "warning", message: `ℹ Code ${firstDiscount.code} attached, but does not apply to the items currently in your bag.` });
+          }
+        } else {
+          setCouponStatus({ type: "success", message: `✓ Code ${couponCode.trim().toUpperCase()} attached to checkout.` });
+        }
+      }
+      setCouponCode("");
+    } catch (err) {
+      setCouponStatus({ type: "error", message: err?.message || "Failed to apply discount code." });
+    } finally {
+      setIsApplying(false);
+    }
+  };
+
+  const handleRemoveCoupon = async () => {
+    setIsApplying(true);
+    setCouponStatus({ type: "", message: "" });
+    try {
+      if (removeDiscountCode) {
+        await removeDiscountCode();
+        setCouponStatus({ type: "info", message: "Discount code removed." });
+      }
+    } catch (err) {
+      setCouponStatus({ type: "error", message: "Failed to remove discount." });
+    } finally {
+      setIsApplying(false);
     }
   };
 
@@ -326,20 +391,51 @@ export default function CartPage({
                 <div className="flex flex-col gap-3.5 text-xs text-stone-600 font-poppins">
                   <div className="flex justify-between items-center">
                     <span>Bag Subtotal</span>
-                    <span className="font-semibold text-[#1C1B19]">Rs. {subtotal.toLocaleString()}</span>
+                    <span className="font-semibold text-[#1C1B19]">
+                      Rs. {bagSubtotal.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
+                    </span>
                   </div>
 
-                  {totalSavings > 0 && (
+                  {catalogSavings > 0 && (
                     <div className="flex justify-between items-center text-green-600 font-medium">
-                      <span>Catalog Discount</span>
-                      <span>- Rs. {totalSavings.toLocaleString()}</span>
+                      <span>Catalog Savings</span>
+                      <span>- Rs. {catalogSavings.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</span>
                     </div>
                   )}
 
-                  {couponApplied && (
-                    <div className="flex justify-between items-center text-green-600 font-medium">
-                      <span>Voucher Code (10% OFF)</span>
-                      <span>- Rs. {discountAmount.toLocaleString()}</span>
+                  {activeCodeName && (
+                    <div className="bg-emerald-50/80 border border-emerald-200/80 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                        <Tag size={13} className="text-emerald-700 shrink-0" />
+                        <span className="font-semibold text-emerald-900 tracking-wide truncate">
+                          Voucher ({activeCodeName})
+                        </span>
+                        {isCodeApplicable ? (
+                          <span className="text-[9px] bg-emerald-600 text-white font-bold px-1.5 py-0.5 rounded tracking-wide shrink-0">
+                            APPLIED
+                          </span>
+                        ) : (
+                          <span className="text-[9px] bg-amber-500 text-white font-bold px-1.5 py-0.5 rounded tracking-wide shrink-0">
+                            INELIGIBLE
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
+                        <span className="font-bold text-emerald-700 font-poppins">
+                          {shopifyDiscountAmount > 0 
+                            ? `- Rs. ${shopifyDiscountAmount.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}` 
+                            : "At Checkout"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleRemoveCoupon}
+                          disabled={isApplying}
+                          className="text-[10px] text-red-500 hover:text-red-700 font-medium underline cursor-pointer transition-colors"
+                        >
+                          Remove
+                        </button>
+                      </div>
                     </div>
                   )}
 
@@ -360,25 +456,37 @@ export default function CartPage({
                     <div className="relative flex-1">
                       <input
                         type="text"
-                        placeholder="Voucher Code (e.g. INAM10)"
+                        placeholder="Enter Voucher / Discount Code"
                         value={couponCode}
                         onChange={(e) => setCouponCode(e.target.value)}
-                        className="w-full bg-[#FAF9F6] border border-[#DDD2BE] rounded-xl px-3.5 py-2.5 text-xs uppercase focus:outline-none focus:border-[#C5A880]"
+                        disabled={isApplying}
+                        className="w-full bg-[#FAF9F6] border border-[#DDD2BE] rounded-xl px-3.5 py-2.5 text-xs uppercase focus:outline-none focus:border-[#C5A880] disabled:opacity-50"
                       />
                       <Tag size={13} className="absolute right-3 top-3 text-stone-400" />
                     </div>
                     <button
                       type="submit"
-                      className="px-4 py-2.5 bg-[#1C1B19] text-white rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-[#C5A880] transition-colors cursor-pointer"
+                      disabled={isApplying || !couponCode.trim()}
+                      className="px-4 py-2.5 bg-[#1C1B19] text-white rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-[#C5A880] transition-colors cursor-pointer disabled:opacity-50"
                     >
-                      Apply
+                      {isApplying ? "..." : "Apply"}
                     </button>
                   </div>
-                  {couponApplied && (
-                    <p className="text-[11px] text-green-600 font-medium">✓ Voucher applied! 10% extra discount included.</p>
+                  {couponStatus.message && (
+                    <p className={`text-[11px] font-medium ${
+                      couponStatus.type === "success" 
+                        ? "text-green-600" 
+                        : couponStatus.type === "warning" 
+                        ? "text-amber-600" 
+                        : "text-red-500"
+                    }`}>
+                      {couponStatus.message}
+                    </p>
                   )}
-                  {couponError && (
-                    <p className="text-[11px] text-red-500 font-medium">{couponError}</p>
+                  {activeCodeName && !isCodeApplicable && (
+                    <p className="text-[10px] text-amber-600 font-light">
+                      * Voucher {activeCodeName} is active, but only applies to specific eligible collections on Shopify.
+                    </p>
                   )}
                 </form>
 
@@ -389,7 +497,7 @@ export default function CartPage({
                     <span className="text-[10px] text-stone-400">All India Taxes Included</span>
                   </div>
                   <span className="text-2xl font-bold text-[#1C1B19]">
-                    Rs. {finalTotal.toLocaleString()}
+                    Rs. {finalTotalPayable.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
                   </span>
                 </div>
 

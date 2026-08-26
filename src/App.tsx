@@ -84,11 +84,19 @@ export default function App() {
     cartId,
     buyerIdentity,
     cart,
+    fullCart,
+    cost,
+    discountCodes,
+    discountAllocations,
+    appliedDiscountCode,
+    isDiscountApplicable,
     checkoutUrl,
     addToCart,
     updateCartQty,
     removeFromCart,
     clearCart,
+    applyDiscountCode,
+    removeDiscountCode,
   } = useCart(customer?.id);
   const isLoggedIn = !!customer;
 
@@ -97,6 +105,21 @@ export default function App() {
   useEffect(() => {
     syncWithCustomer(customer?.id || "guest");
   }, [customer?.id, syncWithCustomer]);
+
+  const { toastMessage, showToast, setShowToast, triggerToast } = useToast();
+
+  useEffect(() => {
+    const handleDiscountCaptured = (e: any) => {
+      const code = e.detail?.code;
+      if (code) {
+        triggerToast(`✓ Discount voucher ${code} applied to your bag!`);
+      }
+    };
+    window.addEventListener("discountCodeCaptured", handleDiscountCaptured);
+    return () => {
+      window.removeEventListener("discountCodeCaptured", handleDiscountCaptured);
+    };
+  }, [triggerToast]);
 
   const {
     selectedCategory,
@@ -109,8 +132,6 @@ export default function App() {
 
   const { product: activeProduct, loading: productLoading } =
     useProduct(activeProductHandle);
-
-  const { toastMessage, showToast, setShowToast, triggerToast } = useToast();
 
   const {
     showLogoutConfirm,
@@ -218,6 +239,14 @@ export default function App() {
         setSearchTerm={setSearchTerm}
         wishlist={wishlist}
         cart={cart}
+        fullCart={fullCart}
+        cartCost={cost}
+        discountCodes={discountCodes}
+        discountAllocations={discountAllocations}
+        appliedDiscountCode={appliedDiscountCode}
+        isDiscountApplicable={isDiscountApplicable}
+        applyDiscountCode={applyDiscountCode}
+        removeDiscountCode={removeDiscountCode}
         cartId={cartId}
         updateCartQty={updateCartQty}
         clearCart={clearCart}

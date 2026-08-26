@@ -59,3 +59,16 @@ export interface WizardState {
   colorPreference: string;
   budget: string;
 }
+
+export interface DiscountCode {
+  code: string;
+  applicable: boolean;
+}
+
+export interface DiscountAllocation {
+  discountedAmount: {
+    amount: string;
+    currencyCode: string;
+  };
+}
+
