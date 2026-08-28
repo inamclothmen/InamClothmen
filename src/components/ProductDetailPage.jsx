@@ -361,66 +361,64 @@ export default function ProductDetailPage({
   const displayOriginalPrice = currentVariant?.originalPrice ?? product.originalPrice;
   const isAvailable = currentVariant?.availableForSale ?? true;
 
-  // Determine if product is Stitched or Cap (to conditionally hide unstitched size guide)
+  // Determine if product is strictly from Stitched Collection (Kurta Pajama, Kurta Shalwar, Waistcoat) or JJ Caps
   const isStitchedOrCap = React.useMemo(() => {
-    const cat = (product.category || "").toLowerCase();
-    const prodType = (product.productType || "").toLowerCase();
-    const handle = (product.handle || "").toLowerCase();
-    const name = (product.name || product.title || "").toLowerCase();
-    const tags = (product.tags || []).map((t) =>
-      typeof t === "string" ? t.toLowerCase() : ""
+    // 1. Primary & direct collection handle / title
+    const collHandle = (product._collectionHandle || product.collectionHandle || "").toLowerCase().trim();
+    const collTitle = (product._collectionTitle || product.collectionTitle || "").toLowerCase().trim();
+    
+    // 2. All attached collection handles & titles
+    const allCollHandles = (product.collections || []).map((c) =>
+      (typeof c === "string" ? c : c?.handle || "").toLowerCase().trim()
     );
-    const colHandles = (product.collections || []).map((c) =>
-      (c?.handle || "").toLowerCase()
+    const allCollTitles = (product.collections || []).map((c) =>
+      (typeof c === "string" ? "" : c?.title || "").toLowerCase().trim()
     );
-    const colTitles = (product.collections || []).map((c) =>
-      (c?.title || "").toLowerCase()
-    );
+    
+    const category = (product.category || "").toLowerCase().trim();
+    const subcategory = (product.subcategory || "").toLowerCase().trim();
+    const productType = (product.productType || "").toLowerCase().trim();
+
+    const stitchedCollectionHandles = [
+      "stitched",
+      "kurta-pajama",
+      "kurta-shalwar",
+      "waistcoat",
+    ];
 
     const isStitched =
-      cat === "stitched" ||
-      cat === "kurta-pajama" ||
-      cat === "kurta-shalwar" ||
-      cat === "waistcoat" ||
-      prodType.includes("stitched") ||
-      prodType.includes("kurta") ||
-      prodType.includes("waistcoat") ||
-      handle.includes("stitched") ||
-      handle.includes("kurta") ||
-      handle.includes("waistcoat") ||
-      name.includes("kurta") ||
-      name.includes("waistcoat") ||
-      name.includes("stitched") ||
-      tags.some(
-        (t) =>
-          t.includes("stitched") ||
-          t.includes("kurta") ||
-          t.includes("waistcoat")
+      stitchedCollectionHandles.includes(collHandle) ||
+      stitchedCollectionHandles.includes(category) ||
+      stitchedCollectionHandles.includes(subcategory) ||
+      allCollHandles.some((h) => stitchedCollectionHandles.includes(h)) ||
+      allCollTitles.some((t) =>
+        t === "stitched" ||
+        t === "kurta pajama" ||
+        t === "kurta shalwar" ||
+        t === "waistcoat"
       ) ||
-      colHandles.some(
-        (h) =>
-          h.includes("stitched") ||
-          h.includes("kurta") ||
-          h.includes("waistcoat")
-      ) ||
-      colTitles.some(
-        (t) =>
-          t.includes("stitched") ||
-          t.includes("kurta") ||
-          t.includes("waistcoat")
-      );
+      collTitle === "stitched" ||
+      collTitle === "kurta pajama" ||
+      collTitle === "kurta shalwar" ||
+      collTitle === "waistcoat" ||
+      productType === "stitched" ||
+      productType === "kurta pajama" ||
+      productType === "kurta shalwar" ||
+      productType === "waistcoat";
+
+    const capCollectionHandles = ["jj-caps", "jj-cap", "caps", "cap"];
 
     const isCap =
-      cat === "jj-caps" ||
-      cat === "caps" ||
-      cat === "cap" ||
-      prodType.includes("cap") ||
-      handle.includes("cap") ||
-      handle.includes("jj-caps") ||
-      name.includes("cap") ||
-      tags.some((t) => t.includes("cap")) ||
-      colHandles.some((h) => h.includes("cap") || h.includes("jj-caps")) ||
-      colTitles.some((t) => t.includes("cap") || t.includes("jj-caps"));
+      capCollectionHandles.includes(collHandle) ||
+      capCollectionHandles.includes(category) ||
+      capCollectionHandles.includes(subcategory) ||
+      allCollHandles.some((h) => capCollectionHandles.includes(h)) ||
+      allCollTitles.some((t) => t.includes("cap")) ||
+      collTitle.includes("cap") ||
+      productType.includes("cap") ||
+      category === "jj-caps" ||
+      category === "caps" ||
+      category === "cap";
 
     return isStitched || isCap;
   }, [product]);
