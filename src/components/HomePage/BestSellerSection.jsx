@@ -3,7 +3,6 @@ import ProductCard from "../Cards/ProductCard";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { getCollectionByHandle } from "../../services/collections";
-import { FALLBACK_STITCHED_PRODUCTS } from "../../services/products";
 
 export default function BestSellerSection({
   wishlist,
@@ -18,19 +17,17 @@ export default function BestSellerSection({
   // Reset scroll position on tab change
   useEffect(() => {
     if (carouselRef.current) {
-      carouselRef.current.scrollTo({ left: 0, behavior: "smooth" });
+      carouselRef.current.scrollLeft = 0;
     }
   }, [activeTab]);
 
-  // Maintain local selected colors overrides for each card swatch pick
-  const [colorOverrides, setColorOverrides] = useState({});
-  const [loading, setLoading] = useState(true);
   const [collectionsData, setCollectionsData] = useState({
-    allSeason: [],
     unstitched: [],
     stitched: [],
     ihrams: []
   });
+  const [loading, setLoading] = useState(true);
+  const [colorOverrides, setColorOverrides] = useState({});
 
   const TABS = ["Unstitched", "Stitched", "Ihrams"];
 
@@ -38,7 +35,7 @@ export default function BestSellerSection({
     const fetchCollections = async () => {
       setLoading(true);
       try {
-        const stitchedHandles = ["kurta-pajama", "kurta-shalwar", "waistcoat"];
+        const stitchedHandles = ["stitched", "kurta-pajama", "kurta-shalwar", "waistcoat"];
         const unstitchedHandles = [
           "cotton-plain",
           "cotton-embroidered",
@@ -66,28 +63,11 @@ export default function BestSellerSection({
 
         // Prevent duplicate products from appearing
         const seenStitchedIds = new Set();
-        let stitched = rawStitched.filter(p => {
+        const stitched = rawStitched.filter(p => {
           if (!p || !p.id || seenStitchedIds.has(p.id)) return false;
           seenStitchedIds.add(p.id);
           return true;
         });
-
-        if (stitched.length === 0) {
-          stitched = FALLBACK_STITCHED_PRODUCTS.filter(
-            p =>
-              p &&
-              (stitchedHandles.includes(p.subcategory) ||
-                (p.tags &&
-                  p.tags.some(t =>
-                    stitchedHandles.some(h => t.toLowerCase().includes(h))
-                  ))) &&
-              !seenStitchedIds.has(p.id)
-          ).filter(p => {
-            if (seenStitchedIds.has(p.id)) return false;
-            seenStitchedIds.add(p.id);
-            return true;
-          });
-        }
 
         const unstitched = [];
         unstitchedResults.forEach(coll => {

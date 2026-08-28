@@ -61,7 +61,7 @@ export default function App() {
   useEffect(() => {
     async function loadCollectionImages() {
       if (collections.length === 0) {
-        const images = await getCollectionImages(10);
+        const images = await getCollectionImages(250);
         setCollections(images);
       }
     }

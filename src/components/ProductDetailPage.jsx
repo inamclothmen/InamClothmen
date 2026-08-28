@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Heart,
   ShoppingBag,
@@ -17,7 +17,11 @@ import {
   ChevronDown,
   Check,
   ChevronRight,
+  ChevronLeft,
+  X,
+  ZoomIn,
 } from "lucide-react";
+import { createPortal } from "react-dom";
 import Footer from "./Footer/Footer";
 import { motion, AnimatePresence } from "motion/react";
 import ReviewList from "./Reviews/ReviewList";
@@ -25,6 +29,212 @@ import ProductCard from "./Cards/ProductCard";
 import { useProducts } from "../hooks/useProducts";
 import { getCollectionByHandle } from "../services/collections";
 import SEO from "./SEO";
+
+// ─── ProductLightbox (Fullscreen Modal matching exact luxury specs) ───────────
+const ProductLightbox = ({ images, initialIndex = 0, productName, onClose }) => {
+  const [current, setCurrent] = useState(initialIndex);
+  const total = images.length;
+
+  const touchStartX = useRef(null);
+  const touchStartY = useRef(null);
+  const isSwiping = useRef(false);
+
+  const goNext = useCallback(() => {
+    setCurrent((i) => (i < total - 1 ? i + 1 : 0));
+  }, [total]);
+
+  const goPrev = useCallback(() => {
+    setCurrent((i) => (i > 0 ? i - 1 : total - 1));
+  }, [total]);
+
+  useEffect(() => {
+    const handler = (e) => {
+      if (e.key === "ArrowRight") goNext();
+      else if (e.key === "ArrowLeft") goPrev();
+      else if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [goNext, goPrev, onClose]);
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+    isSwiping.current = false;
+  };
+
+  const handleTouchMove = (e) => {
+    if (touchStartX.current === null) return;
+    const dx = e.touches[0].clientX - touchStartX.current;
+    const dy = e.touches[0].clientY - touchStartY.current;
+    if (!isSwiping.current) {
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) {
+        isSwiping.current = true;
+      } else if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 10) {
+        touchStartX.current = null;
+        return;
+      }
+    }
+    if (isSwiping.current) e.preventDefault();
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null || !isSwiping.current) return;
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    if (dx < -40) goNext();
+    else if (dx > 40) goPrev();
+    touchStartX.current = null;
+    isSwiping.current = false;
+  };
+
+  return createPortal(
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      className="fixed inset-0 z-[999999] bg-[#0E0E0E] bg-opacity-98 flex flex-col justify-between select-none"
+      onClick={onClose}
+    >
+      {/* ── TOP BAR ─────────────────────────────────────────────────── */}
+      <div
+        className="w-full flex items-center justify-between px-4 md:px-8 py-4 z-20"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Placeholder to balance center */}
+        <div className="w-9 h-9" />
+
+        {/* Counter Badge */}
+        {total > 1 && (
+          <div className="px-3.5 py-1 rounded-full bg-[#222222] border border-stone-700/60 text-stone-300 text-xs font-mono tracking-widest shadow-md">
+            {current + 1} / {total}
+          </div>
+        )}
+
+        {/* Close Button */}
+        <button
+          onClick={onClose}
+          className="w-9 h-9 flex items-center justify-center rounded-full bg-[#222222] hover:bg-[#333333] text-stone-300 hover:text-white transition-all border border-stone-700/60 shadow-md cursor-pointer active:scale-95"
+          aria-label="Close Lightbox"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* ── MAIN CONTENT (Thumbnails + Hero Image + Navigation) ─────── */}
+      <div
+        className="relative flex-1 flex items-center justify-center w-full px-4 md:px-12 lg:px-20 overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
+        {/* Left Thumbnails Column (Desktop) */}
+        {total > 1 && (
+          <div className="hidden md:flex flex-col gap-3 max-h-[75vh] overflow-y-auto pr-4 scrollbar-none z-20 shrink-0">
+            {images.map((img, i) => (
+              <button
+                key={i}
+                onClick={() => setCurrent(i)}
+                className={`w-[68px] h-[88px] rounded-xl overflow-hidden border-2 transition-all duration-200 cursor-pointer ${
+                  i === current
+                    ? "border-[#C5A880] ring-2 ring-[#C5A880]/50 opacity-100 scale-105 shadow-xl"
+                    : "border-stone-800 opacity-45 hover:opacity-85 hover:border-stone-600"
+                }`}
+              >
+                <img
+                  src={img}
+                  alt={`${productName} thumbnail ${i + 1}`}
+                  className="w-full h-full object-cover object-top"
+                  draggable={false}
+                  referrerPolicy="no-referrer"
+                />
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Center Display Image */}
+        <div className="relative flex-1 flex items-center justify-center h-full max-h-[82vh] max-w-[800px] mx-auto">
+          <AnimatePresence mode="wait">
+            <motion.img
+              key={current}
+              src={images[current]}
+              alt={`${productName} — ${current + 1}`}
+              initial={{ opacity: 0.6, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0.6, scale: 0.98 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="max-h-[80vh] w-auto max-w-full object-contain rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.8)] select-none"
+              draggable={false}
+              referrerPolicy="no-referrer"
+            />
+          </AnimatePresence>
+
+          {/* Prev Arrow */}
+          {total > 1 && (
+            <button
+              onClick={goPrev}
+              className="absolute left-2 md:-left-8 lg:-left-12 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full bg-[#1A1A1A]/90 hover:bg-[#2A2A2A] text-stone-200 hover:text-white border border-stone-700/60 shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer z-30"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+          )}
+
+          {/* Next Arrow */}
+          {total > 1 && (
+            <button
+              onClick={goNext}
+              className="absolute right-2 md:-right-8 lg:-right-12 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full bg-[#1A1A1A]/90 hover:bg-[#2A2A2A] text-stone-200 hover:text-white border border-stone-700/60 shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer z-30"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* ── BOTTOM MOBILE THUMBNAIL STRIP ──────────────────────────── */}
+      {total > 1 && (
+        <div
+          className="flex md:hidden items-center justify-center gap-2 px-4 py-4 overflow-x-auto z-20 shrink-0"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {images.map((img, i) => (
+            <button
+              key={i}
+              onClick={() => setCurrent(i)}
+              className={`w-12 h-15 rounded-lg overflow-hidden border-2 transition-all duration-200 cursor-pointer ${
+                i === current
+                  ? "border-[#C5A880] ring-1 ring-[#C5A880] opacity-100 scale-105"
+                  : "border-stone-800 opacity-50"
+              }`}
+            >
+              <img
+                src={img}
+                alt=""
+                className="w-full h-full object-cover object-top"
+                draggable={false}
+                referrerPolicy="no-referrer"
+              />
+            </button>
+          ))}
+        </div>
+      )}
+      {total <= 1 && <div className="h-4" />}
+    </motion.div>,
+    document.body,
+  );
+};
 
 export default function ProductDetailPage({
   product,
@@ -62,6 +272,7 @@ export default function ProductDetailPage({
   const [orderQty, setOrderQty] = useState(1);
   const [selectedSize, setSelectedSize] = useState("");
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [addedConfirm, setAddedConfirm] = useState(false);
   const [faqOpen, setFaqOpen] = useState(null);
   const [recentlyViewed, setRecentlyViewed] = useState([]);
@@ -149,6 +360,70 @@ export default function ProductDetailPage({
   const displayPrice = currentVariant?.price ?? product.price;
   const displayOriginalPrice = currentVariant?.originalPrice ?? product.originalPrice;
   const isAvailable = currentVariant?.availableForSale ?? true;
+
+  // Determine if product is Stitched or Cap (to conditionally hide unstitched size guide)
+  const isStitchedOrCap = React.useMemo(() => {
+    const cat = (product.category || "").toLowerCase();
+    const prodType = (product.productType || "").toLowerCase();
+    const handle = (product.handle || "").toLowerCase();
+    const name = (product.name || product.title || "").toLowerCase();
+    const tags = (product.tags || []).map((t) =>
+      typeof t === "string" ? t.toLowerCase() : ""
+    );
+    const colHandles = (product.collections || []).map((c) =>
+      (c?.handle || "").toLowerCase()
+    );
+    const colTitles = (product.collections || []).map((c) =>
+      (c?.title || "").toLowerCase()
+    );
+
+    const isStitched =
+      cat === "stitched" ||
+      cat === "kurta-pajama" ||
+      cat === "kurta-shalwar" ||
+      cat === "waistcoat" ||
+      prodType.includes("stitched") ||
+      prodType.includes("kurta") ||
+      prodType.includes("waistcoat") ||
+      handle.includes("stitched") ||
+      handle.includes("kurta") ||
+      handle.includes("waistcoat") ||
+      name.includes("kurta") ||
+      name.includes("waistcoat") ||
+      name.includes("stitched") ||
+      tags.some(
+        (t) =>
+          t.includes("stitched") ||
+          t.includes("kurta") ||
+          t.includes("waistcoat")
+      ) ||
+      colHandles.some(
+        (h) =>
+          h.includes("stitched") ||
+          h.includes("kurta") ||
+          h.includes("waistcoat")
+      ) ||
+      colTitles.some(
+        (t) =>
+          t.includes("stitched") ||
+          t.includes("kurta") ||
+          t.includes("waistcoat")
+      );
+
+    const isCap =
+      cat === "jj-caps" ||
+      cat === "caps" ||
+      cat === "cap" ||
+      prodType.includes("cap") ||
+      handle.includes("cap") ||
+      handle.includes("jj-caps") ||
+      name.includes("cap") ||
+      tags.some((t) => t.includes("cap")) ||
+      colHandles.some((h) => h.includes("cap") || h.includes("jj-caps")) ||
+      colTitles.some((t) => t.includes("cap") || t.includes("jj-caps"));
+
+    return isStitched || isCap;
+  }, [product]);
 
   const handleOptionChange = (optionName, optionValue) => {
     setSelectedOptionsMap((prev) => ({
@@ -459,16 +734,16 @@ export default function ProductDetailPage({
         </div>
       </div>
       {/* Main product structure (Gallery + Info) */}
-      <div className="max-w-[1400px] mx-auto px-4 md:px-10 pb-12 grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 lg:gap-12 items-start">
-        {/* COLUMN 1: PRODUCT GALLERY (6 cols on lg ~50%) */}
-        <div className="lg:col-span-6 flex flex-col-reverse md:flex-row gap-3 md:gap-5 justify-center items-start">
+      <div className="max-w-[1400px] mx-auto px-4 md:px-10 pb-12 grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 lg:gap-10 items-start">
+        {/* COLUMN 1: PRODUCT GALLERY (5 cols on lg - compact for laptops) */}
+        <div className="lg:col-span-5 flex flex-col-reverse md:flex-row gap-3 md:gap-4 justify-center items-start">
           {/* Thumbnails list */}
-          <div className="flex flex-row md:flex-col gap-2 overflow-x-auto md:overflow-y-auto max-h-[520px] lg:max-h-[560px] xl:max-h-[620px] shrink-0 select-none pb-2 md:pb-0 scrollbar-none">
+          <div className="flex flex-row md:flex-col gap-2 overflow-x-auto md:overflow-y-auto max-h-[460px] lg:max-h-[500px] xl:max-h-[540px] shrink-0 select-none pb-2 md:pb-0 scrollbar-none">
             {imagesList.map((img, i) => (
               <button
                 key={i}
                 onClick={() => setActiveImageIndex(i)}
-                className={`w-[50px] h-[67px] md:w-[60px] md:h-[80px] xl:w-[68px] xl:h-[90px] shrink-0 overflow-hidden bg-[#FAF8F5] border transition-all ${
+                className={`w-[48px] h-[64px] md:w-[54px] md:h-[72px] xl:w-[60px] xl:h-[80px] shrink-0 overflow-hidden bg-[#FAF8F5] border rounded-md transition-all ${
                   activeImageIndex === i
                     ? "border-[#1C1B19] ring-1 ring-[#1C1B19]"
                     : "border-[#EADFC7] hover:border-stone-500"
@@ -485,29 +760,44 @@ export default function ProductDetailPage({
           </div>
 
           {/* Large display image */}
-          <div className="w-full max-w-[420px] lg:max-w-[395px] xl:max-w-[430px] aspect-[3/4] bg-[#FAF8F5] overflow-hidden relative border border-[#F0EAE1] mx-auto rounded-lg shadow-2xs">
+          <div
+            onClick={() => setLightboxOpen(true)}
+            className="group/img relative w-full max-w-[320px] md:max-w-[350px] lg:max-w-[330px] xl:max-w-[360px] aspect-[3/4] bg-[#FAF8F5] overflow-hidden border border-[#F0EAE1] mx-auto rounded-xl shadow-2xs cursor-zoom-in select-none"
+            title="Click to view full image lightbox"
+          >
             <AnimatePresence mode="wait">
               <motion.img
                 key={activeImageIndex}
                 src={imagesList[activeImageIndex]}
                 alt={product.name}
-                initial={{ opacity: 0.8 }}
+                initial={{ opacity: 0.7 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 0.8 }}
-                transition={{ duration: 0.3 }}
-                className="w-full h-full object-cover object-top"
+                exit={{ opacity: 0.7 }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover/img:scale-[1.03]"
                 referrerPolicy="no-referrer"
               />
             </AnimatePresence>
+
+            {/* Zoom hint on hover */}
+            <div className="absolute inset-0 z-[5] hidden md:flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 pointer-events-none bg-black/15">
+              <div className="w-11 h-11 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-white border border-white/20 shadow-xl">
+                <ZoomIn className="w-5 h-5" />
+              </div>
+            </div>
+
             {product.isBestSeller && (
-              <span className="absolute top-4 left-4 bg-[#C5A880] text-white text-[9px] font-poppins tracking-widest px-3 py-1 font-bold uppercase shadow-sm">
+              <span className="absolute top-4 left-4 bg-[#C5A880] text-white text-[9px] font-poppins tracking-widest px-3 py-1 font-bold uppercase shadow-sm z-10">
                 Best Seller
               </span>
             )}
 
             {/* Wishlist button */}
             <button
-              onClick={() => onToggleWishlist(product.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleWishlist(product.id);
+              }}
               className="absolute top-4 right-4 p-2.5 bg-white/95 hover:bg-white rounded-none border border-[#F5EFE6] transition-colors cursor-pointer shadow-sm z-10"
               aria-label="Toggle Wishlist"
             >
@@ -522,7 +812,7 @@ export default function ProductDetailPage({
           </div>
         </div>
 
-        {/* COLUMN 2: PRODUCT INFORMATION PANEL (6 cols on lg ~50%) */}
+        {/* COLUMN 2: PRODUCT INFORMATION PANEL (7 cols on lg) */}
         <motion.div
           variants={{
             hidden: { opacity: 0 },
@@ -663,23 +953,25 @@ export default function ProductDetailPage({
                             key={val}
                             type="button"
                             onClick={() => handleOptionChange(opt.name, val)}
-                            className={`px-4 py-2 border text-xs font-poppins rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
+                            className={`px-4 py-2 text-xs font-poppins rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
                               isSelected
-                                ? "border-[#1C1B19] bg-[#1C1B19] text-white font-medium shadow-sm scale-102"
-                                : "border-stone-200 bg-white text-stone-700 hover:border-stone-400 hover:text-black"
+                                ? isColorOption
+                                  ? "border-2 border-[#1C1B19] bg-white text-[#1C1B19] font-semibold shadow-xs"
+                                  : "border border-[#1C1B19] bg-[#1C1B19] text-white font-medium shadow-sm scale-102"
+                                : "border border-stone-200 bg-white text-stone-700 hover:border-stone-400 hover:text-black"
                             }`}
                           >
                             {isColorOption && (
                               <span
                                 className={`w-3.5 h-3.5 rounded-full border shadow-sm shrink-0 ${
                                   isSelected
-                                    ? "border-white/60"
+                                    ? "border-stone-400 ring-1 ring-stone-300"
                                     : "border-stone-300"
                                 }`}
-                                style={{ backgroundColor: val.toLowerCase() }}
+                                style={{ backgroundColor: val.toLowerCase() === "white" ? "#FFFFFF" : val.toLowerCase() }}
                               />
                             )}
-                            <span>{val}</span>
+                            <span className="capitalize">{val}</span>
                           </button>
                         );
                       })}
@@ -726,7 +1018,7 @@ export default function ProductDetailPage({
                                 : "border-stone-200 bg-white text-stone-700 hover:border-stone-400 hover:text-black cursor-pointer"
                           }`}
                         >
-                          {sz}
+                          <span>{sz}</span>
                           {isSoldOut && (
                             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                               <div className="w-[85%] h-[1px] bg-red-400 rotate-45" />
@@ -756,21 +1048,21 @@ export default function ProductDetailPage({
                       <button
                         key={color.name}
                         onClick={() => setSelectedCol(color)}
-                        className={`px-4 py-2 border text-xs font-poppins rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
+                        className={`px-4 py-2 text-xs font-poppins rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
                           selectedCol.name === color.name
-                            ? "border-[#1C1B19] bg-[#1C1B19] text-white font-medium shadow-sm scale-102"
-                            : "border-stone-200 bg-white text-stone-700 hover:border-stone-400 hover:text-black"
+                            ? "border-2 border-[#1C1B19] bg-white text-[#1C1B19] font-semibold shadow-xs"
+                            : "border border-stone-200 bg-white text-stone-700 hover:border-stone-400 hover:text-black"
                         }`}
                       >
                         <span
                           className={`w-3.5 h-3.5 rounded-full border shadow-sm shrink-0 ${
                             selectedCol.name === color.name
-                              ? "border-white/60"
+                              ? "border-stone-400 ring-1 ring-stone-300"
                               : "border-stone-300"
                           }`}
                           style={{ backgroundColor: color.hex }}
                         ></span>
-                        <span>{color.name}</span>
+                        <span className="capitalize">{color.name}</span>
                       </button>
                     ))}
                   </div>
@@ -941,102 +1233,104 @@ export default function ProductDetailPage({
           </div>
         </div>
       </motion.div>
-      {/* SECTION 3: SIZE GUIDE & MEASUREMENTS */}
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-10%" }}
-        transition={{ duration: 0.6 }}
-        className="border-t border-[#F0EAE1] py-12 md:py-16 bg-[#FAF9F6]"
-      >
-        <div className="max-w-[1400px] mx-auto px-4 md:px-10">
-          <h3 className="font-poppins text-lg md:text-xl font-bold text-stone-900 mb-6 tracking-tight uppercase">
-            Size & Fitting Guide
-          </h3>
+      {/* SECTION 3: SIZE GUIDE & MEASUREMENTS (Hidden for Stitched & Caps) */}
+      {!isStitchedOrCap && (
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-10%" }}
+          transition={{ duration: 0.6 }}
+          className="border-t border-[#F0EAE1] py-12 md:py-16 bg-[#FAF9F6]"
+        >
+          <div className="max-w-[1400px] mx-auto px-4 md:px-10">
+            <h3 className="font-poppins text-lg md:text-xl font-bold text-stone-900 mb-6 tracking-tight uppercase">
+              Size & Fitting Guide
+            </h3>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Guide Info */}
-            <div className="lg:col-span-5 text-xs md:text-sm text-[#5C564E] font-light leading-relaxed flex flex-col gap-4">
-              <div className="flex items-start gap-2 bg-white p-4 border border-[#F0EAE1]">
-                <Ruler className="w-5 h-5 text-[#C5A880] shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-[#1C1B19] font-poppins uppercase block text-[10px] tracking-wider mb-0.5">
-                    How to measure your fit
-                  </span>
-                  <p>
-                    For garments: Measure around the fullest part of your chest
-                    and waist, keeping the measuring tape horizontal. For
-                    footwear: Place your heel against a flat wall and measure
-                    the total length in millimeters to match the guide below.
-                  </p>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {/* Guide Info */}
+              <div className="lg:col-span-5 text-xs md:text-sm text-[#5C564E] font-light leading-relaxed flex flex-col gap-4">
+                <div className="flex items-start gap-2 bg-white p-4 border border-[#F0EAE1]">
+                  <Ruler className="w-5 h-5 text-[#C5A880] shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-[#1C1B19] font-poppins uppercase block text-[10px] tracking-wider mb-0.5">
+                      How to measure your fit
+                    </span>
+                    <p>
+                      For garments: Measure around the fullest part of your chest
+                      and waist, keeping the measuring tape horizontal. For
+                      footwear: Place your heel against a flat wall and measure
+                      the total length in millimeters to match the guide below.
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Measurement Table */}
-            <div className="lg:col-span-7 overflow-x-auto">
-              {product.category === "sandals" ? (
-                <table className="w-full bg-white border border-[#F0EAE1] text-xs font-sans">
-                  <thead>
-                    <tr className="bg-[#1C1B19] text-white text-[10px] font-poppins tracking-widest uppercase">
-                      <th className="p-3 text-left">Size (PK/EU)</th>
-                      <th className="p-3 text-left">US Equivalent</th>
-                      <th className="p-3 text-left">Foot Length (mm)</th>
-                      <th className="p-3 text-left">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F0EAE1]">
-                    {sizeOptions.map((sz, idx) => (
-                      <tr key={idx} className="hover:bg-[#FFFDF7]">
-                        <td className="p-3 font-poppins font-bold">{sz}</td>
-                        <td className="p-3 text-stone-700">US {idx + 7}</td>
-                        <td className="p-3 text-stone-700">
-                          {250 + idx * 8} mm
+              {/* Measurement Table */}
+              <div className="lg:col-span-7 overflow-x-auto">
+                {product.category === "sandals" ? (
+                  <table className="w-full bg-white border border-[#F0EAE1] text-xs font-sans">
+                    <thead>
+                      <tr className="bg-[#1C1B19] text-white text-[10px] font-poppins tracking-widest uppercase">
+                        <th className="p-3 text-left">Size (PK/EU)</th>
+                        <th className="p-3 text-left">US Equivalent</th>
+                        <th className="p-3 text-left">Foot Length (mm)</th>
+                        <th className="p-3 text-left">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#F0EAE1]">
+                      {sizeOptions.map((sz, idx) => (
+                        <tr key={idx} className="hover:bg-[#FFFDF7]">
+                          <td className="p-3 font-poppins font-bold">{sz}</td>
+                          <td className="p-3 text-stone-700">US {idx + 7}</td>
+                          <td className="p-3 text-stone-700">
+                            {250 + idx * 8} mm
+                          </td>
+                          <td className="p-3">
+                            {soldOutSizes.includes(sz) ? (
+                              <span className="text-red-500 font-poppins text-[9px] font-bold">
+                                SOLD OUT
+                              </span>
+                            ) : (
+                              <span className="text-green-600 font-poppins text-[9px] font-bold">
+                                AVAILABLE
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <table className="w-full bg-white border border-[#F0EAE1] text-xs font-sans">
+                    <thead>
+                      <tr className="bg-[#1C1B19] text-white text-[10px] font-poppins tracking-widest uppercase">
+                        <th className="p-3 text-left">Size Option</th>
+                        <th className="p-3 text-left">Length (Meters)</th>
+                        <th className="p-3 text-left">Width (Inches)</th>
+                        <th className="p-3 text-left">Application</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#F0EAE1]">
+                      <tr className="hover:bg-[#FFFDF7]">
+                        <td className="p-3 font-poppins font-bold">
+                          {selectedSize}
                         </td>
-                        <td className="p-3">
-                          {soldOutSizes.includes(sz) ? (
-                            <span className="text-red-500 font-poppins text-[9px] font-bold">
-                              SOLD OUT
-                            </span>
-                          ) : (
-                            <span className="text-green-600 font-poppins text-[9px] font-bold">
-                              AVAILABLE
-                            </span>
-                          )}
+                        <td className="p-3 text-stone-700">4.5 Meters</td>
+                        <td className="p-3 text-stone-700">54+ Inches</td>
+                        <td className="p-3 text-stone-700">
+                          Standard cut for customized tailored Shalwar Kameez /
+                          Kurta.
                         </td>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <table className="w-full bg-white border border-[#F0EAE1] text-xs font-sans">
-                  <thead>
-                    <tr className="bg-[#1C1B19] text-white text-[10px] font-poppins tracking-widest uppercase">
-                      <th className="p-3 text-left">Size Option</th>
-                      <th className="p-3 text-left">Length (Meters)</th>
-                      <th className="p-3 text-left">Width (Inches)</th>
-                      <th className="p-3 text-left">Application</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F0EAE1]">
-                    <tr className="hover:bg-[#FFFDF7]">
-                      <td className="p-3 font-poppins font-bold">
-                        {selectedSize}
-                      </td>
-                      <td className="p-3 text-stone-700">4.5 Meters</td>
-                      <td className="p-3 text-stone-700">54+ Inches</td>
-                      <td className="p-3 text-stone-700">
-                        Standard cut for customized tailored Shalwar Kameez /
-                        Kurta.
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              )}
+                    </tbody>
+                  </table>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      </motion.div>
+        </motion.div>
+      )}
       {/* SECTION 4: RELATED PRODUCTS */}
       {relatedProducts.length > 0 && (
         <motion.div
@@ -1251,6 +1545,18 @@ export default function ProductDetailPage({
       </div>
       {/* SECTION 6: FOOTER */}
       <Footer />
+
+      {/* Fullscreen Lightbox Modal */}
+      <AnimatePresence>
+        {lightboxOpen && (
+          <ProductLightbox
+            images={imagesList}
+            initialIndex={activeImageIndex}
+            productName={product.name}
+            onClose={() => setLightboxOpen(false)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

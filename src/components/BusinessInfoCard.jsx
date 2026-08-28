@@ -7,21 +7,21 @@ export default function BusinessInfoCard({ className = "" }) {
       className={`bg-white p-6 md:p-8 rounded-3xl border border-[#F0EAE1] shadow-2xs font-poppins ${className}`}
     >
       {/* Card Header */}
-      <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-stone-100">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-[#FAF9F6] border border-[#F0EAE1] flex items-center justify-center text-[#C5A880]">
+      <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-stone-100">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-[#FAF9F6] border border-[#F0EAE1] flex items-center justify-center text-[#C5A880] shrink-0">
             <ShieldCheck size={16} />
           </div>
-          <div>
-            <span className="text-[9.5px] font-bold tracking-[0.25em] text-[#C5A880] uppercase block leading-none">
+          <div className="min-w-0">
+            <span className="text-[8.5px] sm:text-[9.5px] font-bold tracking-[0.2em] sm:tracking-[0.25em] text-[#C5A880] uppercase block leading-none truncate">
               GOVERNMENT REGISTERED
             </span>
-            <h3 className="text-xs md:text-sm font-semibold text-[#1C1B19] tracking-tight mt-1">
+            <h3 className="text-xs md:text-sm font-semibold text-[#1C1B19] tracking-tight mt-1 truncate">
               Official Business Information
             </h3>
           </div>
         </div>
-        <span className="text-[10px] font-bold tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/60 uppercase">
+        <span className="whitespace-nowrap shrink-0 text-[9px] sm:text-[10px] font-bold tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/60 uppercase">
           Active / Regular
         </span>
       </div>
