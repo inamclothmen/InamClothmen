@@ -146,20 +146,20 @@ export default function AccountModal({
   // Mock Orders list
   const orders = [
     {
-      id: user.recentOrder?.id || "NK-729110",
+      id: user.recentOrder?.id || "INAM-729110",
       product: user.recentOrder?.product || "Dynasty Bosky (8-Pound)",
       status: user.recentOrder?.status || "Dispatched",
-      courier: "TCS",
-      ticket: user.recentOrder?.courierTicket || "TCS-9302188",
+      courier: "BlueDart",
+      ticket: user.recentOrder?.courierTicket || "BD-9302188",
       price: "Rs. 18,500",
       date: "June 10, 2026"
     },
     {
-      id: "NK-728045",
+      id: "INAM-728045",
       product: "Supreme Egyptian White Giza Cotton",
       status: "Delivered",
-      courier: "Leopards Courier",
-      ticket: "LEP-8491022",
+      courier: "Delhivery",
+      ticket: "DLH-8491022",
       price: "Rs. 14,000",
       date: "May 24, 2026"
     }

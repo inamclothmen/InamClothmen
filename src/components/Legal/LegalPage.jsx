@@ -55,7 +55,7 @@ const LEGAL_CONTENT = {
         title: "3. How We Utilize Client Data",
         paragraphs: [
           "Your information is utilized exclusively for legitimate business and client-service purposes:",
-          "1. Order Fulfillment & Delivery: Processing tailored fabric orders, managing courier dispatch via verified logistics partners (TCS, BlueDart, Delhivery), and issuing SMS/email tracking updates.",
+          "1. Order Fulfillment & Delivery: Processing tailored fabric orders, managing courier dispatch via verified logistics partners (BlueDart, Delhivery, DTDC), and issuing SMS/email tracking updates.",
           "2. Client Relations & Concierge Support: Responding to inquiries regarding custom suit lengths, fabric weight specifications, order modifications, or returns.",
           "3. Fraud Prevention & Security: Verifying transaction authenticity to protect our clients against fraudulent charges or unauthorized access.",
           "4. Bespoke Correspondence: Delivering exclusive previews of seasonal catalog launches, holiday gift packaging offers, and private client invitations (only with your explicit consent).",
@@ -176,7 +176,7 @@ const LEGAL_CONTENT = {
         id: "schedules",
         title: "3. Nationwide Express Transit Schedules",
         paragraphs: [
-          "We partner exclusively with premier express courier logistics networks (including TCS, BlueDart, and Delhivery) to guarantee optimal transit times:",
+          "We partner exclusively with premier express courier logistics networks (including BlueDart, Delhivery, and DTDC) to guarantee optimal transit times:",
           "• Metro Cities (Delhi NCR, Mumbai, Bengaluru, Hyderabad, Chennai, Kolkata): 2 to 4 Business Days post-dispatch.",
           "• Tier 2 & Tier 3 Regional Destinations: 4 to 7 Business Days post-dispatch.",
           "• Free Express Shipping: Offered across all domestic orders exceeding ₹2,500.",

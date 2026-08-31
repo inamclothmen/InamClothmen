@@ -116,9 +116,6 @@ export default function BestSellerSection({
         {/* Section Heading Titles & Scroll buttons */}
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-8 pb-4 border-b border-stone-200">
           <div>
-            <span className="text-[10px] font-poppins tracking-[0.3em] text-[#C5A880] uppercase font-bold mb-2 block">
-              PRESTIGE CROWN FAVORITES
-            </span>
             <h2 className="font-poppins text-3xl md:text-4xl text-[#1C1B19] tracking-tight font-medium uppercase">
               Best Sellers
             </h2>

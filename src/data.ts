@@ -30,8 +30,8 @@ export const CLIENT_REVIEWS: Review[] = [
 export const STORE_LOCATIONS: StoreLocation[] = [
   {
     city: "Delhi",
-    name: "Inam Cloth Emporium (Flagship Lounge)",
-    address: "A-86, NEW NO.A-68, SHOP NO.A-3, NOORANI MKT, KIFRULI KHAS, East Delhi, Delhi - 110051",
+    name: "Inam Cloth Emporium (Flagship Store)",
+    address: "A-86, NEW NO.A-68, SHOP NO.A-3, NOORANI MKT, KHUREJI KHAS, East Delhi, Delhi - 110051",
     phone: "+91 8510809293",
     hours: "Sun-Sat: 10:00 AM - 8:00 PM (Mon: Closed)"
   }

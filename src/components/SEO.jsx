@@ -76,7 +76,7 @@ export default function SEO({
       "offers": {
         "@type": "Offer",
         "url": canonicalUrl,
-        "priceCurrency": "PKR",
+        "priceCurrency": "INR",
         "price": product.price,
         "availability": "https://schema.org/InStock",
         "itemCondition": "https://schema.org/NewCondition"

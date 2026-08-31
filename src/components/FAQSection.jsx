@@ -16,11 +16,11 @@ export default function FAQSection({ selectedCategory }) {
     },
     {
       q: "How much time does delivery take?",
-      a: "Nationwide delivery within India typically takes 2 to 4 working days via premium courier services (TCS / Leopard)."
+      a: "Nationwide delivery within India typically takes 2 to 4 working days via premium courier services (BlueDart / Delhivery / DTDC)."
     },
     {
       q: "Do you have physical stores?",
-      a: "Yes, our flagship studio is located in Karachi. However, our complete collection is accessible nationwide through our online boutique."
+      a: "Yes, our flagship store is located at INAM CLOTH EMPORIUM, A-86, NEW NO.A-68, SHOP NO.A-3, NOORANI MKT, KHUREJI KHAS, East Delhi, Delhi - 110051. You can visit us in person or explore our complete collection online with nationwide delivery."
     },
     {
       q: "Do you offer international shipping?",

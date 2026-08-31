@@ -23,6 +23,14 @@ export const getCollectionByHandle = async (handle, first = 250) => {
     });
   }
 
+  if (!data?.collection && (lookupHandle === "jj-caps" || lookupHandle === "jj-cap" || lookupHandle === "caps" || lookupHandle === "koofi-caps")) {
+    const altCap = lookupHandle === "koofi-caps" ? "jj-caps" : "koofi-caps";
+    data = await shopifyFetch({
+      query: GET_COLLECTION_BY_HANDLE,
+      variables: { handle: altCap, first }
+    });
+  }
+
   if (!data?.collection && (lookupHandle === "sale-discount" || lookupHandle === "sale")) {
     const altSale = lookupHandle === "sale-discount" ? "sale" : "sale-discount";
     data = await shopifyFetch({
@@ -37,6 +45,7 @@ export const getCollectionByHandle = async (handle, first = 250) => {
   let standardizedHandle = collection.handle;
   if (lookupHandle === "all-season-fabrics" || collection.handle === "all-season-fabric") standardizedHandle = "all-season-fabrics";
   if (lookupHandle === "sale-discount" || collection.handle === "sale") standardizedHandle = "sale-discount";
+  if (lookupHandle === "jj-caps" || collection.handle === "koofi-caps" || collection.handle === "jj-caps") standardizedHandle = lookupHandle === "jj-caps" ? "jj-caps" : collection.handle;
 
   const result = {
     id: collection.id,

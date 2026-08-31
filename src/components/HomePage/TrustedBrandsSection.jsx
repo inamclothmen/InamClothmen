@@ -127,18 +127,6 @@ export default function TrustedBrandsSection() {
 
       {/* Section Header Container */}
       <div className="relative z-10 mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 text-center mb-9 sm:mb-11">
-        {/* Luxury Gold Badge */}
-        <motion.div
-          variants={titleVariants}
-          className="inline-flex items-center justify-center gap-3 mb-3 px-4 py-1.5 rounded-full bg-amber-500/5 border border-amber-500/20"
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-[#C5A880]" />
-          <span className="font-poppins text-[10px] sm:text-xs font-semibold uppercase tracking-[0.25em] text-[#A68A60]">
-            Excellence In Textiles
-          </span>
-          <span className="w-1.5 h-1.5 rounded-full bg-[#C5A880]" />
-        </motion.div>
-
         {/* Section Title */}
         <motion.h2
           variants={titleVariants}

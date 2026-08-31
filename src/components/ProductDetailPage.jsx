@@ -1270,7 +1270,7 @@ export default function ProductDetailPage({
                   <table className="w-full bg-white border border-[#F0EAE1] text-xs font-sans">
                     <thead>
                       <tr className="bg-[#1C1B19] text-white text-[10px] font-poppins tracking-widest uppercase">
-                        <th className="p-3 text-left">Size (PK/EU)</th>
+                        <th className="p-3 text-left">Size (IND/EU)</th>
                         <th className="p-3 text-left">US Equivalent</th>
                         <th className="p-3 text-left">Foot Length (mm)</th>
                         <th className="p-3 text-left">Status</th>
@@ -1480,7 +1480,7 @@ export default function ProductDetailPage({
             {[
               {
                 q: "What is the nationwide delivery timeline for my order?",
-                a: "Nationwide shipping across India takes 2-3 working days. All packages are dispatched via premium courier services (TCS / Leopard) in secured INAM signature boxes.",
+                a: "Nationwide shipping across India takes 2-3 working days. All packages are dispatched via premium courier services (BlueDart / Delhivery / DTDC) in secured INAM signature boxes.",
               },
               {
                 q: "What is your return and exchange policy?",

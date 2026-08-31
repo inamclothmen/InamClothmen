@@ -455,7 +455,7 @@ export default function Footer({ onSelectCategory }) {
           <div className="flex gap-4 items-center">
             <span>COD AVAILABLE</span>
             <span>•</span>
-            <span>TCS SECURED</span>
+            <span>EXPRESS SECURED</span>
             <span>•</span>
             <span>100% COTTON COMPLIANT</span>
           </div>

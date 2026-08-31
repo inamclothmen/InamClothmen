@@ -34,7 +34,7 @@ export function generateProductSchema(product) {
     offers: {
       "@type": "Offer",
       url: window.location.href,
-      priceCurrency: "PKR",
+      priceCurrency: "INR",
       price: product.price,
       availability: "https://schema.org/InStock",
       priceValidUntil: "2030-12-31",

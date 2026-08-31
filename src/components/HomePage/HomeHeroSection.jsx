@@ -30,13 +30,13 @@ const baseBanners = [
     fallbackImage: "https://cdn.shopify.com/s/files/1/0982/9436/6578/files/New_Arrivals_result_b9698a8c-d6ab-459f-9c97-0d79f1c1a6e2.webp?v=1781523750"
   },
   {
-    id: "all_season_fabrics",
-    tagline: "FINE COTTONS, WASH & WEAR AND TRADITIONAL FABRICS",
-    main: "ALL SEASON FABRICS",
+    id: "col_jj_caps",
+    tagline: "HERITAGE HEADWEAR & EMBROIDERED KOOFIS",
+    main: "JJ CAPS",
     sub: "COLLECTION",
-    cta: "View Collection",
-    categoryId: "all-season-fabrics",
-    fallbackImage: "https://cdn.shopify.com/s/files/1/0982/9436/6578/collections/All_Seasons_Fabrics_result.webp?v=1784108866"
+    cta: "Explore JJ Caps",
+    categoryId: "koofi-caps",
+    fallbackImage: "https://cdn.shopify.com/s/files/1/0982/9436/6578/collections/ChatGPT_Image_Aug_19_2026_02_56_48_PM.png?v=1787131764"
   },
   {
     id: "ihrams",
@@ -132,7 +132,7 @@ export default function HomeHeroSection({ onSelectCategory }) {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[280px] sm:h-[380px] md:h-[520px] lg:h-[650px] xl:h-[760px] overflow-hidden isolation-isolate bg-[#111] select-none group"
+      className="relative w-full h-[260px] sm:h-[280px] md:h-[320px] lg:h-[500px] xl:h-[600px] overflow-hidden isolation-isolate bg-[#111] select-none group"
       id="home-hero-stacked-banners"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -183,9 +183,9 @@ export default function HomeHeroSection({ onSelectCategory }) {
                 variants={textVariants}
                 initial="hidden"
                 animate="show"
-                className="flex justify-between items-center w-full mt-5"
+                className="flex justify-between items-center w-full mt-4 md:mt-5"
               >
-                <span className="hero-tagline hero-title-part text-[10px] uppercase font-poppins tracking-[0.25em] text-[#C5A880] font-bold bg-[#1C1B19]/35 backdrop-blur-xs px-3.5 py-1 rounded-sm">
+                <span className="hero-tagline hero-title-part text-[9px] sm:text-[10px] uppercase font-poppins tracking-[0.25em] text-[#C5A880] font-bold bg-[#1C1B19]/35 backdrop-blur-xs px-3 py-1 rounded-sm">
                   {banners[bannerIndex].tagline}
                 </span>
               </motion.div>
@@ -200,7 +200,7 @@ export default function HomeHeroSection({ onSelectCategory }) {
                     variants={textVariants}
                     initial="hidden"
                     animate="show"
-                    className="hero-title-part font-poppins italic text-[38px] sm:text-5xl md:text-6xl lg:text-7xl xl:text-[110px] text-[#C0A175] opacity-95 drop-shadow-2xl tracking-widest leading-none"
+                    className="hero-title-part font-poppins italic text-[32px] sm:text-4xl md:text-5xl lg:text-6xl xl:text-[90px] text-[#C0A175] opacity-95 drop-shadow-2xl tracking-widest leading-none"
                   >
                     {banners[bannerIndex].main}
                   </motion.div>
@@ -212,7 +212,7 @@ export default function HomeHeroSection({ onSelectCategory }) {
                   variants={textVariants}
                   initial="hidden"
                   animate="show"
-                  className="hero-title-part font-poppins text-[15px] sm:text-lg md:text-2xl lg:text-3xl text-[#2B2B2B] uppercase tracking-[0.35em] font-semibold mt-1 md:mt-3"
+                  className="hero-title-part font-poppins text-[13px] sm:text-base md:text-xl lg:text-2xl text-[#2B2B2B] uppercase tracking-[0.35em] font-semibold mt-1 md:mt-2"
                 >
                   {banners[bannerIndex].sub}
                 </motion.div>
@@ -225,13 +225,13 @@ export default function HomeHeroSection({ onSelectCategory }) {
               variants={textVariants}
               initial="hidden"
               animate="show"
-              className="absolute left-4 sm:left-8 md:left-12 lg:left-16 bottom-3 sm:bottom-8 md:bottom-12 lg:bottom-16 pointer-events-auto"
+              className="absolute left-4 sm:left-8 md:left-12 lg:left-16 bottom-3 sm:bottom-6 md:bottom-8 lg:bottom-10 pointer-events-auto"
             >
               <button
                 onClick={() =>
                   onSelectCategory(banners[bannerIndex].categoryId)
                 }
-                className="hero-button group flex items-center gap-2 px-4 py-2 md:px-8 md:py-3.5 bg-black text-white hover:bg-[#c0a175] hover:text-black rounded-full text-[10px] sm:text-xs md:text-sm font-semibold uppercase tracking-[0.2em] transition-all duration-300 shadow-xl hover:scale-105 cursor-pointer"
+                className="hero-button group flex items-center gap-2 px-4 py-2 md:px-7 md:py-3 bg-black text-white hover:bg-[#c0a175] hover:text-black rounded-full text-[10px] sm:text-xs md:text-sm font-semibold uppercase tracking-[0.2em] transition-all duration-300 shadow-xl hover:scale-105 cursor-pointer"
               >
                 <span>{banners[bannerIndex].cta}</span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />

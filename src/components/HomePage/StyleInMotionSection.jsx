@@ -205,13 +205,6 @@ export default function StyleInMotionSection() {
       {/* Section Header */}
       <div className="relative z-10 mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 mb-8 sm:mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          {/* Luxury Badge */}
-          <div className="inline-flex items-center mb-3 px-3.5 py-1 rounded-full bg-amber-500/5 border border-amber-500/20">
-            <span className="font-poppins text-[9.5px] sm:text-[11px] font-semibold uppercase tracking-[0.25em] text-[#A68A60]">
-              Dynamic Elegance
-            </span>
-          </div>
-
           <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-[#1C1B19]">
             Style In <span className="font-normal text-[#9C8258]">Motion</span>
           </h2>

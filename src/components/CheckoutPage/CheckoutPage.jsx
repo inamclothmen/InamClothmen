@@ -582,7 +582,7 @@ export default function CheckoutPage() {
             <div className="flex justify-between items-center mt-6 mb-8">
               <span className="text-base font-semibold text-[#1C1B19] uppercase tracking-wider">Total</span>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] text-stone-400 font-medium">PKR</span>
+                <span className="text-[10px] text-stone-400 font-medium">INR</span>
                 <span className="text-xl sm:text-2xl font-bold text-[#1C1B19]">Rs. {total.toLocaleString()}</span>
               </div>
             </div>

@@ -9,7 +9,7 @@ export default function StoreFinder() {
   const [directionPhone, setDirectionPhone] = useState("");
   const [successSent, setSuccessSent] = useState(false);
 
-  const cities = ["all", "Karachi", "Lahore", "Islamabad", "Multan"];
+  const cities = ["all", "Delhi"];
 
   const filteredStores = STORE_LOCATIONS.filter((store) => {
     return selectedCity === "all" || store.city.toLowerCase() === selectedCity.toLowerCase();

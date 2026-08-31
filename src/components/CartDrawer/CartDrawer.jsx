@@ -32,13 +32,13 @@ export default function CartDrawer({
   // Delivery Courier Address parameters
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
-  const [city, setCity] = useState("Karachi");
+  const [city, setCity] = useState("Delhi");
   const [phone, setPhone] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cod");
 
   const [errorText, setErrorText] = useState("");
   const [generatedInvoice, setGeneratedInvoice] = useState("");
-  const [generatedTCS, setGeneratedTCS] = useState("");
+  const [generatedTracking, setGeneratedTracking] = useState("");
 
   // Managed gracefully inside Framer Motion AnimatePresence below
 
@@ -64,16 +64,17 @@ export default function CartDrawer({
       setErrorText("Please fill in all courier parameters.");
       return;
     }
-    if (!phone.startsWith("03") || phone.length < 11) {
-      setErrorText("Kindly specify a valid PAK mobile phone number starting with '03' (11 digits).");
+    const cleanPhone = phone.replace(/\D/g, "");
+    if (cleanPhone.length < 10) {
+      setErrorText("Kindly specify a valid 10-digit Indian mobile phone number.");
       return;
     }
 
     // Success generation codes
-    const invoiceNum = `NK-${Math.floor(100000 + Math.random() * 900000)}`;
-    const tcsNum = `TCS-${Math.floor(1000000 + Math.random() * 9000000)}`;
+    const invoiceNum = `INAM-${Math.floor(100000 + Math.random() * 900000)}`;
+    const trackNum = `EXP-${Math.floor(1000000 + Math.random() * 9000000)}`;
     setGeneratedInvoice(invoiceNum);
-    setGeneratedTCS(tcsNum);
+    setGeneratedTracking(trackNum);
     setErrorText("");
     setCheckoutStep("success");
   };
@@ -185,7 +186,7 @@ export default function CartDrawer({
             <p className="text-[10px] text-[#8A847A] font-sans mt-1.5 flex items-center gap-1.5">
               <Truck className="w-3.5 h-3.5 text-[#C5A880]" />
               {shippingPercentage === 100
-                ? "Your order qualifies for FREE TCS express shipment across India!"
+                ? "Your order qualifies for FREE express shipment across India!"
                 : "Add Rs. 5,000 or above to bypass standard Rs. 250 shipping fees."}
             </p>
           </div>
@@ -325,7 +326,7 @@ export default function CartDrawer({
           {checkoutStep === "form" && (
             <form onSubmit={handleCheckoutSubmit} className="flex flex-col gap-4 text-left animate-fadeIn">
               <p className="text-xs text-stone-600 leading-relaxed font-sans font-light mb-1">
-                Please complete the authentic shipping parameters below to unlock the secure courier track. We'll dispatch your fabric length with secure TCS Express across India.
+                Please complete the shipping details below. We will dispatch your order with express courier delivery across India.
               </p>
 
               <div className="flex flex-col font-poppins">
@@ -335,7 +336,7 @@ export default function CartDrawer({
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Salim Raja"
+                  placeholder="e.g. Mohd. Aamir"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="w-full bg-[#FAF9F6] border border-[#DDD2BE] rounded-xl px-4 py-2.5 text-sm font-sans focus:outline-none focus:border-[#C5A880]"
@@ -344,27 +345,27 @@ export default function CartDrawer({
 
               <div className="flex flex-col font-poppins">
                 <label className="text-[9px] font-poppins font-bold text-[#1C1B19] tracking-wider mb-1 uppercase">
-                  PAK SHIP PHONE * (COURIER MUST VERIFY VIA CALL)
+                  PHONE NUMBER * (COURIER MUST VERIFY VIA CALL/SMS)
                 </label>
                 <div className="relative">
                   <Phone className="w-4 h-4 text-[#8A847A] absolute left-3.5 top-3.5" />
                   <input
                     type="tel"
                     required
-                    placeholder="e.g. 03217654321"
+                    placeholder="e.g. 9812345678"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     className="w-full bg-[#FAF9F6] border border-[#DDD2BE] rounded-xl pl-11 pr-4 py-2.5 text-sm font-sans focus:outline-none focus:border-[#C5A880]"
                   />
                 </div>
                 <span className="text-[9px] font-poppins text-stone-400 mt-1">
-                  11 digits long, starting with 03 (e.g. 03XXXXXXXXX).
+                  10-digit Indian mobile number (e.g. 98XXXXXXXX).
                 </span>
               </div>
 
               <div className="flex flex-col font-poppins">
                 <label className="text-[9px] font-poppins font-bold text-[#1C1B19] tracking-wider mb-1 uppercase">
-                  SHIP METROPOLITAN CITY
+                  SHIP CITY / METRO REGION *
                 </label>
                 <div className="relative">
                   <MapPin className="w-4 h-4 text-[#8A847A] absolute left-3.5 top-3.5" />
@@ -373,26 +374,29 @@ export default function CartDrawer({
                     onChange={(e) => setCity(e.target.value)}
                     className="w-full bg-[#FAF9F6] border border-[#DDD2BE] rounded-xl pl-11 pr-4 py-2.5 text-sm font-sans focus:outline-none focus:border-[#C5A880] cursor-pointer"
                   >
-                    <option value="Karachi">Karachi (Flagship HQ)</option>
-                    <option value="Lahore">Lahore Outpost</option>
-                    <option value="Islamabad">Islamabad Pavilion</option>
-                    <option value="Multan">Multan Outpost</option>
-                    <option value="Peshawar">Peshawar Depot</option>
-                    <option value="Rawalpindi">Rawalpindi Hub</option>
-                    <option value="Faisalabad">Faisalabad</option>
-                    <option value="Quetta">Quetta</option>
+                    <option value="Delhi">Delhi (Flagship Store)</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Bengaluru">Bengaluru</option>
+                    <option value="Kolkata">Kolkata</option>
+                    <option value="Hyderabad">Hyderabad</option>
+                    <option value="Chennai">Chennai</option>
+                    <option value="Ahmedabad">Ahmedabad</option>
+                    <option value="Pune">Pune</option>
+                    <option value="Jaipur">Jaipur</option>
+                    <option value="Lucknow">Lucknow</option>
+                    <option value="Other">Other City (All India)</option>
                   </select>
                 </div>
               </div>
 
               <div className="flex flex-col font-poppins">
                 <label className="text-[9px] font-poppins font-bold text-[#1C1B19] tracking-wider mb-1 uppercase">
-                  STREET ADDRESS / SECTOR / HOUSE PARAMETERS *
+                  STREET ADDRESS / HOUSE NUMBER / LANDMARK *
                 </label>
                 <textarea
                   required
                   rows={2}
-                  placeholder="e.g. Bungalow 112, Lane 8, DHA Phase 6"
+                  placeholder="e.g. House No. 12, Main Road, Near Noorani Market"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   className="w-full bg-[#FAF9F6] border border-[#DDD2BE] rounded-xl px-4 py-2.5 text-sm font-sans focus:outline-none focus:border-[#C5A880]"
@@ -473,7 +477,7 @@ export default function CartDrawer({
               <div className="w-full bg-[#1C1B19] text-white p-5 rounded-2xl border border-[#C5A880] mt-6 text-left shadow-none font-poppins">
                 <div className="flex items-center justify-between border-b border-white/20 pb-2.5 mb-3">
                   <span className="text-[9px] font-poppins tracking-widest text-[#C5A880] uppercase">
-                    TCS EXPRESS WAY-BILL INVOICE
+                    EXPRESS COURIER WAY-BILL INVOICE
                   </span>
                   <span className="text-[10px] font-poppins text-emerald-400 font-semibold uppercase">
                     ✓ STATUS: DISPATCHED
@@ -484,7 +488,7 @@ export default function CartDrawer({
                   <p><strong>RECIPIENT NAME:</strong> {name}</p>
                   <p><strong>METRO REGION:</strong> {city}, India</p>
                   <p><strong>REQUISITED LUGGAGE:</strong> {cart.reduce((acc, item) => acc + item.quantity, 0)} Premium Suit(s)</p>
-                  <p><strong>TCS SECURE TRACKING:</strong> <span className="text-[#C5A880] font-poppins font-bold underline">{generatedTCS}</span></p>
+                  <p><strong>EXPRESS TRACKING:</strong> <span className="text-[#C5A880] font-poppins font-bold underline">{generatedTracking}</span></p>
                   <p><strong>TRANSACT AMOUNT:</strong> Rs. {grandTotal.toLocaleString()}</p>
                   <p><strong>METHODOLOGY:</strong> {paymentMethod === "cod" ? "Cash on Delivery (Verified COD)" : "Authorized Card Processing"}</p>
                 </div>
@@ -492,7 +496,7 @@ export default function CartDrawer({
                 <div className="mt-5 border-t border-white/10 pt-3.5">
                   <div className="flex items-center justify-between text-[9px] font-poppins text-[#C5A880]">
                     <span>SECURED (COD)</span>
-                    <span>TCS WAREHOUSE</span>
+                    <span>DISPATCH HUB</span>
                     <span className="text-stone-400">IN TRANSIT</span>
                   </div>
                   <div className="flex items-center gap-1.5 mt-2">
@@ -504,7 +508,7 @@ export default function CartDrawer({
               </div>
 
               <p className="text-xs text-stone-550 font-sans leading-relaxed mt-6 text-center max-w-sm font-light">
-                A verification call has been dispatched to {phone}. Your premium unstitched package will arrive at {address} within 48 to 72 hours.
+                A verification message has been dispatched to {phone}. Your premium package will arrive at {address} within 48 to 72 hours.
               </p>
 
               <button
@@ -535,7 +539,7 @@ export default function CartDrawer({
               )}
 
               <div className="flex justify-between">
-                <span>Nationwide TCS Express Shipping:</span>
+                <span>Nationwide Express Shipping:</span>
                 <span className="font-poppins font-semibold text-[#1C1B19]">
                   {shippingFee === 0 ? "FREE" : `Rs. ${shippingFee.toLocaleString()}`}
                 </span>
