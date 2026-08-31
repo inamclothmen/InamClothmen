@@ -84,6 +84,12 @@ export const transformShopifyProduct = (node) => {
     reviewsCount: 0,
     options: options,
     variants: variants,
+    availableForSale:
+      node.availableForSale !== undefined
+        ? node.availableForSale
+        : variants.length > 0
+        ? variants.some((v) => v.availableForSale !== false)
+        : true,
     collections: rawCollections,
     collectionTitle: primaryCollection?.title || null,
     collectionHandle: primaryCollection?.handle || null,

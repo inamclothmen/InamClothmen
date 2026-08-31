@@ -84,6 +84,7 @@ export const useAppHandlers = ({
       window.history.pushState(null, "", `/product/${handleStr}`);
     }
     setActiveProductHandle(prod);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleLoginSuccess = async (email, password) => {

@@ -28,6 +28,8 @@ export interface Product {
     blend?: string; // e.g. "100% Egyptian Cotton", "Synthetic micro-fiber blend"
   };
   variants?: any[];
+  availableForSale?: boolean;
+  isOutOfStock?: boolean;
 }
 
 export interface CartItem {

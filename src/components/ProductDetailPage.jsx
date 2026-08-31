@@ -1407,10 +1407,7 @@ export default function ProductDetailPage({
                         isWishlisted={isWishlisted}
                         selectedColor={p.colors?.[0]}
                         onProductClick={(clickedProduct) => {
-                          onSelectProduct({
-                            ...clickedProduct,
-                            _collectionHandle: collectionHandle,
-                          });
+                          handleNavigateProduct(clickedProduct);
                           window.scrollTo({ top: 0, behavior: "smooth" });
                         }}
                         onAddToCart={onAddToCart}

@@ -77,6 +77,31 @@ const ProductCard = memo(({
       )
     : 0;
 
+  const isOutOfStock = React.useMemo(() => {
+    if (product.availableForSale === false) return true;
+    if (product.inStock === false) return true;
+    if (product.available === false) return true;
+    if (product.isSoldOut === true) return true;
+    if (product.isOutOfStock === true) return true;
+    if (Array.isArray(product.tags) && (
+      product.tags.some(t => typeof t === 'string' && (
+        t.toLowerCase() === 'out of stock' ||
+        t.toLowerCase() === 'sold out' ||
+        t.toLowerCase() === 'out-of-stock' ||
+        t.toLowerCase() === 'sold-out' ||
+        t.toLowerCase() === 'outofstock' ||
+        t.toLowerCase() === 'soldout'
+      ))
+    )) {
+      return true;
+    }
+    if (Array.isArray(product.variants) && product.variants.length > 0) {
+      const anyAvailable = product.variants.some(v => v.availableForSale !== false);
+      if (!anyAvailable) return true;
+    }
+    return false;
+  }, [product]);
+
   const handleMouseMove = useCallback(
     (e) => {
       if (totalImages <= 1 || !containerRef.current) return;
@@ -222,22 +247,30 @@ const ProductCard = memo(({
           </div>
         )}
 
-        {/* Badges */}
-        <div className="absolute top-2.5 left-2.5 z-10 hidden md:flex flex-col gap-1.5 pointer-events-none">
-          {product.isBestSeller && (
-            <span className="bg-[#C5A880] text-white text-[7.5px] font-poppins tracking-[0.18em] px-2.5 py-[3px] rounded-full shadow-sm font-bold uppercase">
-              BEST SELLER
+        {/* Badges - Top Left */}
+        <div className="absolute top-2.5 left-2.5 z-10 flex flex-col gap-1.5 pointer-events-none">
+          {isOutOfStock ? (
+            <span className="bg-[#1C1B19]/90 text-white text-[7px] sm:text-[7.5px] md:text-[8px] font-poppins tracking-[0.16em] px-2 md:px-2.5 py-[2.5px] md:py-[3px] rounded-full shadow-md font-extrabold uppercase border border-white/20 backdrop-blur-xs">
+              OUT OF STOCK
             </span>
-          )}
-          {product.isNew && (
-            <span className="bg-[#1C1B19] text-white text-[7.5px] font-poppins tracking-[0.18em] px-2.5 py-[3px] rounded-full shadow-sm font-bold uppercase">
-              NEW ARRIVAL
-            </span>
-          )}
-          {discountRatio > 0 && (
-            <span className="bg-red-600 text-white text-[9px] font-poppins tracking-[0.15em] px-2.5 py-[3px] rounded-full shadow-sm font-bold uppercase">
-              {discountRatio}% OFF
-            </span>
+          ) : (
+            <>
+              {product.isBestSeller && (
+                <span className="hidden md:inline-block bg-[#C5A880] text-white text-[7.5px] font-poppins tracking-[0.18em] px-2.5 py-[3px] rounded-full shadow-sm font-bold uppercase">
+                  BEST SELLER
+                </span>
+              )}
+              {product.isNew && (
+                <span className="hidden md:inline-block bg-[#1C1B19] text-white text-[7.5px] font-poppins tracking-[0.18em] px-2.5 py-[3px] rounded-full shadow-sm font-bold uppercase">
+                  NEW ARRIVAL
+                </span>
+              )}
+              {discountRatio > 0 && (
+                <span className="hidden md:inline-block bg-red-600 text-white text-[9px] font-poppins tracking-[0.15em] px-2.5 py-[3px] rounded-full shadow-sm font-bold uppercase">
+                  {discountRatio}% OFF
+                </span>
+              )}
+            </>
           )}
         </div>
 
@@ -272,16 +305,24 @@ const ProductCard = memo(({
         </button>
 
         {/* Mobile Cart Icon - Bottom Right */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            if (onAddToCart) onAddToCart(product, 1, selectedColor);
-          }}
-          className="md:hidden absolute bottom-2.5 right-2.5 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-[#111111] text-white shadow-md cursor-pointer active:scale-95 transition-all"
-          aria-label="Add to cart"
-        >
-          <ShoppingCart className="w-4 h-4" />
-        </button>
+        {!isOutOfStock ? (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              if (onAddToCart) onAddToCart(product, 1, selectedColor);
+            }}
+            className="md:hidden absolute bottom-2.5 right-2.5 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-[#111111] text-white shadow-md cursor-pointer active:scale-95 transition-all"
+            aria-label="Add to cart"
+          >
+            <ShoppingCart className="w-4 h-4" />
+          </button>
+        ) : (
+          <div
+            className="md:hidden absolute bottom-2.5 right-2.5 z-10 px-2 py-1 rounded-full bg-stone-900/80 text-white text-[7.5px] font-bold uppercase tracking-wider shadow-sm pointer-events-none"
+          >
+            Sold Out
+          </div>
+        )}
       </div>
 
       {/* ── CONTENT ZONE ─────────────────────────────────────────────── */}
@@ -360,21 +401,31 @@ const ProductCard = memo(({
               </span>
             </div>
 
-            <motion.button
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.96 }}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (onAddToCart) onAddToCart(product, 1, selectedColor);
-              }}
-              className="group/btn btn-liquid btn-liquid-white py-1.5 px-3 bg-[#1C1B19] text-white rounded-md font-poppins text-[8.5px] font-extrabold tracking-[0.15em] flex items-center justify-center gap-1.5 cursor-pointer shadow-sm hover:shadow-md outline-none shrink-0 uppercase transition-all duration-300"
-              title="Add to cart"
-            >
-              <ShoppingCart className="w-3.5 h-3.5 relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]" />
-              <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]">
-                ADD TO CART
-              </span>
-            </motion.button>
+            {isOutOfStock ? (
+              <button
+                disabled
+                className="py-1.5 px-3 bg-stone-100 border border-stone-200 text-stone-400 rounded-md font-poppins text-[8.5px] font-bold tracking-[0.15em] flex items-center justify-center gap-1.5 cursor-not-allowed outline-none shrink-0 uppercase pointer-events-none"
+                title="Product is currently out of stock"
+              >
+                <span>OUT OF STOCK</span>
+              </button>
+            ) : (
+              <motion.button
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (onAddToCart) onAddToCart(product, 1, selectedColor);
+                }}
+                className="group/btn btn-liquid btn-liquid-white py-1.5 px-3 bg-[#1C1B19] text-white rounded-md font-poppins text-[8.5px] font-extrabold tracking-[0.15em] flex items-center justify-center gap-1.5 cursor-pointer shadow-sm hover:shadow-md outline-none shrink-0 uppercase transition-all duration-300"
+                title="Add to cart"
+              >
+                <ShoppingCart className="w-3.5 h-3.5 relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]" />
+                <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]">
+                  ADD TO CART
+                </span>
+              </motion.button>
+            )}
           </div>
         </div>
       </div>
