@@ -1,5 +1,6 @@
 import { createCart, addToCart as apiAddToCart, getShopPrimaryDomain } from "../services/cart";
 import { triggerGokwikCheckout } from "../services/gokwik";
+import { trackAddToCart, trackBeginCheckout } from "../services/analytics";
 
 export const useAppHandlers = ({
   setActiveProductHandle,
@@ -40,6 +41,7 @@ export const useAppHandlers = ({
   const handleAddToCartWrapper = async (product, quantity, color) => {
     try {
       await addToCart(product, quantity, color);
+      trackAddToCart(product, quantity, color);
       triggerToast(`✓ Added ${quantity} unstitched ${product.name} suit (${color?.name || 'Default'}) to your cart!`);
       handleSelectCategory("cart");
     } catch(err) {
@@ -183,6 +185,13 @@ export const useAppHandlers = ({
       sessionStorage.setItem("inam_buy_now_item", JSON.stringify(buyNowPayload));
       localStorage.setItem("inam_checkout_source", "buy_now");
       localStorage.setItem("inam_buy_now_item", JSON.stringify(buyNowPayload));
+
+      // GA4 Tracking for Buy Now
+      trackAddToCart(product, validQty, color, size);
+      trackBeginCheckout(
+        [{ product, quantity: validQty }],
+        (product.price || 0) * validQty
+      );
 
       // Attempt GoKwik Instant 1-Click Checkout
       try {

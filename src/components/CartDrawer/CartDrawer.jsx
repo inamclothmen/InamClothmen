@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { X, ShoppingBag, Plus, Minus, Trash2, ArrowRight, Truck, CheckCircle, MapPin, Phone, CreditCard } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { trackBeginCheckout } from "../../services/analytics";
 
 export default function CartDrawer({
   isOpen,
@@ -20,6 +21,7 @@ export default function CartDrawer({
   const [promoApplied, setPromoApplied] = useState(false);
 
   const handleProceedToCheckout = () => {
+    trackBeginCheckout(cart, grandTotal, promoApplied ? "HERITAGE10" : null);
     localStorage.setItem("inam_checkout_source", "cart");
     sessionStorage.setItem("inam_checkout_source", "cart");
     localStorage.removeItem("inam_buy_now_item");

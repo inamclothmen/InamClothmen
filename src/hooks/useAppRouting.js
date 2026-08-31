@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { injectJSONLD, generateOrganizationSchema } from "../seo/structuredData";
+import { trackPageView } from "../services/analytics";
 
 export const useAppRouting = () => {
   const [selectedCategory, setSelectedCategory] = useState(() => {
@@ -74,6 +75,11 @@ export const useAppRouting = () => {
       window.removeEventListener("popstate", handleLocationChange);
     };
   }, []);
+
+  // GA4 SPA Page View Tracking
+  useEffect(() => {
+    trackPageView(window.location.pathname + window.location.search, document.title);
+  }, [selectedCategory, activeProductHandle]);
 
   return {
     selectedCategory,

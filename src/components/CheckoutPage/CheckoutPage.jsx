@@ -4,6 +4,7 @@ import { useCustomer } from "../../hooks/useCustomer";
 import { useCart } from "../../hooks/useCart";
 import { createCart, getShopPrimaryDomain } from "../../services/cart";
 import { triggerGokwikCheckout } from "../../services/gokwik";
+import { trackBeginCheckout } from "../../services/analytics";
 
 export default function CheckoutPage() {
   const { customer } = useCustomer();
@@ -76,6 +77,12 @@ export default function CheckoutPage() {
   const subtotal = items.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
   const shippingCost = shippingMethod === "express" ? 500 : 0;
   const total = subtotal + shippingCost;
+
+  useEffect(() => {
+    if (items && items.length > 0 && total > 0) {
+      trackBeginCheckout(items, total);
+    }
+  }, [items.length, total]);
 
   const handleGokwikDirectCheckout = async () => {
     try {

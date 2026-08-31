@@ -12,6 +12,7 @@ import SEO from "./SEO";
 import { useCollectionImagesStore } from "../store/useCollectionImagesStore";
 import { useNavigationStore } from "../store/useNavigationStore";
 import { CatalogSkeleton } from "./Skeletons";
+import { trackViewItemList } from "../services/analytics";
 
 interface CatalogProps {
   onProductClick: (product: Product) => void;
@@ -237,6 +238,12 @@ export default function Catalog({
   };
 
   const { tree } = useNavigationStore();
+
+  React.useEffect(() => {
+    if (collection && collection.products && collection.products.length > 0) {
+      trackViewItemList(collection.title || selectedCategory, collection.products);
+    }
+  }, [collection, selectedCategory]);
 
   if (loading) {
     return <CatalogSkeleton />;

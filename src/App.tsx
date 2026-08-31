@@ -50,11 +50,13 @@ import { useAppHandlers } from "./utils/appHandlers";
 import { useCollectionImagesStore } from "./store/useCollectionImagesStore";
 import { getCollectionImages } from "./services/collections";
 import { initGokwik } from "./services/gokwik";
+import { initGA } from "./services/analytics";
 
 export default function App() {
   const { collections, setCollections } = useCollectionImagesStore();
 
   useEffect(() => {
+    initGA();
     initGokwik();
   }, []);
 

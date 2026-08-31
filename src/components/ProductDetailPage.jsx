@@ -29,6 +29,7 @@ import ProductCard from "./Cards/ProductCard";
 import { useProducts } from "../hooks/useProducts";
 import { getCollectionByHandle } from "../services/collections";
 import SEO from "./SEO";
+import { trackViewItem } from "../services/analytics";
 
 // ─── ProductLightbox (Fullscreen Modal matching exact luxury specs) ───────────
 const ProductLightbox = ({ images, initialIndex = 0, productName, onClose }) => {
@@ -360,6 +361,13 @@ export default function ProductDetailPage({
   const displayPrice = currentVariant?.price ?? product.price;
   const displayOriginalPrice = currentVariant?.originalPrice ?? product.originalPrice;
   const isAvailable = currentVariant?.availableForSale ?? true;
+
+  // GA4 Product View Tracking
+  useEffect(() => {
+    if (product) {
+      trackViewItem(product, currentVariant);
+    }
+  }, [product?.id, currentVariant?.id]);
 
   // Determine if product is strictly from Stitched Collection (Kurta Pajama, Kurta Shalwar, Waistcoat) or JJ Caps
   const isStitchedOrCap = React.useMemo(() => {

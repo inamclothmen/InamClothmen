@@ -18,6 +18,7 @@ import { triggerGokwikCheckout } from "../../services/gokwik";
 import ContactForm from "../ContactForm";
 import BusinessInfoCard from "../BusinessInfoCard";
 import SEO from "../SEO";
+import { trackBeginCheckout } from "../../services/analytics";
 
 export default function CartPage({
   cart = [],
@@ -121,6 +122,9 @@ export default function CartPage({
   };
 
   const handleProceedToCheckout = () => {
+    // GA4 Tracking
+    trackBeginCheckout(cart, finalTotalPayable, activeCodeName);
+
     // Attempt GoKwik Fast Checkout
     const effectiveCartId =
       cartId ||
