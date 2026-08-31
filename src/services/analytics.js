@@ -1,5 +1,5 @@
 ﻿/**
- * Google Analytics 4 (GA4) Integration
+ * Google Analytics 4 (GA4) Integration & Ecommerce Tracking
  * Measurement ID: G-Y6F9CYTWQ1
  */
 
@@ -8,6 +8,16 @@ export const GA_MEASUREMENT_ID =
 
 let isInitialized = false;
 let lastTrackedPath = "";
+
+// Helper to check debug mode
+const isDebugEnabled = () => {
+  if (typeof window === "undefined") return false;
+  return (
+    import.meta.env.DEV ||
+    window.location.search.includes("debug_ga=true") ||
+    localStorage.getItem("debug_ga") === "true"
+  );
+};
 
 /**
  * Initialize Google Analytics 4
@@ -31,6 +41,7 @@ export function initGA() {
     window.gtag("config", GA_MEASUREMENT_ID, {
       send_page_view: false,
       cookie_flags: "SameSite=None;Secure",
+      debug_mode: isDebugEnabled(),
     });
 
     // 2. Inject gtag script if not already present in DOM
@@ -82,7 +93,8 @@ export function trackViewItemList(categoryName, items = []) {
     const formattedItems = (items || []).slice(0, 30).map((item, index) => ({
       item_id: String(item.id || item.handle || index),
       item_name: item.name || item.title || "Product",
-      item_category: item.category || categoryName || "Uncategorized",
+      item_brand: "Inam Cloth Men",
+      item_category: item.category || categoryName || "Menswear",
       price: parseFloat(item.price) || 0,
       index: index + 1,
     }));
@@ -118,6 +130,7 @@ export function trackViewItem(product, selectedVariant = null) {
         {
           item_id: String(product.id || product.handle),
           item_name: product.name || product.title || "Product",
+          item_brand: "Inam Cloth Men",
           item_category: product.category || "Menswear",
           item_variant: variantName,
           price: price,
@@ -155,6 +168,7 @@ export function trackAddToCart(
         {
           item_id: String(product.id || product.handle),
           item_name: product.name || product.title || "Product",
+          item_brand: "Inam Cloth Men",
           item_category: product.category || "Menswear",
           item_variant: itemVariant,
           price: price,
@@ -178,10 +192,19 @@ export function trackBeginCheckout(items = [], totalValue = 0, coupon = null) {
       const prod = item.product || item;
       const price = parseFloat(prod.price) || 0;
       const qty = parseInt(item.quantity, 10) || 1;
+      const variantParts = [
+        item.selectedColor?.name,
+        item.selectedSize || item.size,
+      ].filter(Boolean);
+      const itemVariant =
+        variantParts.length > 0 ? variantParts.join(" / ") : undefined;
+
       return {
         item_id: String(prod.id || prod.handle || index),
         item_name: prod.name || prod.title || "Product",
+        item_brand: "Inam Cloth Men",
         item_category: prod.category || "Menswear",
+        item_variant: itemVariant,
         price: price,
         quantity: qty,
       };
@@ -199,6 +222,62 @@ export function trackBeginCheckout(items = [], totalValue = 0, coupon = null) {
     });
   } catch (err) {
     console.warn("[Analytics] trackBeginCheckout error:", err);
+  }
+}
+
+/**
+ * Track Purchase (purchase)
+ */
+export function trackPurchase({
+  transactionId,
+  items = [],
+  value = 0,
+  tax = 0,
+  shipping = 0,
+  coupon = null,
+}) {
+  if (typeof window === "undefined" || !window.gtag) return;
+
+  try {
+    const formattedItems = (items || []).map((item, index) => {
+      const prod = item.product || item;
+      const price = parseFloat(prod.price) || 0;
+      const qty = parseInt(item.quantity, 10) || 1;
+      const variantParts = [
+        item.selectedColor?.name,
+        item.selectedSize || item.size,
+      ].filter(Boolean);
+      const itemVariant =
+        variantParts.length > 0 ? variantParts.join(" / ") : undefined;
+
+      return {
+        item_id: String(prod.id || prod.handle || index),
+        item_name: prod.name || prod.title || "Product",
+        item_brand: "Inam Cloth Men",
+        item_category: prod.category || "Menswear",
+        item_variant: itemVariant,
+        price: price,
+        quantity: qty,
+      };
+    });
+
+    const finalVal =
+      parseFloat(value) ||
+      formattedItems.reduce((sum, it) => sum + it.price * it.quantity, 0);
+
+    const payload = {
+      transaction_id: String(transactionId || `INAM-${Date.now()}`),
+      currency: "INR",
+      value: finalVal,
+      tax: parseFloat(tax) || 0,
+      shipping: parseFloat(shipping) || 0,
+      coupon: coupon || undefined,
+      items: formattedItems,
+    };
+
+    window.gtag("event", "purchase", payload);
+  } catch (err) {
+    console.warn("[Analytics] trackPurchase error:", err);
   }
 }
 

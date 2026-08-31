@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { X, ShoppingBag, Plus, Minus, Trash2, ArrowRight, Truck, CheckCircle, MapPin, Phone, CreditCard } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { trackBeginCheckout } from "../../services/analytics";
+import { trackBeginCheckout, trackPurchase } from "../../services/analytics";
 
 export default function CartDrawer({
   isOpen,
@@ -77,6 +77,16 @@ export default function CartDrawer({
     const trackNum = `EXP-${Math.floor(1000000 + Math.random() * 9000000)}`;
     setGeneratedInvoice(invoiceNum);
     setGeneratedTracking(trackNum);
+
+    // GA4 Purchase Tracking
+    trackPurchase({
+      transactionId: invoiceNum,
+      items: cart,
+      value: grandTotal,
+      shipping: shippingFee,
+      coupon: promoApplied ? promoCode : undefined,
+    });
+
     setErrorText("");
     setCheckoutStep("success");
   };

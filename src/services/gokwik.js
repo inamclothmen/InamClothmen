@@ -4,6 +4,8 @@
  * Shopify Numeric Store ID: 98294366578
  */
 
+import { trackPurchase } from "./analytics";
+
 export const GOKWIK_CONFIG = {
   mid: "1983dibvcu8t",
   environment: "production",
@@ -24,7 +26,7 @@ export const initGokwik = () => {
     ...(window.merchantInfo || {})
   };
 
-  // Attach Health Service / Shopify Fallback listener if not already attached
+  // Attach Health Service / Shopify Fallback / Order Completion listener if not already attached
   if (!window.__gokwikListenerAttached) {
     window.addEventListener("message", (event) => {
       // GoKwik sends shopifyRedirect if payment method unavailable or on fallback
@@ -32,6 +34,21 @@ export const initGokwik = () => {
         if (event.data.url) {
           window.location.href = event.data.url;
         }
+      }
+
+      // GoKwik Order Placed Event
+      if (
+        event.data?.type === "gokwik_order_placed" ||
+        event.data?.type === "order_placed" ||
+        event.data?.type === "order_completed"
+      ) {
+        const orderData = event.data?.data || event.data?.payload || {};
+        trackPurchase({
+          transactionId: orderData.order_id || orderData.id || `GK-${Date.now()}`,
+          value: parseFloat(orderData.total_price || orderData.amount || 0),
+          items: orderData.line_items || [],
+          shipping: parseFloat(orderData.shipping_fee || 0),
+        });
       }
     });
     window.__gokwikListenerAttached = true;

@@ -4,7 +4,7 @@ import { useCustomer } from "../../hooks/useCustomer";
 import { useCart } from "../../hooks/useCart";
 import { createCart, getShopPrimaryDomain } from "../../services/cart";
 import { triggerGokwikCheckout } from "../../services/gokwik";
-import { trackBeginCheckout } from "../../services/analytics";
+import { trackBeginCheckout, trackPurchase } from "../../services/analytics";
 
 export default function CheckoutPage() {
   const { customer } = useCustomer();
@@ -147,6 +147,13 @@ export default function CheckoutPage() {
 
       // 2. Standard / Simulation fallback
       setTimeout(() => {
+        const orderId = `INAM-${Math.floor(100000 + Math.random() * 900000)}`;
+        trackPurchase({
+          transactionId: orderId,
+          items: items,
+          value: total,
+          shipping: shippingCost,
+        });
         setLoading(false);
         setShowSuccessModal(true);
       }, 1200);
