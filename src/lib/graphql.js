@@ -12,6 +12,29 @@ export const PRODUCT_FRAGMENT = `
     metafield_fabric: metafield(namespace: "custom", key: "fabric") {
       value
     }
+    categoryColor: metafield(namespace: "shopify", key: "color-pattern") {
+      value
+      references(first: 5) {
+        nodes {
+          ... on Metaobject {
+            id
+            type
+            handle
+            fields {
+              key
+              value
+              reference {
+                ... on MediaImage {
+                  image {
+                    url
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
     priceRange {
       minVariantPrice {
         amount
@@ -68,8 +91,20 @@ export const PRODUCT_FRAGMENT = `
       }
     }
     options {
+      id
       name
       values
+      optionValues {
+        name
+        swatch {
+          color
+          image {
+            previewImage {
+              url
+            }
+          }
+        }
+      }
     }
     collections(first: 5) {
       edges {

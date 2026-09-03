@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Search,
   ShoppingCart,
@@ -516,45 +516,25 @@ const Navbar = React.memo(function Navbar({
   const { products } = useProducts();
   const { isAdmin, signOut } = useSupabaseAuth();
 
-  const { tree, fetchNavigation } = useNavigationStore();
+  const { navItems, fetchNavigation } = useNavigationStore();
 
   useEffect(() => {
     fetchNavigation();
   }, [fetchNavigation]);
 
   const dynamicNavStructure = React.useMemo(() => {
-    // 1. Construct base array from Shopify Tree or fallback
+    // 1. Always start with Home
     const baseNav = [
       { label: "Home", id: "all", hasChildren: false },
     ];
 
-    if (tree) {
-      // Create duplicate of Unstitched for Shop By Collection to reuse identical structure
-      const shopByCollection = {
-        ...tree.unstitched,
-        label: "Shop By Collection",
-        id: "shop_by_collection"
-      };
-
-      const topNavBefore = tree.topNav.filter(item => item.order <= 3);
-      const topNavAfter = tree.topNav.filter(item => item.order > 3);
-
-      baseNav.push(
-        shopByCollection,
-        ...topNavBefore,
-        tree.unstitched,
-        tree.stitched,
-        ...topNavAfter
-      );
+    if (navItems && navItems.length > 0) {
+      // Push all dynamic items from Shopify (Shop By Collection + parents + top-nav)
+      baseNav.push(...navItems);
     } else {
-      // Fallback while loading or error
+      // Minimal skeleton fallback while loading
       baseNav.push(
-        { label: "Shop By Collection", id: "shop_by_collection", hasChildren: true, isMegaMenu: true, columns: [] },
-        { label: "White Collection", id: "white-collection", hasChildren: false },
-        { label: "New Arrivals", id: "new-arrivals", hasChildren: false },
-        { label: "Sale / Discount", id: "sale-discount", hasChildren: false },
-        { label: "Unstitched", id: "unstitched", hasChildren: true, isMegaMenu: true, columns: [] },
-        { label: "Stitched", id: "stitched", hasChildren: true, columns: [] }
+        { label: "Shop By Collection", id: "shop_by_collection", hasChildren: true, isMegaMenu: true, isShopByCollection: true, columns: [] },
       );
     }
     
@@ -592,7 +572,7 @@ const Navbar = React.memo(function Navbar({
     }
     
     return finalNav;
-  }, [isAdmin, selectedCategory, tree]);
+  }, [isAdmin, selectedCategory, navItems]);
 
   // Local static search suggestion logic
   const searchResults = React.useMemo(() => {
@@ -615,13 +595,75 @@ const Navbar = React.memo(function Navbar({
   const [isSideDrawerOpen, setIsSideDrawerOpen] = useState(false);
   const [isBottomSheetOpen, setIsBottomSheetOpen] = useState(false);
   const [activeMobileSubMenu, setActiveMobileSubMenu] = useState(null);
-  const [unstitchedExpanded, setUnstitchedExpanded] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [megaMenuPosition, setMegaMenuPosition] = useState({ left: '50%' });
 
   const [hoveredId, setHoveredId] = useState(null);
   const [dropdownOpenId, setDropdownOpenId] = useState(null);
   const [showSearchInput, setShowSearchInput] = useState(false);
+  const closeTimeoutRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
+    };
+  }, []);
+
+  const handleItemMouseEnter = (item, e) => {
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+    setHoveredId(item.id);
+    if (item.hasChildren) {
+      setDropdownOpenId(item.id);
+      if (item.isMegaMenu && !item.isShopByCollection) {
+        const target = e?.currentTarget;
+        const navEl = target?.closest("nav") || (typeof document !== "undefined" ? document.querySelector("#inam-navbar nav") : null);
+        if (target && navEl) {
+          const rect = target.getBoundingClientRect();
+          const navRect = navEl.getBoundingClientRect();
+          const rawCenter = rect.left - navRect.left + rect.width / 2;
+          const menuHalfWidth = 390;
+          const clampedCenter = Math.max(
+            menuHalfWidth,
+            Math.min(navRect.width - menuHalfWidth, rawCenter)
+          );
+          setMegaMenuPosition({ left: clampedCenter });
+        }
+      }
+    } else {
+      setDropdownOpenId(null);
+    }
+  };
+
+  const handleItemMouseLeave = () => {
+    setHoveredId(null);
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
+    }
+    closeTimeoutRef.current = setTimeout(() => {
+      setDropdownOpenId(null);
+    }, 140);
+  };
+
+  const handleDropdownMouseEnter = (itemId) => {
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+    setDropdownOpenId(itemId);
+  };
+
+  const handleDropdownMouseLeave = () => {
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
+    }
+    closeTimeoutRef.current = setTimeout(() => {
+      setDropdownOpenId(null);
+      setHoveredId(null);
+    }, 140);
+  };
 
   // Window size listener to auto-close responsiveness-based drawers/menus
   useEffect(() => {
@@ -840,33 +882,18 @@ const Navbar = React.memo(function Navbar({
           </div>
           <div className="hidden lg:flex items-center justify-end gap-3 w-1/4">
             {isUserLoggedIn ? (
-              <>
-                <MagneticIcon
-                  onClick={onOpenProfile}
-                  ariaLabel={`Account (${customer?.firstName || "Client"})`}
-                  badge={
-                    <span
-                      className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[#C5A880] rounded-full ring-2 ring-white"
-                      title="Authenticated Session"
-                    />
-                  }
-                >
-                  <User className="w-[21px] h-[21px] stroke-[1.5] text-[#C5A880]" />
-                </MagneticIcon>
-                <MagneticIcon
-                  onClick={onOpenWishlist}
-                  ariaLabel="Wishlist"
-                  badge={
-                    wishlistCount > 0 && (
-                      <span className="absolute -top-1 -right-1 font-sans text-[11px] font-bold text-stone-900 bg-white shadow-sm border border-stone-100 rounded-full w-4.5 h-4.5 flex items-center justify-center">
-                        {wishlistCount}
-                      </span>
-                    )
-                  }
-                >
-                  <Heart className="w-[21px] h-[21px] stroke-[1.5]" />
-                </MagneticIcon>
-              </>
+              <MagneticIcon
+                onClick={onOpenProfile}
+                ariaLabel={`Account (${customer?.firstName || "Client"})`}
+                badge={
+                  <span
+                    className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[#C5A880] rounded-full ring-2 ring-white"
+                    title="Authenticated Session"
+                  />
+                }
+              >
+                <User className="w-[21px] h-[21px] stroke-[1.5] text-[#C5A880]" />
+              </MagneticIcon>
             ) : (
               <div className="flex items-center mr-1">
                 <button
@@ -877,6 +904,19 @@ const Navbar = React.memo(function Navbar({
                 </button>
               </div>
             )}
+            <MagneticIcon
+              onClick={onOpenWishlist}
+              ariaLabel="Wishlist"
+              badge={
+                wishlistCount > 0 && (
+                  <span className="absolute -top-1 -right-1 font-sans text-[11px] font-bold text-stone-900 bg-white shadow-sm border border-stone-100 rounded-full w-4.5 h-4.5 flex items-center justify-center">
+                    {wishlistCount}
+                  </span>
+                )
+              }
+            >
+              <Heart className="w-[21px] h-[21px] stroke-[1.5]" />
+            </MagneticIcon>
             <MagneticIcon
               onClick={onOpenCart}
               ariaLabel="Cart"
@@ -967,11 +1007,8 @@ const Navbar = React.memo(function Navbar({
               const isOpen = dropdownOpenId === item.id;
               const isActive =
                 (item.id === "all" && selectedCategory === "all") ||
-                (item.id === "shop_by_collection" &&
-                  selectedCategory.startsWith("col_")) ||
-                (item.id === "unstitched" &&
-                  selectedCategory.startsWith("unstitched_")) ||
-                item.id === selectedCategory;
+                item.id === selectedCategory ||
+                (item.childHandles && item.childHandles.includes(selectedCategory));
               const isSale = item.id === "sale-discount";
 
               return (
@@ -986,31 +1023,12 @@ const Navbar = React.memo(function Navbar({
                     },
                   }}
                   className={
-                    item.id === "shop_by_collection" || item.id === "unstitched"
+                    item.isMegaMenu || item.isShopByCollection
                       ? "static overflow-visible"
                       : "relative overflow-visible"
                   }
-                  onMouseEnter={(e) => {
-                    setHoveredId(item.id);
-                    if (hasChildren) {
-                      setDropdownOpenId(item.id);
-                      if (item.id === "unstitched") {
-                        const rect = e.currentTarget.getBoundingClientRect();
-                        const navEl = e.currentTarget.closest("nav");
-                        if (navEl) {
-                          const navRect = navEl.getBoundingClientRect();
-                          const rawCenter = rect.left - navRect.left + (rect.width / 2);
-                          const menuHalfWidth = 390;
-                          const clampedCenter = Math.max(menuHalfWidth, Math.min(navRect.width - menuHalfWidth, rawCenter));
-                          setMegaMenuPosition({ left: clampedCenter });
-                        }
-                      }
-                    }
-                  }}
-                  onMouseLeave={() => {
-                    setHoveredId(null);
-                    if (hasChildren) setDropdownOpenId(null);
-                  }}
+                  onMouseEnter={(e) => handleItemMouseEnter(item, e)}
+                  onMouseLeave={handleItemMouseLeave}
                 >
                   {isSale && (
                     <SaleBadge
@@ -1029,6 +1047,16 @@ const Navbar = React.memo(function Navbar({
                         handleCategoryNav("contact");
                       } else if (!hasChildren) {
                         handleCategoryNav(item.id);
+                      }
+                    }}
+                    onMouseEnter={(e) => handleItemMouseEnter(item, e)}
+                    onMouseMove={(e) => {
+                      if (item.hasChildren) {
+                        if (dropdownOpenId !== item.id) {
+                          handleItemMouseEnter(item, e);
+                        }
+                      } else if (dropdownOpenId !== null) {
+                        setDropdownOpenId(null);
                       }
                     }}
                     className="relative px-2 lg:px-2.5 xl:px-3 py-1.5 cursor-pointer rounded-full outline-none select-none overflow-hidden transition-all duration-300"
@@ -1075,21 +1103,30 @@ const Navbar = React.memo(function Navbar({
                   <AnimatePresence>
                     {hasChildren && isOpen && (
                       <motion.div
-                        initial={{ opacity: 0, y: -10 }}
+                        initial={{ opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        transition={{ duration: 0.25, ease: "easeOut" }}
-                        className={`absolute top-full mt-[14px] before:absolute before:-top-[14px] before:left-0 before:w-full before:h-[14px] before:bg-transparent bg-white border border-[#F0EAE1] shadow-2xl p-6 z-[100] rounded-xl text-left ${
-                          item.id === "shop_by_collection"
-                            ? "left-0 w-full max-w-[780px] grid grid-cols-1 sm:grid-cols-3 gap-6"
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.12, ease: "easeOut" }}
+                        className={`absolute top-full pt-1.5 z-[100] text-left pointer-events-auto ${
+                          item.isShopByCollection
+                            ? "left-0 w-full max-w-[780px]"
                             : item.isMegaMenu
-                            ? "w-[780px] -translate-x-1/2 grid grid-cols-3 gap-6"
-                            : "min-w-[240px] left-0 flex flex-col gap-4"
+                            ? "w-[780px] -translate-x-1/2"
+                            : "min-w-[240px] left-0"
                         }`}
-                        style={item.id === "unstitched" ? { left: megaMenuPosition.left } : {}}
-                        onMouseEnter={() => setDropdownOpenId(item.id)}
-                        onMouseLeave={() => setDropdownOpenId(null)}
+                        style={item.isMegaMenu && !item.isShopByCollection ? { left: megaMenuPosition.left } : {}}
+                        onMouseEnter={() => handleDropdownMouseEnter(item.id)}
+                        onMouseLeave={handleDropdownMouseLeave}
                       >
+                        <div
+                          className={`bg-white border border-[#F0EAE1] shadow-2xl p-6 rounded-xl ${
+                            item.isShopByCollection
+                              ? "w-full grid grid-cols-1 sm:grid-cols-3 gap-6"
+                              : item.isMegaMenu
+                              ? "grid grid-cols-3 gap-6"
+                              : "flex flex-col gap-4"
+                          }`}
+                        >
                         {item.isMegaMenu
                           ? item.columns.map((col, idx) => (
                               <div key={idx} className="flex flex-col">
@@ -1139,7 +1176,7 @@ const Navbar = React.memo(function Navbar({
                                 </div>
                               </div>
                             ))
-                          : item.columns?.[0]?.items?.map((subItem, sIdx) => {
+                          : (item.columns?.flatMap((col) => col.items) || []).map((subItem, sIdx) => {
                               const isSubSale = subItem.id === "sale-discount";
                               const isNewArrivals =
                                 subItem.id === "new-arrivals";
@@ -1177,6 +1214,7 @@ const Navbar = React.memo(function Navbar({
                                 </SaleButtonContainer>
                               );
                             })}
+                        </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -1269,8 +1307,7 @@ const Navbar = React.memo(function Navbar({
                         isExpanded={activeMobileSubMenu === item.id}
                         isActive={
                           selectedCategory === item.id ||
-                          (item.id === "shop_by_collection" && selectedCategory.startsWith("col_")) ||
-                          (item.id === "unstitched" && selectedCategory.startsWith("unstitched_"))
+                          (item.childHandles && item.childHandles.includes(selectedCategory))
                         }
                       />
                       {item.hasChildren && activeMobileSubMenu === item.id && item.columns && (
@@ -1438,8 +1475,7 @@ const Navbar = React.memo(function Navbar({
                           isExpanded={activeMobileSubMenu === item.id}
                           isActive={
                             selectedCategory === item.id ||
-                            (item.id === "shop_by_collection" && selectedCategory.startsWith("col_")) ||
-                            (item.id === "unstitched" && selectedCategory.startsWith("unstitched_"))
+                            (item.childHandles && item.childHandles.includes(selectedCategory))
                           }
                         />
                         {item.hasChildren && activeMobileSubMenu === item.id && item.columns && (

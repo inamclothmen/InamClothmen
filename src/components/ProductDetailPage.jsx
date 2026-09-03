@@ -30,6 +30,7 @@ import { useProducts } from "../hooks/useProducts";
 import { getCollectionByHandle } from "../services/collections";
 import SEO from "./SEO";
 import { trackViewItem } from "../services/analytics";
+import { getColorHex } from "../utils/colorUtils";
 
 // ─── ProductLightbox (Fullscreen Modal matching exact luxury specs) ───────────
 const ProductLightbox = ({ images, initialIndex = 0, productName, onClose }) => {
@@ -277,6 +278,31 @@ export default function ProductDetailPage({
   const [addedConfirm, setAddedConfirm] = useState(false);
   const [faqOpen, setFaqOpen] = useState(null);
   const [recentlyViewed, setRecentlyViewed] = useState([]);
+  const [shareSuccess, setShareSuccess] = useState(false);
+
+  const handleShare = async (e) => {
+    e?.stopPropagation?.();
+    const shareData = {
+      title: product.name,
+      text: `Check out ${product.name} on INAM Menswear`,
+      url: window.location.href,
+    };
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (err) {
+        // user cancelled
+      }
+    } else {
+      try {
+        await navigator.clipboard?.writeText(window.location.href);
+        setShareSuccess(true);
+        setTimeout(() => setShareSuccess(false), 2000);
+      } catch (err) {
+        // fallback
+      }
+    }
+  };
   const sliderRef = useRef(null);
 
   useEffect(() => {
@@ -297,7 +323,7 @@ export default function ProductDetailPage({
     );
     if (colorOptKey) {
       const val = initialOptions[colorOptKey];
-      setSelectedCol({ name: val, hex: val.toLowerCase() });
+      setSelectedCol({ name: val, hex: getColorHex(val) });
     } else if (product.colors?.[0]) {
       setSelectedCol(product.colors[0]);
     } else {
@@ -438,7 +464,7 @@ export default function ProductDetailPage({
     }));
 
     if (optionName.toLowerCase() === "color" || optionName.toLowerCase() === "colour") {
-      setSelectedCol({ name: optionValue, hex: optionValue.toLowerCase() });
+      setSelectedCol({ name: optionValue, hex: getColorHex(optionValue) });
     }
     if (optionName.toLowerCase() === "size" || optionName.toLowerCase() === "cut" || optionName.toLowerCase() === "length") {
       setSelectedSize(optionValue);
@@ -742,14 +768,14 @@ export default function ProductDetailPage({
       {/* Main product structure (Gallery + Info) */}
       <div className="max-w-[1400px] mx-auto px-4 md:px-10 pb-12 grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 lg:gap-10 items-start">
         {/* COLUMN 1: PRODUCT GALLERY (5 cols on lg - compact for laptops) */}
-        <div className="lg:col-span-5 flex flex-col-reverse md:flex-row gap-3 md:gap-4 justify-center items-start">
+        <div className="lg:col-span-5 flex flex-col-reverse md:flex-row gap-3 md:gap-3.5 justify-center items-start">
           {/* Thumbnails list */}
           <div className="flex flex-row md:flex-col gap-2 overflow-x-auto md:overflow-y-auto max-h-[460px] lg:max-h-[500px] xl:max-h-[540px] shrink-0 select-none pb-2 md:pb-0 scrollbar-none">
             {imagesList.map((img, i) => (
               <button
                 key={i}
                 onClick={() => setActiveImageIndex(i)}
-                className={`w-[48px] h-[64px] md:w-[54px] md:h-[72px] xl:w-[60px] xl:h-[80px] shrink-0 overflow-hidden bg-[#FAF8F5] border rounded-md transition-all ${
+                className={`w-[48px] h-[64px] md:w-[54px] md:h-[72px] xl:w-[60px] xl:h-[80px] shrink-0 overflow-hidden bg-[#FAF8F5] border rounded-[4px] transition-all cursor-pointer ${
                   activeImageIndex === i
                     ? "border-[#1C1B19] ring-1 ring-[#1C1B19]"
                     : "border-[#EADFC7] hover:border-stone-500"
@@ -765,56 +791,120 @@ export default function ProductDetailPage({
             ))}
           </div>
 
-          {/* Large display image */}
-          <div
-            onClick={() => setLightboxOpen(true)}
-            className="group/img relative w-full max-w-[320px] md:max-w-[350px] lg:max-w-[330px] xl:max-w-[360px] aspect-[3/4] bg-[#FAF8F5] overflow-hidden border border-[#F0EAE1] mx-auto rounded-xl shadow-2xs cursor-zoom-in select-none"
-            title="Click to view full image lightbox"
-          >
-            <AnimatePresence mode="wait">
-              <motion.img
-                key={activeImageIndex}
-                src={imagesList[activeImageIndex]}
-                alt={product.name}
-                initial={{ opacity: 0.7 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0.7 }}
-                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover/img:scale-[1.03]"
-                referrerPolicy="no-referrer"
-              />
-            </AnimatePresence>
+          {/* Large display image + Right action buttons matching Image 5 */}
+          <div className="relative flex items-stretch gap-2.5 w-full max-w-[370px] md:max-w-[400px] lg:max-w-[380px] xl:max-w-[410px] mx-auto">
+            {/* Big Image with minimal border radius */}
+            <div
+              onClick={() => setLightboxOpen(true)}
+              className="group/img relative flex-1 aspect-[3/4] bg-[#FAF8F5] overflow-hidden border border-[#F0EAE1] rounded-[5px] shadow-2xs cursor-zoom-in select-none"
+              title="Click to view full image lightbox"
+            >
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={activeImageIndex}
+                  src={imagesList[activeImageIndex]}
+                  alt={product.name}
+                  initial={{ opacity: 0.7 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0.7 }}
+                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover/img:scale-[1.03]"
+                  referrerPolicy="no-referrer"
+                />
+              </AnimatePresence>
 
-            {/* Zoom hint on hover */}
-            <div className="absolute inset-0 z-[5] hidden md:flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 pointer-events-none bg-black/15">
-              <div className="w-11 h-11 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-white border border-white/20 shadow-xl">
-                <ZoomIn className="w-5 h-5" />
+              {/* Zoom hint on hover */}
+              <div className="absolute inset-0 z-[5] hidden md:flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 pointer-events-none bg-black/15">
+                <div className="w-11 h-11 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-white border border-white/20 shadow-xl">
+                  <ZoomIn className="w-5 h-5" />
+                </div>
               </div>
+
+              {product.isBestSeller && (
+                <span className="absolute top-3 left-3 bg-[#C5A880] text-white text-[9px] font-poppins tracking-widest px-2.5 py-0.5 font-bold uppercase shadow-sm z-10 rounded-[2px]">
+                  Best Seller
+                </span>
+              )}
             </div>
 
-            {product.isBestSeller && (
-              <span className="absolute top-4 left-4 bg-[#C5A880] text-white text-[9px] font-poppins tracking-widest px-3 py-1 font-bold uppercase shadow-sm z-10">
-                Best Seller
-              </span>
-            )}
+            {/* Right Side Action Bar (Matching Image 5: Share & Wishlist on top, Prev & Next image on bottom) */}
+            <div className="flex flex-col justify-between py-0.5 shrink-0 select-none">
+              {/* Top cluster: Share + Wishlist */}
+              <div className="flex flex-col gap-2">
+                {/* Share button */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={handleShare}
+                    className="w-9 h-9 rounded-xl bg-[#F5F3EF] hover:bg-white text-stone-700 hover:text-black flex items-center justify-center border border-black/[0.06] shadow-xs cursor-pointer transition-all active:scale-95"
+                    title="Share"
+                    aria-label="Share"
+                  >
+                    <Share2 className="w-4 h-4" />
+                  </button>
+                  {shareSuccess && (
+                    <span className="absolute -left-16 top-1.5 px-2 py-0.5 bg-[#1C1B19] text-white text-[9px] font-poppins rounded shadow-sm pointer-events-none whitespace-nowrap">
+                      Copied!
+                    </span>
+                  )}
+                </div>
 
-            {/* Wishlist button */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleWishlist(product.id);
-              }}
-              className="absolute top-4 right-4 p-2.5 bg-white/95 hover:bg-white rounded-none border border-[#F5EFE6] transition-colors cursor-pointer shadow-sm z-10"
-              aria-label="Toggle Wishlist"
-            >
-              <Heart
-                className={`w-4 h-4 transition-all duration-300 ${
-                  isWishlisted
-                    ? "text-red-500 fill-red-500 scale-105"
-                    : "text-[#8A847A]"
-                }`}
-              />
-            </button>
+                {/* Wishlist button */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleWishlist(product.id);
+                  }}
+                  className="w-9 h-9 rounded-xl bg-[#F5F3EF] hover:bg-white text-stone-700 hover:text-black flex items-center justify-center border border-black/[0.06] shadow-xs cursor-pointer transition-all active:scale-95"
+                  title={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                  aria-label="Toggle Wishlist"
+                >
+                  <Heart
+                    className={`w-4 h-4 transition-all duration-200 ${
+                      isWishlisted
+                        ? "text-red-500 fill-red-500 scale-105"
+                        : "text-stone-700"
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* Bottom cluster: Image Prev & Next Navigation */}
+              {imagesList.length > 1 && (
+                <div className="flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveImageIndex((prev) =>
+                        prev === 0 ? imagesList.length - 1 : prev - 1
+                      );
+                    }}
+                    className="w-9 h-9 rounded-xl bg-[#F5F3EF] hover:bg-white text-stone-700 hover:text-black flex items-center justify-center border border-black/[0.06] shadow-xs cursor-pointer transition-all active:scale-95"
+                    title="Previous image"
+                    aria-label="Previous image"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveImageIndex((prev) =>
+                        prev === imagesList.length - 1 ? 0 : prev + 1
+                      );
+                    }}
+                    className="w-9 h-9 rounded-xl bg-[#F5F3EF] hover:bg-white text-stone-700 hover:text-black flex items-center justify-center border border-black/[0.06] shadow-xs cursor-pointer transition-all active:scale-95"
+                    title="Next image"
+                    aria-label="Next image"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -841,7 +931,7 @@ export default function ProductDetailPage({
             }}
             className="text-[10px] font-poppins tracking-[0.25em] text-[#C5A880] font-black uppercase mb-1 block"
           >
-            INAM MENSWEAR / {(product?.category || "UNSTITCHED").toUpperCase()}
+            INAM MENSWEAR / {(product?.category && product.category.toLowerCase() !== "uncategorized" ? product.category : product?.collectionTitle || "UNSTITCHED").toUpperCase()}
           </motion.span>
 
           {/* Product Title */}
@@ -960,23 +1050,34 @@ export default function ProductDetailPage({
                             type="button"
                             onClick={() => handleOptionChange(opt.name, val)}
                             className={`px-4 py-2 text-xs font-poppins rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
-                              isSelected
-                                ? isColorOption
-                                  ? "border-2 border-[#1C1B19] bg-white text-[#1C1B19] font-semibold shadow-xs"
-                                  : "border border-[#1C1B19] bg-[#1C1B19] text-white font-medium shadow-sm scale-102"
+                              isColorOption
+                                ? isSelected
+                                  ? "bg-[#F4F1EB] text-[#1C1B19] font-semibold shadow-xs border-0"
+                                  : "bg-[#FAF8F5]/80 hover:bg-[#F4F1EB] text-stone-700 hover:text-black border-0"
+                                : isSelected
+                                ? "border border-[#1C1B19] bg-[#1C1B19] text-white font-medium shadow-sm scale-102"
                                 : "border border-stone-200 bg-white text-stone-700 hover:border-stone-400 hover:text-black"
                             }`}
                           >
-                            {isColorOption && (
-                              <span
-                                className={`w-3.5 h-3.5 rounded-full border shadow-sm shrink-0 ${
-                                  isSelected
-                                    ? "border-stone-400 ring-1 ring-stone-300"
-                                    : "border-stone-300"
-                                }`}
-                                style={{ backgroundColor: val.toLowerCase() === "white" ? "#FFFFFF" : val.toLowerCase() }}
-                              />
-                            )}
+                            {isColorOption && (() => {
+                              const foundColor = product.colors?.find(c => c.name.toLowerCase() === val.toLowerCase());
+                              const hexBg = foundColor?.hex || getColorHex(val);
+                              const imgBg = foundColor?.image;
+                              return (
+                                <span
+                                  className={`w-3.5 h-3.5 rounded-full border shadow-sm shrink-0 ${
+                                    isSelected
+                                      ? "border-stone-400 ring-1 ring-stone-300"
+                                      : "border-stone-300"
+                                  }`}
+                                  style={{
+                                    backgroundColor: hexBg,
+                                    backgroundImage: imgBg ? `url(${imgBg})` : undefined,
+                                    backgroundSize: "cover",
+                                  }}
+                                />
+                              );
+                            })()}
                             <span className="capitalize">{val}</span>
                           </button>
                         );
@@ -1054,10 +1155,10 @@ export default function ProductDetailPage({
                       <button
                         key={color.name}
                         onClick={() => setSelectedCol(color)}
-                        className={`px-4 py-2 text-xs font-poppins rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
+                        className={`px-4 py-2 text-xs font-poppins rounded-xl transition-all flex items-center gap-2 cursor-pointer border-0 ${
                           selectedCol.name === color.name
-                            ? "border-2 border-[#1C1B19] bg-white text-[#1C1B19] font-semibold shadow-xs"
-                            : "border border-stone-200 bg-white text-stone-700 hover:border-stone-400 hover:text-black"
+                            ? "bg-[#F4F1EB] text-[#1C1B19] font-semibold shadow-xs"
+                            : "bg-[#FAF8F5]/80 hover:bg-[#F4F1EB] text-stone-700 hover:text-black"
                         }`}
                       >
                         <span
@@ -1307,31 +1408,86 @@ export default function ProductDetailPage({
                       ))}
                     </tbody>
                   </table>
-                ) : (
-                  <table className="w-full bg-white border border-[#F0EAE1] text-xs font-sans">
-                    <thead>
-                      <tr className="bg-[#1C1B19] text-white text-[10px] font-poppins tracking-widest uppercase">
-                        <th className="p-3 text-left">Size Option</th>
-                        <th className="p-3 text-left">Length (Meters)</th>
-                        <th className="p-3 text-left">Width (Inches)</th>
-                        <th className="p-3 text-left">Application</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#F0EAE1]">
-                      <tr className="hover:bg-[#FFFDF7]">
-                        <td className="p-3 font-poppins font-bold">
-                          {selectedSize}
-                        </td>
-                        <td className="p-3 text-stone-700">4.5 Meters</td>
-                        <td className="p-3 text-stone-700">54+ Inches</td>
-                        <td className="p-3 text-stone-700">
-                          Standard cut for customized tailored Shalwar Kameez /
-                          Kurta.
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                )}
+                ) : (() => {
+                  const shopifyLengthOpt = product.options?.find(
+                    (o) => o.name && o.name.toLowerCase().trim() === "length"
+                  );
+                  const shopifyWidthOpt = product.options?.find(
+                    (o) => o.name && o.name.toLowerCase().trim() === "width"
+                  );
+                  const shopifySizeOpt = product.options?.find(
+                    (o) => o.name && (o.name.toLowerCase().trim() === "size" || o.name.toLowerCase().trim() === "cut")
+                  );
+
+                  const displayLength =
+                    (shopifyLengthOpt && selectedOptionsMap[shopifyLengthOpt.name]) ||
+                    shopifyLengthOpt?.values?.[0] ||
+                    (shopifySizeOpt && selectedOptionsMap[shopifySizeOpt.name]?.toLowerCase().includes("meter") ? selectedOptionsMap[shopifySizeOpt.name] : null) ||
+                    product.fabricDetails?.cut ||
+                    "4.5 Meters";
+
+                  const displayWidth =
+                    (shopifyWidthOpt && selectedOptionsMap[shopifyWidthOpt.name]) ||
+                    shopifyWidthOpt?.values?.[0] ||
+                    (shopifySizeOpt && selectedOptionsMap[shopifySizeOpt.name]?.toLowerCase().includes("inch") ? selectedOptionsMap[shopifySizeOpt.name] : null) ||
+                    product.fabricDetails?.width ||
+                    "54+ Inches";
+
+                  const displaySizeOption =
+                    (shopifySizeOpt && selectedOptionsMap[shopifySizeOpt.name]) ||
+                    (shopifyLengthOpt && selectedOptionsMap[shopifyLengthOpt.name]) ||
+                    selectedSize ||
+                    displayLength;
+
+                  return (
+                    <table className="w-full bg-white border border-[#F0EAE1] text-xs font-sans">
+                      <thead>
+                        <tr className="bg-[#1C1B19] text-white text-[10px] font-poppins tracking-widest uppercase">
+                          <th className="p-3 text-left">Size Option</th>
+                          <th className="p-3 text-left">Length (Meters)</th>
+                          <th className="p-3 text-left">Width (Inches)</th>
+                          <th className="p-3 text-left">Application</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#F0EAE1]">
+                        {shopifyLengthOpt?.values && shopifyLengthOpt.values.length > 1 ? (
+                          shopifyLengthOpt.values.map((lenVal, lIdx) => {
+                            const isCurrent = (selectedOptionsMap[shopifyLengthOpt.name] || shopifyLengthOpt.values[0]) === lenVal;
+                            return (
+                              <tr
+                                key={lIdx}
+                                className={`transition-colors ${
+                                  isCurrent ? "bg-[#FFFDF7] font-semibold" : "hover:bg-[#FFFDF7]"
+                                }`}
+                              >
+                                <td className="p-3 font-poppins font-bold">
+                                  {lenVal}
+                                </td>
+                                <td className="p-3 text-stone-700">{lenVal}</td>
+                                <td className="p-3 text-stone-700">{displayWidth}</td>
+                                <td className="p-3 text-stone-700">
+                                  Standard cut for customized tailored Shalwar Kameez / Kurta.
+                                </td>
+                              </tr>
+                            );
+                          })
+                        ) : (
+                          <tr className="hover:bg-[#FFFDF7]">
+                            <td className="p-3 font-poppins font-bold">
+                              {displaySizeOption}
+                            </td>
+                            <td className="p-3 text-stone-700">{displayLength}</td>
+                            <td className="p-3 text-stone-700">{displayWidth}</td>
+                            <td className="p-3 text-stone-700">
+                              Standard cut for customized tailored Shalwar Kameez /
+                              Kurta.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  );
+                })()}
               </div>
             </div>
           </div>

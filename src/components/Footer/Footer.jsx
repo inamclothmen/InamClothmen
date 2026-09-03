@@ -16,7 +16,7 @@ export default function Footer({ onSelectCategory }) {
   const [expandedSections, setExpandedSections] = useState({});
   const footerRef = useRef(null);
 
-  const { tree, fetchNavigation } = useNavigationStore();
+  const { navItems, fetchNavigation } = useNavigationStore();
 
   useEffect(() => {
     fetchNavigation();
@@ -33,28 +33,8 @@ export default function Footer({ onSelectCategory }) {
   const dynamicNavStructure = useMemo(() => {
     const baseNav = [{ label: "Home", id: "all", hasChildren: false }];
 
-    if (tree) {
-      const shopByCollection = {
-        ...tree.unstitched,
-        label: "Shop By Collection",
-        id: "shop_by_collection",
-        hasChildren: true,
-      };
-
-      const topNavBefore = (tree.topNav || []).filter(
-        (item) => item.order <= 3
-      );
-      const topNavAfter = (tree.topNav || []).filter(
-        (item) => item.order > 3
-      );
-
-      baseNav.push(
-        shopByCollection,
-        ...topNavBefore,
-        tree.unstitched,
-        tree.stitched,
-        ...topNavAfter
-      );
+    if (navItems && navItems.length > 0) {
+      baseNav.push(...navItems);
     } else {
       // Fallback matching exact Navbar
       baseNav.push(
@@ -88,11 +68,10 @@ export default function Footer({ onSelectCategory }) {
           ],
         },
         { label: "White Collection", id: "white-collection", hasChildren: false },
-        { label: "New Arrivals", id: "new-arrivals", hasChildren: false },
         { label: "Sale & Discount", id: "sale-discount", hasChildren: false },
         {
           label: "Unstitched",
-          id: "unstitched",
+          id: "parent_unstitched",
           hasChildren: true,
           columns: [
             {
@@ -121,7 +100,7 @@ export default function Footer({ onSelectCategory }) {
         },
         {
           label: "Stitched",
-          id: "stitched",
+          id: "parent_stitched",
           hasChildren: true,
           columns: [
             {
@@ -134,9 +113,9 @@ export default function Footer({ onSelectCategory }) {
             },
           ],
         },
-        { label: "JJ Caps", id: "jj-caps", hasChildren: false },
+        { label: "JJ Caps", id: "koofi-caps", hasChildren: false },
         { label: "Boutique Work", id: "boutique-work", hasChildren: false },
-        { label: "Ihrams", id: "ihrams", hasChildren: false }
+        { label: "Ihrams", id: "ihrams", hasChildren: false },
       );
     }
 
@@ -152,7 +131,7 @@ export default function Footer({ onSelectCategory }) {
       }
     }
     return uniqueNav;
-  }, [tree]);
+  }, [navItems]);
 
   const handleSubscribe = (e) => {
     e.preventDefault();

@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { fetchNavigationTree } from "../services/navigationService";
 
 export const useNavigationStore = create((set, get) => ({
-  tree: null,
+  navItems: null,
   loading: false,
   error: null,
   hasFetched: false,
@@ -15,10 +15,10 @@ export const useNavigationStore = create((set, get) => ({
 
     set({ loading: true, error: null });
     try {
-      const tree = await fetchNavigationTree(forceRefresh);
-      set({ tree, loading: false, hasFetched: true });
+      const navItems = await fetchNavigationTree(forceRefresh);
+      set({ navItems, loading: false, hasFetched: true });
     } catch (error) {
       set({ error: error.message, loading: false });
     }
-  }
+  },
 }));

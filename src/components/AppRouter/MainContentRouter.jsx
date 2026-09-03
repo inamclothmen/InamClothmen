@@ -155,7 +155,33 @@ export default function MainContentRouter({
           </React.Suspense>
           <Footer onSelectCategory={handleSelectCategory} />
         </motion.div>
-      ) : ["account", "orders", "addresses", "wishlist"].includes(selectedCategory) ? (
+      ) : selectedCategory === "wishlist" ? (
+        <motion.div
+          key="wishlist-page"
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -15 }}
+          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
+        >
+          <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading Wishlist...</div>}>
+            <AccountPage
+              user={customer}
+              onSelectCategory={handleSelectCategory}
+              onUpdateProfile={updateProfile}
+              onAddAddress={addAddress}
+              onEditAddress={editAddress}
+              onDeleteAddress={deleteAddress}
+              wishlist={wishlist}
+              products={products}
+              onSelectProduct={handleSelectProduct}
+              onRemoveWishlist={handleToggleWishlistWrapper}
+              onLogout={onLogout}
+              initialTab="wishlist"
+            />
+          </React.Suspense>
+          <Footer onSelectCategory={handleSelectCategory} />
+        </motion.div>
+      ) : ["account", "orders", "addresses"].includes(selectedCategory) ? (
         <motion.div
           key="account-dashboard-page"
           initial={{ opacity: 0, y: 15 }}

@@ -57,6 +57,7 @@ export default function AccountPage({
   const [isEditing, setIsEditing] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const isLoggedIn = !!(user || customer);
   const baseUser = user || customer;
   const displayUser = baseUser
     ? {
@@ -64,7 +65,15 @@ export default function AccountPage({
         orders: baseUser.orders || hookOrders || [],
         addresses: baseUser.addresses || hookAddresses || [],
       }
-    : null;
+    : {
+        name: "Guest",
+        firstName: "Guest",
+        lastName: "",
+        email: "",
+        phone: "",
+        orders: [],
+        addresses: [],
+      };
 
   useEffect(() => {
   }, [user, displayUser, wishlist]);
@@ -104,12 +113,7 @@ export default function AccountPage({
     }
   }, [displayUser]);
 
-  if (!loading && !displayUser) {
-    return null;
-  }
-
-  const isShopifySyncing = !displayUser;
-  if (isShopifySyncing) {
+  if (loading && isLoggedIn) {
     return (
       <div className="min-h-[75vh] flex flex-col items-center justify-center py-20 px-4 bg-[#FAFAFA]">
         <Loader2 className="w-8 h-8 text-[#C5A880] animate-spin mb-6" />
@@ -157,30 +161,43 @@ export default function AccountPage({
     ),
   );
 
-  const tabs = [
-    { id: "overview", label: "Executive Overview", icon: User },
-    {
-      id: "orders",
-      label: "Purchase History",
-      icon: ClipboardList,
-      count: displayUser?.orders?.length || 0,
-    },
-    {
-      id: "wishlist",
-      label: "Curated Wishlist",
-      icon: Heart,
-      count: wishlistProducts.length,
-    },
-    {
-      id: "addresses",
-      label: "Dispatch Addresses",
-      icon: MapPin,
-      count: displayUser?.addresses?.length || 0,
-    },
-    { id: "settings", label: "Security & Settings", icon: Settings },
-  ];
+  const tabs = isLoggedIn
+    ? [
+        { id: "overview", label: "Executive Overview", icon: User },
+        {
+          id: "orders",
+          label: "Purchase History",
+          icon: ClipboardList,
+          count: displayUser?.orders?.length || 0,
+        },
+        {
+          id: "wishlist",
+          label: "Curated Wishlist",
+          icon: Heart,
+          count: wishlistProducts.length,
+        },
+        {
+          id: "addresses",
+          label: "Dispatch Addresses",
+          icon: MapPin,
+          count: displayUser?.addresses?.length || 0,
+        },
+        { id: "settings", label: "Security & Settings", icon: Settings },
+      ]
+    : [
+        {
+          id: "wishlist",
+          label: "Curated Wishlist",
+          icon: Heart,
+          count: wishlistProducts.length,
+        },
+      ];
 
   const handleTabSelect = (id) => {
+    if (!isLoggedIn && id !== "wishlist") {
+      if (onSelectCategory) onSelectCategory("login");
+      return;
+    }
     setActiveTab(id);
     setMobileMenuOpen(false);
     if (id === "orders") onSelectCategory("orders");
@@ -199,40 +216,56 @@ export default function AccountPage({
           <div className="flex items-center gap-5">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#C5A880] to-[#8C7350] p-0.5 shadow-2xl flex items-center justify-center text-stone-950 font-poppins font-bold text-2xl sm:text-3xl tracking-tighter shrink-0">
               <div className="w-full h-full bg-[#1A1A1A] text-[#C5A880] rounded-[14px] flex items-center justify-center">
-                {initials}
+                {isLoggedIn ? initials : <Heart className="w-7 h-7 sm:w-8 sm:h-8 text-[#C5A880] fill-[#C5A880]/20" />}
               </div>
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-poppins font-bold tracking-widest text-[#C5A880] uppercase bg-[#C5A880]/10 px-2.5 py-0.5 rounded-full border border-[#C5A880]/20">
-                  Distinguished Client
+                  {isLoggedIn ? "Distinguished Client" : "Saved Collection"}
                 </span>
               </div>
               <h1 className="font-poppins font-bold text-2xl sm:text-3xl tracking-tight text-white">
-                Welcome, {defaultFirstName} {defaultLastName}
+                {isLoggedIn ? `Welcome, ${defaultFirstName} ${defaultLastName}` : "Your Curated Wishlist"}
               </h1>
-              <div className="flex flex-wrap items-center gap-4 text-xs text-stone-400 font-sans">
-                <span className="flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-[#C5A880]" />
-                  {displayUser.email}
-                </span>
-                <span>•</span>
-                <span className="flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-[#C5A880]" />
-                  Member since{" "}
-                  {new Date(displayUser.createdAt || Date.now()).getFullYear()}
-                </span>
-              </div>
+              {isLoggedIn ? (
+                <div className="flex flex-wrap items-center gap-4 text-xs text-stone-400 font-sans">
+                  <span className="flex items-center gap-1.5">
+                    <Mail className="w-3.5 h-3.5 text-[#C5A880]" />
+                    {displayUser.email}
+                  </span>
+                  <span>•</span>
+                  <span className="flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-[#C5A880]" />
+                    Member since{" "}
+                    {new Date(displayUser.createdAt || Date.now()).getFullYear()}
+                  </span>
+                </div>
+              ) : (
+                <p className="text-xs text-stone-400 font-sans">
+                  Browse your saved pieces. Sign in anytime to sync across devices.
+                </p>
+              )}
             </div>
           </div>
 
-          <button
-            onClick={onLogout}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 hover:bg-red-500/10 text-stone-300 hover:text-red-400 border border-white/10 hover:border-red-500/30 text-xs font-poppins tracking-wider uppercase transition-all cursor-pointer self-start sm:self-center shrink-0"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>Sign Out</span>
-          </button>
+          {isLoggedIn ? (
+            <button
+              onClick={onLogout}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 hover:bg-red-500/10 text-stone-300 hover:text-red-400 border border-white/10 hover:border-red-500/30 text-xs font-poppins tracking-wider uppercase transition-all cursor-pointer self-start sm:self-center shrink-0"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Sign Out</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => onSelectCategory && onSelectCategory("login")}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C5A880] hover:bg-[#b0936b] text-black text-xs font-poppins font-semibold tracking-wider uppercase transition-all cursor-pointer self-start sm:self-center shrink-0 shadow-lg hover:scale-105"
+            >
+              <User className="w-4 h-4" />
+              <span>Sign In / Register</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -657,6 +690,30 @@ export default function AccountPage({
                     {wishlistProducts.length === 1 ? "Item" : "Items"}
                   </span>
                 </div>
+
+                {!isLoggedIn && (
+                  <div className="p-4 rounded-2xl bg-amber-50/70 border border-[#C5A880]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-full bg-[#C5A880]/20 flex items-center justify-center text-[#C5A880] shrink-0">
+                        <Heart className="w-4 h-4 fill-[#C5A880]" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-poppins font-semibold text-[#1C1B19]">
+                          Guest Mode Active
+                        </p>
+                        <p className="text-[11px] font-sans text-stone-500">
+                          Your saved garments are stored in this browser. Sign in anytime to sync them with your permanent account.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => onSelectCategory && onSelectCategory("login")}
+                      className="px-4 py-1.5 bg-[#1C1B19] text-white rounded-lg font-poppins text-xs font-semibold hover:bg-black transition-all shrink-0 cursor-pointer"
+                    >
+                      Sign In
+                    </button>
+                  </div>
+                )}
 
                 {wishlistProducts.length === 0 ? (
                   <div className="text-center py-16 text-stone-400 border border-dashed border-stone-200 rounded-3xl bg-stone-50/50">

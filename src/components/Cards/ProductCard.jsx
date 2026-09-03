@@ -11,6 +11,7 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import { createPortal } from "react-dom";
 import { getOptimizedShopifyImage } from "../../utils/imageUtils";
+import { getColorHex } from "../../utils/colorUtils";
 
 // ─── Image Dots (inside image, bottom-center) ─────────────────────────────────
 const ImageDots = ({ total, current }) => {
@@ -177,12 +178,10 @@ const ProductCard = memo(({
       viewport={{ once: true, margin: "-8% 0px" }}
       transition={{ duration: 0.5, ease: "easeOut" }}
       whileHover={{
-        y: -5,
-        boxShadow:
-          "0 24px 52px rgba(28,27,25,0.10), 0 4px 16px rgba(197,168,128,0.08)",
+        y: -4,
       }}
       onClick={() => onProductClick(product)}
-      className="group relative flex flex-col bg-white/90 backdrop-blur-md rounded-xl border border-white/40 hover:border-[#C5A880]/50 shadow-[0_4px_20px_rgba(0,0,0,0.06)] transition-all duration-300 ease-out cursor-pointer text-left overflow-hidden font-poppins w-full mx-auto md:max-w-[270px]"
+      className="group relative flex flex-col bg-transparent transition-all duration-300 ease-out cursor-pointer text-left font-poppins w-full mx-auto md:max-w-[270px]"
       title={`View details of ${product.name}`}
     >
       {/* ── IMAGE ZONE (Side-by-side contiguous sliding strip) ─────────────── */}
@@ -192,7 +191,7 @@ const ProductCard = memo(({
         onMouseLeave={handleMouseLeave}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative bg-[#F7F4F0] overflow-hidden select-none aspect-[4/4.8] md:aspect-[4/4.4]"
+        className="relative bg-[#F7F4F0] overflow-hidden select-none aspect-[4/4.8] md:aspect-[4/4.4] rounded-[4px] shadow-xs"
       >
         <div
           className="flex w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -304,6 +303,22 @@ const ProductCard = memo(({
           <Eye className="w-3.5 h-3.5" />
         </button>
 
+        {/* Desktop Quick Add To Cart on Image Hover */}
+        {!isOutOfStock && onAddToCart && (
+          <div className="hidden md:block absolute bottom-3 left-3 right-3 z-10 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onAddToCart(product, 1, selectedColor);
+              }}
+              className="w-full py-2 bg-[#1C1B19]/90 hover:bg-[#1C1B19] text-white text-[9.5px] font-poppins font-bold tracking-widest uppercase rounded-xl shadow-md backdrop-blur-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+            >
+              <ShoppingCart className="w-3.5 h-3.5" />
+              <span>Add to Cart</span>
+            </button>
+          </div>
+        )}
+
         {/* Mobile Cart Icon - Bottom Right */}
         {!isOutOfStock ? (
           <button
@@ -325,108 +340,84 @@ const ProductCard = memo(({
         )}
       </div>
 
-      {/* ── CONTENT ZONE ─────────────────────────────────────────────── */}
-      <div className="px-2.5 pb-2.5 pt-1.5 md:px-3 md:pb-3 md:pt-2 flex-1 flex flex-col justify-between">
+      {/* ── CONTENT ZONE (Exact luxury layout matching Image 4) ──────── */}
+      <div className="pt-2.5 pb-1 px-1 flex flex-col justify-between">
         <div className="flex flex-col">
-          <span className="text-[7px] md:text-[7.5px] font-poppins text-[#C5A880] font-bold tracking-[0.2em] uppercase block mb-0.5 md:mb-0.5 truncate w-full">
-            {product.vendor || `${product.category} COLLECTION`}
+          {/* Category / Tag above title matching Image 4 (e.g. 3-PIECE / WASH & WEAR) */}
+          <span className="text-[8px] md:text-[8.5px] font-poppins text-[#C5A880] font-bold tracking-[0.18em] uppercase block mb-1 truncate w-full">
+            {(
+              product.fabric &&
+              product.fabric !== "Unspecified" &&
+              product.fabric.toLowerCase() !== "uncategorized"
+                ? product.fabric
+                : product.collectionTitle &&
+                  product.collectionTitle.toLowerCase() !== "uncategorized"
+                ? product.collectionTitle
+                : product.category &&
+                  product.category.toLowerCase() !== "uncategorized"
+                ? product.category
+                : "UNSTITCHED"
+            ).toUpperCase()}
           </span>
-          
-          {/* Mobile Discount (Above title) */}
-          {discountRatio > 0 && (
-            <span className="md:hidden text-[8.5px] font-poppins font-bold text-red-500 tracking-wide mb-0.5">
-              {discountRatio}% OFF
-            </span>
-          )}
 
-          <h3 className="font-poppins text-[10.5px] md:text-[12px] text-[#1C1B19] font-semibold leading-snug truncate mb-1 md:mb-1 group-hover:text-[#C5A880] transition-colors duration-200">
+          {/* Product Title */}
+          <h3 className="font-poppins text-[11.5px] md:text-[12.5px] text-[#1C1B19] font-semibold leading-snug truncate mb-1.5 transition-colors duration-200">
             {product.name}
           </h3>
-
-          {product.colors && product.colors.length > 0 && (
-            <div className="hidden md:flex items-center gap-1.5 mb-1.5 flex-wrap">
-              {product.colors.map((color) => (
-                <button
-                  key={color.name}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onColorPick(product.id, color);
-                  }}
-                  className={`w-3 h-3 rounded-full border transition-all pointer-events-auto relative ${
-                    selectedColor && selectedColor.name === color.name
-                      ? "ring-2 ring-[#C5A880] border-white scale-110 shadow-sm"
-                      : "border-stone-200 hover:scale-110"
-                  }`}
-                  style={{ backgroundColor: color.hex }}
-                  title={color.name}
-                >
-                  {selectedColor && selectedColor.name === color.name && (
-                    <span className="absolute inset-0 rounded-full border border-white opacity-40" />
-                  )}
-                </button>
-              ))}
-              {selectedColor && (
-                <span className="text-[8.5px] font-poppins text-stone-400 ml-0.5 truncate max-w-[70px]">
-                  {selectedColor.name}
-                </span>
-              )}
-            </div>
-          )}
         </div>
 
-        {/* Price + CTA */}
-        <div className="flex flex-col pt-1.5 md:pt-2 border-t border-[#F0EBE3] mt-auto justify-center">
-          {/* Mobile price layout */}
-          <div className="flex md:hidden flex-row items-center gap-1.5">
-            <span className="text-[11.5px] font-poppins font-bold text-[#1C1B19] leading-tight">
+        {/* Price + Color Circles Row matching Image 4 */}
+        <div className="flex items-center justify-between gap-2 mt-auto">
+          {/* Left: Price */}
+          <div className="flex items-baseline gap-1.5 flex-wrap">
+            <span className="text-[12px] md:text-[13px] font-poppins font-bold text-[#1C1B19] leading-tight">
               Rs. {product.price.toLocaleString()}
             </span>
             {product.originalPrice && (
-              <span className="text-[9px] font-poppins text-stone-400 line-through leading-none">
+              <span className="text-[9.5px] md:text-[10px] font-poppins text-stone-400 line-through leading-none">
                 Rs. {product.originalPrice.toLocaleString()}
               </span>
             )}
           </div>
 
-          {/* Desktop price + CTA row */}
-          <div className="hidden md:flex flex-row items-center justify-between">
-            <div className="flex flex-col">
-              {product.originalPrice && (
-                <span className="text-[8.5px] font-poppins text-red-400 line-through mb-0.5 leading-none">
-                  Rs. {product.originalPrice.toLocaleString()}
+          {/* Right: Color Swatches matching Image 4 */}
+          {product.colors && product.colors.length > 0 && (
+            <div className="flex items-center gap-1.5 shrink-0">
+              {product.colors.slice(0, 4).map((color) => {
+                const hexColor = color.hex || getColorHex(color.name);
+                const isSelected = selectedColor && selectedColor.name === color.name;
+                return (
+                  <button
+                    key={color.name}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onColorPick(product.id, color);
+                    }}
+                    className={`w-3.5 h-3.5 rounded-full border transition-all cursor-pointer relative shrink-0 ${
+                      isSelected
+                        ? "ring-1.5 ring-[#1C1B19] ring-offset-1 border-white scale-110 shadow-xs"
+                        : "border-stone-300/80 hover:scale-110"
+                    }`}
+                    style={{
+                      backgroundColor: hexColor,
+                      backgroundImage: color.image ? `url(${color.image})` : undefined,
+                      backgroundSize: "cover",
+                    }}
+                    title={color.name}
+                  >
+                    {(hexColor.toLowerCase() === "#ffffff" || hexColor.toLowerCase() === "#faf9f6") && (
+                      <span className="absolute inset-0 rounded-full border border-stone-200/80" />
+                    )}
+                  </button>
+                );
+              })}
+              {product.colors.length > 4 && (
+                <span className="text-[8.5px] font-poppins text-stone-400 font-medium">
+                  +{product.colors.length - 4}
                 </span>
               )}
-              <span className="text-[11.5px] md:text-[12.5px] font-poppins font-bold text-[#1C1B19] leading-tight">
-                Rs. {product.price.toLocaleString()}
-              </span>
             </div>
-
-            {isOutOfStock ? (
-              <button
-                disabled
-                className="py-1.5 px-3 bg-stone-100 border border-stone-200 text-stone-400 rounded-md font-poppins text-[8.5px] font-bold tracking-[0.15em] flex items-center justify-center gap-1.5 cursor-not-allowed outline-none shrink-0 uppercase pointer-events-none"
-                title="Product is currently out of stock"
-              >
-                <span>OUT OF STOCK</span>
-              </button>
-            ) : (
-              <motion.button
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (onAddToCart) onAddToCart(product, 1, selectedColor);
-                }}
-                className="group/btn btn-liquid btn-liquid-white py-1.5 px-3 bg-[#1C1B19] text-white rounded-md font-poppins text-[8.5px] font-extrabold tracking-[0.15em] flex items-center justify-center gap-1.5 cursor-pointer shadow-sm hover:shadow-md outline-none shrink-0 uppercase transition-all duration-300"
-                title="Add to cart"
-              >
-                <ShoppingCart className="w-3.5 h-3.5 relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]" />
-                <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]">
-                  ADD TO CART
-                </span>
-              </motion.button>
-            )}
-          </div>
+          )}
         </div>
       </div>
     </motion.div>

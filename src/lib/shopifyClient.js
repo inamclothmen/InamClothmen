@@ -2,8 +2,8 @@
  * Shopify Headless Client
  */
 
-const domain = import.meta.env.VITE_SHOPIFY_STORE_DOMAIN;
-const storefrontAccessToken = import.meta.env.VITE_SHOPIFY_STOREFRONT_TOKEN;
+const domain = (typeof import.meta !== "undefined" && import.meta.env?.VITE_SHOPIFY_STORE_DOMAIN) || "ipstjh-tv.myshopify.com";
+const storefrontAccessToken = (typeof import.meta !== "undefined" && import.meta.env?.VITE_SHOPIFY_STOREFRONT_TOKEN) || "1e8b3b69d68a789d8b8b0a4c3c261148";
 
 // Request Deduplication and Caching
 const pendingRequests = new Map();

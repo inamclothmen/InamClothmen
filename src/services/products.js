@@ -1,5 +1,6 @@
-import { shopifyFetch } from "../lib/shopifyClient";
-import { GET_ALL_PRODUCTS, GET_PRODUCT_BY_HANDLE } from "../lib/graphql";
+import { shopifyFetch } from "../lib/shopifyClient.js";
+import { GET_ALL_PRODUCTS, GET_PRODUCT_BY_HANDLE } from "../lib/graphql.js";
+import { getColorHex } from "../utils/colorUtils.js";
 
 // Mapper to transform Shopify Product node into the expected internal structure
 export const transformShopifyProduct = (node) => {
@@ -16,8 +17,10 @@ export const transformShopifyProduct = (node) => {
   const options = rawOptions
     .filter(opt => opt && opt.name && !(opt.name.toLowerCase() === 'title' && opt.values?.[0] === 'Default Title'))
     .map(opt => ({
+      id: opt.id,
       name: opt.name,
-      values: opt.values || []
+      values: opt.values || [],
+      optionValues: opt.optionValues || []
     }));
 
   // Dynamic Variants extraction
@@ -36,11 +39,80 @@ export const transformShopifyProduct = (node) => {
     };
   }) || [];
 
-  // Dynamic Color Extraction
+  // 1. Dynamic Extraction from Shopify Category Metafields (shopify.color-pattern)
+  const categorySwatches = [];
+  const catNodes = node.categoryColor?.references?.nodes || [];
+  for (const catNode of catNodes) {
+    const fields = catNode.fields || [];
+    const label = fields.find(f => f.key === 'label')?.value;
+    const color = fields.find(f => f.key === 'color')?.value;
+    const imgField = fields.find(f => f.key === 'image' || f.key === 'pattern');
+    const imgUrl = imgField?.reference?.image?.url || null;
+    if (label || color) {
+      categorySwatches.push({
+        name: label || 'Standard Color',
+        hex: color || null,
+        image: imgUrl
+      });
+    }
+  }
+
+  // 2. Dynamic Color Extraction from Variant Options & Swatches
   let colors = [];
   const colorOption = options.find(opt => opt.name.toLowerCase() === 'color' || opt.name.toLowerCase() === 'colour');
-  if (colorOption && colorOption.values && colorOption.values.length > 0) {
-    colors = colorOption.values.map(val => ({ name: val, hex: val.toLowerCase() }));
+  if (colorOption) {
+    if (colorOption.optionValues && colorOption.optionValues.length > 0) {
+      colors = colorOption.optionValues
+        .filter(ov => ov.name && !ov.name.startsWith('#'))
+        .map(ov => {
+          let hex = ov.swatch?.color;
+          let img = ov.swatch?.image?.previewImage?.url;
+
+          // If no option swatch, look in category metafield swatches
+          if (!hex) {
+            const matchedCat = categorySwatches.find(
+              cs => cs.name && cs.name.toLowerCase().trim() === ov.name.toLowerCase().trim()
+            );
+            if (matchedCat) {
+              hex = matchedCat.hex;
+              img = img || matchedCat.image;
+            }
+          }
+
+          // Check if option value itself is a hex code
+          if (!hex && /^#([0-9A-F]{3}){1,2}$/i.test(ov.name)) {
+            hex = ov.name;
+          }
+
+          return {
+            name: ov.name,
+            hex: hex || getColorHex(ov.name),
+            image: img || null
+          };
+        });
+    } else if (colorOption.values && colorOption.values.length > 0) {
+      colors = colorOption.values
+        .filter(val => !val.startsWith('#'))
+        .map(val => {
+          const matchedCat = categorySwatches.find(
+            cs => cs.name && cs.name.toLowerCase().trim() === val.toLowerCase().trim()
+          );
+          return {
+            name: val,
+            hex: matchedCat?.hex || (val.startsWith('#') ? val : getColorHex(val)),
+            image: matchedCat?.image || null
+          };
+        });
+    }
+  }
+
+  // 3. If product has no variant color options, but has Category Metafield swatches, use them!
+  if (colors.length === 0 && categorySwatches.length > 0) {
+    colors = categorySwatches.map(cs => ({
+      name: cs.name,
+      hex: cs.hex || getColorHex(cs.name),
+      image: cs.image || null
+    }));
   }
 
   // Dynamic Fabric Extraction (Metafields -> Options -> Tags -> Product Type)
