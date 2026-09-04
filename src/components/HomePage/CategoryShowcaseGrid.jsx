@@ -138,7 +138,7 @@ export default function CategoryShowcaseGrid({ onSelectCategory }) {
                     onSelectCategory(target);
                   }
                 }}
-                className="group relative cursor-pointer overflow-hidden aspect-[4/4.7] bg-stone-100 shadow-[0_4px_16px_rgba(28,27,25,0.02)] border border-stone-200/40 rounded-xl transition-colors duration-300 ease-out"
+                className="group relative cursor-pointer overflow-hidden aspect-[4/4.7] bg-stone-100 shadow-[0_4px_16px_rgba(28,27,25,0.02)] border border-stone-200/40 rounded-[6px] transition-colors duration-300 ease-out"
                 id={`category-card-${product.targetHandle || product.handle}-${idx}`}
               >
                 {/* Image with premium hover zoom and brightness effect */}
@@ -165,9 +165,6 @@ export default function CategoryShowcaseGrid({ onSelectCategory }) {
 
                 {/* White Typography Content */}
                 <div className="absolute inset-x-0 bottom-0 p-5 md:p-6 z-10 flex flex-col justify-end h-full">
-                  <span className="text-[8.5px] font-poppins tracking-[0.22em] text-[#C5A880] font-bold uppercase mb-1 block">
-                    {product.category !== "uncategorized" ? product.category : "PREMIUM"}
-                  </span>
                   <h3 className="font-poppins text-lg sm:text-xl text-white font-medium mb-1 leading-tight group-hover:text-[#FAF3E7] transition-colors duration-300">
                     {product.name}
                   </h3>

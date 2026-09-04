@@ -1,12 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "motion/react";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { fetchHomepageBanners } from "../../services/homepageBannerService";
-
-const wrap = (min, max, v) => {
-  const rangeSize = max - min;
-  return ((((v - min) % rangeSize) + rangeSize) % rangeSize) + min;
-};
 
 // Resilient default fallback in case Shopify API is offline or unreachable
 const FALLBACK_BANNERS = [
@@ -60,52 +54,20 @@ const FALLBACK_BANNERS = [
   },
 ];
 
-// Contiguous edge-to-edge slide transition:
-// Incoming and outgoing images move in parallel like a continuous attached ribbon (flush side-by-side)
-const wrapVariants = {
-  enter: (dir) => ({
-    x: dir >= 0 ? "100%" : "-100%",
-  }),
-  center: {
-    x: "0%",
-    transition: {
-      x: { duration: 0.7, ease: [0.25, 1, 0.5, 1] },
-    },
-  },
-  exit: (dir) => ({
-    x: dir >= 0 ? "-100%" : "100%",
-    transition: {
-      x: { duration: 0.7, ease: [0.25, 1, 0.5, 1] },
-    },
-  }),
-};
-
-const imageVariants = {
-  enter: { scale: 1 },
-  center: { scale: 1 },
-  exit: { scale: 1 },
-};
-
-const textVariants = {
-  hidden: { y: 22, opacity: 0 },
-  show: (delay = 0) => ({
-    y: 0,
-    opacity: 1,
-    transition: { duration: 0.65, delay, ease: [0.16, 1, 0.3, 1] },
-  }),
-};
-
 export default function HomeHeroSection({ onSelectCategory }) {
   const [banners, setBanners] = useState(FALLBACK_BANNERS);
-  const [[page, direction], setPage] = useState([0, 0]);
-  const [isFirstRender, setIsFirstRender] = useState(true);
-  const containerRef = useRef(null);
+  const totalBanners = banners.length;
 
-  // Initial load entrance animation timer
-  useEffect(() => {
-    const t = setTimeout(() => setIsFirstRender(false), 1400);
-    return () => clearTimeout(t);
-  }, []);
+  // Infinite contiguous slider state
+  // Index 1 corresponds to banners[0] because index 0 is banners[last] clone
+  const [index, setIndex] = useState(1);
+  const [withTransition, setWithTransition] = useState(true);
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  const containerRef = useRef(null);
+  const touchStartX = useRef(null);
+  const touchStartY = useRef(null);
+  const isSwiping = useRef(false);
 
   // Load Shopify Metaobjects (type: "homepage_banner") as single source of truth
   useEffect(() => {
@@ -133,10 +95,10 @@ export default function HomeHeroSection({ onSelectCategory }) {
     };
   }, []);
 
-  // Preload remaining banner images in background for instant transition
+  // Preload all banner images in background for instant transition
   useEffect(() => {
-    if (banners && banners.length > 1) {
-      banners.slice(1).forEach((b) => {
+    if (banners && banners.length > 0) {
+      banners.forEach((b) => {
         if (b.image) {
           const img = new Image();
           img.src = b.image;
@@ -145,33 +107,105 @@ export default function HomeHeroSection({ onSelectCategory }) {
     }
   }, [banners]);
 
-  const totalBanners = banners.length;
-  const bannerIndex = totalBanners > 0 ? wrap(0, totalBanners, page) : 0;
-  const currentBanner = banners[bannerIndex] || banners[0];
+  // Extended banners for contiguous infinite loop:
+  // [LastBanner_Clone, Banner0, Banner1, ..., BannerN, Banner0_Clone]
+  const displayBanners =
+    totalBanners > 1
+      ? [banners[totalBanners - 1], ...banners, banners[0]]
+      : banners;
 
-  const paginate = (newDirection) => {
-    if (totalBanners <= 1) return;
-    setPage([page + newDirection, newDirection]);
+  // Active banner index for indicators (0 to totalBanners - 1)
+  const activeBannerIndex =
+    totalBanners <= 1
+      ? 0
+      : index === 0
+      ? totalBanners - 1
+      : index === totalBanners + 1
+      ? 0
+      : index - 1;
+
+  const paginate = (dir) => {
+    if (totalBanners <= 1 || isAnimating) return;
+    setWithTransition(true);
+    setIsAnimating(true);
+    setIndex((prev) => prev + dir);
   };
 
-  // Autoplay timer: 5s per slide, continuously slides without pausing on hover
+  const goToBanner = (targetIdx) => {
+    if (isAnimating) return;
+    setWithTransition(true);
+    setIsAnimating(true);
+    setIndex(targetIdx + 1);
+  };
+
+  // Re-enable CSS transition after instantaneous boundary rewinds
+  useEffect(() => {
+    if (!withTransition) {
+      const raf = requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setWithTransition(true);
+        });
+      });
+      return () => cancelAnimationFrame(raf);
+    }
+  }, [withTransition]);
+
+  // Handle seamless wrap when sliding past boundaries
+  const handleTransitionEnd = (e) => {
+    // Only respond to main slider container transform transition
+    if (e.target !== e.currentTarget) return;
+    setIsAnimating(false);
+
+    if (index === totalBanners + 1) {
+      // Reached Banner0 clone at end -> jump to real Banner0 (index 1) instantly
+      setWithTransition(false);
+      setIndex(1);
+    } else if (index === 0) {
+      // Reached LastBanner clone at start -> jump to real LastBanner (index totalBanners) instantly
+      setWithTransition(false);
+      setIndex(totalBanners);
+    }
+  };
+
+  // Autoplay timer: 5s per slide
   useEffect(() => {
     if (totalBanners <= 1) return;
     const timer = setInterval(() => {
       paginate(1);
     }, 5000);
     return () => clearInterval(timer);
-  }, [page, totalBanners]);
+  }, [totalBanners, isAnimating, index]);
 
-  const swipeConfidenceThreshold = 10000;
-  const swipePower = (offset, velocity) => Math.abs(offset) * velocity;
+  // Mobile Touch Swipe Handling
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+    isSwiping.current = true;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null || !isSwiping.current) return;
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    const dy = e.changedTouches[0].clientY - touchStartY.current;
+
+    // Horizontal swipe threshold
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 35) {
+      if (dx < 0) {
+        paginate(1);
+      } else {
+        paginate(-1);
+      }
+    }
+    touchStartX.current = null;
+    touchStartY.current = null;
+    isSwiping.current = false;
+  };
 
   // Handle banner navigation (clicking CTA button)
   const handleBannerClick = (banner) => {
     if (!banner || !banner.redirectUrl) return;
     const url = banner.redirectUrl.trim();
 
-    // External link
     if (url.startsWith("http://") || url.startsWith("https://")) {
       try {
         const parsed = new URL(url);
@@ -218,133 +252,88 @@ export default function HomeHeroSection({ onSelectCategory }) {
     }
   };
 
-  if (!currentBanner) return null;
+  if (!banners || banners.length === 0) return null;
 
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[260px] sm:h-[280px] md:h-[320px] lg:h-[500px] xl:h-[600px] overflow-hidden isolation-isolate bg-[#0f0e0d] select-none group"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      className="relative w-full h-[260px] sm:h-[280px] md:h-[320px] lg:h-[500px] xl:h-[600px] overflow-hidden bg-[#FAF9F6] select-none group"
       id="home-hero-stacked-banners"
     >
-      <AnimatePresence initial={false} custom={direction} mode="parallel">
-        <motion.div
-          key={page}
-          custom={direction}
-          variants={wrapVariants}
-          initial="enter"
-          animate="center"
-          exit="exit"
-          drag={totalBanners > 1 ? "x" : false}
-          dragConstraints={{ left: 0, right: 0 }}
-          dragElastic={0.8}
-          onDragEnd={(e, { offset, velocity }) => {
-            const swipe = swipePower(offset.x, velocity.x);
-            if (swipe < -swipeConfidenceThreshold) {
-              paginate(1);
-            } else if (swipe > swipeConfidenceThreshold) {
-              paginate(-1);
-            }
-          }}
-          className="absolute inset-0 w-full h-full will-change-transform cursor-grab active:cursor-grabbing overflow-hidden"
-        >
-          {/* Animated Background Banner Image */}
-          <motion.img
-            custom={direction}
-            variants={imageVariants}
-            initial={isFirstRender ? { scale: 1.12, opacity: 0 } : "enter"}
-            animate={isFirstRender ? { scale: 1, opacity: 1 } : "center"}
-            exit="exit"
-            transition={
-              isFirstRender
-                ? { duration: 1.3, ease: [0.16, 1, 0.3, 1] }
-                : undefined
-            }
-            src={currentBanner.image}
-            alt={currentBanner.title || "Homepage Banner"}
-            loading={bannerIndex === 0 ? "eager" : "lazy"}
-            fetchPriority={bannerIndex === 0 ? "high" : "auto"}
-            decoding={bannerIndex === 0 ? "sync" : "async"}
-            width="1200"
-            height="1600"
-            style={{ willChange: "transform" }}
-            className="hero-bg-img absolute inset-0 w-full h-full object-cover object-center will-change-transform pointer-events-none"
-          />
+      {/* ── Contiguous Horizontal Sliding Ribbon (Touching side-by-side, ZERO black screen gap) ── */}
+      <div
+        onTransitionEnd={handleTransitionEnd}
+        className="flex w-full h-full will-change-transform"
+        style={{
+          transform: `translateX(-${totalBanners > 1 ? index * 100 : 0}%)`,
+          transition: withTransition
+            ? "transform 0.65s cubic-bezier(0.25, 1, 0.5, 1)"
+            : "none",
+        }}
+      >
+        {displayBanners.map((banner, i) => (
+          <div
+            key={`${banner.id}-${i}`}
+            className="relative w-full h-full shrink-0 overflow-hidden bg-[#FAF9F6]"
+          >
+            {/* Background Banner Image */}
+            <img
+              src={banner.image}
+              alt={banner.title || "Homepage Banner"}
+              loading={i === 1 || i === 0 ? "eager" : "lazy"}
+              fetchPriority={i === 1 ? "high" : "auto"}
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
+            />
 
-          {/* Banner Content (Typography & CTA Button) */}
-          <div className="absolute inset-0 z-10 max-w-[1600px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 h-full pointer-events-none">
-            {/* Center Text block - Generous left padding */}
-            <motion.div
-              initial={isFirstRender ? { y: 35, opacity: 0 } : false}
-              animate={isFirstRender ? { y: 0, opacity: 1 } : undefined}
-              transition={
-                isFirstRender
-                  ? { duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }
-                  : undefined
-              }
-              className="absolute left-7 sm:left-12 md:left-16 lg:left-24 xl:left-28 top-1/2 -translate-y-1/2"
-            >
-              <div className="flex flex-col items-start text-left">
-                <div className="select-none relative">
-                  <motion.div
-                    custom={0.15}
-                    variants={textVariants}
-                    initial="hidden"
-                    animate="show"
-                    className="hero-title-part font-poppins italic text-[32px] sm:text-4xl md:text-5xl lg:text-6xl xl:text-[90px] text-[#C0A175] opacity-95 drop-shadow-2xl tracking-widest leading-none"
-                  >
-                    {currentBanner.main || currentBanner.title}
-                  </motion.div>
-                  <span className="absolute -top-3 left-0 w-2 h-10 bg-[#C5A880]/30 rounded-full hidden md:block"></span>
+            {/* Banner Content (Typography & CTA Button) */}
+            <div className="absolute inset-0 z-10 max-w-[1600px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 h-full pointer-events-none">
+              {/* Center Text block */}
+              <div className="absolute left-7 sm:left-12 md:left-16 lg:left-24 xl:left-28 top-1/2 -translate-y-1/2">
+                <div className="flex flex-col items-start text-left">
+                  <div className="select-none relative">
+                    <div className="hero-title-part font-poppins italic text-[32px] sm:text-4xl md:text-5xl lg:text-6xl xl:text-[90px] text-[#C0A175] opacity-95 drop-shadow-2xl tracking-widest leading-none">
+                      {banner.main || banner.title}
+                    </div>
+                    <span className="absolute -top-3 left-0 w-2 h-10 bg-[#C5A880]/30 rounded-full hidden md:block"></span>
+                  </div>
+
+                  {banner.sub && (
+                    <div className="hero-title-part font-poppins text-[13px] sm:text-base md:text-xl lg:text-2xl text-[#2B2B2B] uppercase tracking-[0.35em] font-semibold mt-1 md:mt-2">
+                      {banner.sub}
+                    </div>
+                  )}
                 </div>
-
-                {currentBanner.sub && (
-                  <motion.div
-                    custom={0.3}
-                    variants={textVariants}
-                    initial="hidden"
-                    animate="show"
-                    className="hero-title-part font-poppins text-[13px] sm:text-base md:text-xl lg:text-2xl text-[#2B2B2B] uppercase tracking-[0.35em] font-semibold mt-1 md:mt-2"
-                  >
-                    {currentBanner.sub}
-                  </motion.div>
-                )}
               </div>
-            </motion.div>
 
-            {/* CTA Button - Enhanced mobile & desktop bottom padding */}
-            <motion.div
-              initial={isFirstRender ? { y: 25, opacity: 0, scale: 0.95 } : false}
-              animate={isFirstRender ? { y: 0, opacity: 1, scale: 1 } : undefined}
-              transition={
-                isFirstRender
-                  ? { duration: 0.8, delay: 0.4, ease: [0.16, 1, 0.3, 1] }
-                  : undefined
-              }
-              custom={0.45}
-              variants={textVariants}
-              className="absolute left-7 sm:left-12 md:left-16 lg:left-24 xl:left-28 bottom-7 sm:bottom-8 md:bottom-10 lg:bottom-12 pointer-events-auto"
-            >
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleBannerClick(currentBanner);
-                }}
-                className="hero-button group flex items-center gap-2 px-4 py-2 md:px-7 md:py-3 bg-black text-white hover:bg-[#c0a175] hover:text-black rounded-full text-[10px] sm:text-xs md:text-sm font-semibold uppercase tracking-[0.2em] transition-all duration-300 shadow-xl hover:scale-105 cursor-pointer"
-                title={`Explore ${currentBanner.title}`}
-              >
-                <span>{currentBanner.cta || "EXPLORE COLLECTION"}</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </button>
-            </motion.div>
+              {/* CTA Button */}
+              <div className="absolute left-7 sm:left-12 md:left-16 lg:left-24 xl:left-28 bottom-7 sm:bottom-8 md:bottom-10 lg:bottom-12 pointer-events-auto">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleBannerClick(banner);
+                  }}
+                  className="hero-button group flex items-center gap-2 px-4 py-2 md:px-7 md:py-3 bg-black text-white hover:bg-[#c0a175] hover:text-black rounded-full text-[10px] sm:text-xs md:text-sm font-semibold uppercase tracking-[0.2em] transition-all duration-300 shadow-xl hover:scale-105 cursor-pointer"
+                  title={`Explore ${banner.title}`}
+                >
+                  <span>{banner.cta || "EXPLORE COLLECTION"}</span>
+                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+                </button>
+              </div>
+            </div>
           </div>
-        </motion.div>
-      </AnimatePresence>
+        ))}
+      </div>
 
-      {/* Navigation Arrows (Desktop Only - Compact & Non-overlapping) */}
+      {/* Navigation Arrows (Desktop Only) */}
       {totalBanners > 1 && (
         <>
           <div className="hidden lg:block absolute left-3 lg:left-5 top-1/2 -translate-y-1/2 z-20 pointer-events-none">
             <button
+              type="button"
               className="w-8 h-8 lg:w-9 lg:h-9 flex items-center justify-center rounded-full bg-black/25 hover:bg-black/60 text-white backdrop-blur-md border border-white/20 opacity-0 group-hover:opacity-100 hover:scale-110 transition-all duration-300 cursor-pointer pointer-events-auto shadow-md"
               onClick={(e) => {
                 e.stopPropagation();
@@ -357,6 +346,7 @@ export default function HomeHeroSection({ onSelectCategory }) {
           </div>
           <div className="hidden lg:block absolute right-3 lg:right-5 top-1/2 -translate-y-1/2 z-20 pointer-events-none">
             <button
+              type="button"
               className="w-8 h-8 lg:w-9 lg:h-9 flex items-center justify-center rounded-full bg-black/25 hover:bg-black/60 text-white backdrop-blur-md border border-white/20 opacity-0 group-hover:opacity-100 hover:scale-110 transition-all duration-300 cursor-pointer pointer-events-auto shadow-md"
               onClick={(e) => {
                 e.stopPropagation();
@@ -370,33 +360,25 @@ export default function HomeHeroSection({ onSelectCategory }) {
         </>
       )}
 
-      {/* Luxury Progress Indicators */}
+      {/* Progress Indicators */}
       {totalBanners > 1 && (
         <div className="absolute bottom-3 sm:bottom-4 md:bottom-5 left-1/2 -translate-x-1/2 z-20 flex gap-2">
-          {banners.map((_, index) => {
-            const isActive = index === bannerIndex;
+          {banners.map((_, i) => {
+            const isActive = i === activeBannerIndex;
             return (
               <div
-                key={index}
+                key={i}
                 onClick={(e) => {
                   e.stopPropagation();
-                  const dir = index > bannerIndex ? 1 : -1;
-                  if (!isActive) setPage([page + (index - bannerIndex), dir]);
+                  goToBanner(i);
                 }}
-                className={`h-[2px] bg-white/20 overflow-hidden cursor-pointer rounded-full transition-all duration-500 ${
+                className={`h-[2px] bg-white/30 overflow-hidden cursor-pointer rounded-full transition-all duration-300 ${
                   isActive
-                    ? "w-[45px] sm:w-[60px]"
-                    : "w-[15px] hover:w-[25px] hover:bg-white/40"
+                    ? "w-[45px] sm:w-[60px] bg-white"
+                    : "w-[15px] hover:w-[25px] hover:bg-white/60"
                 }`}
-                aria-label={`Go to banner ${index + 1}`}
-              >
-                {isActive && (
-                  <div
-                    className="h-full bg-white origin-left hero-progress-fill"
-                    key={page}
-                  />
-                )}
-              </div>
+                aria-label={`Go to banner ${i + 1}`}
+              />
             );
           })}
         </div>

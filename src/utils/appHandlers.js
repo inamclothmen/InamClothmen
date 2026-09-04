@@ -26,10 +26,14 @@ export const useAppHandlers = ({
       }
     }
     cat = cat === "all-season-fabric" ? "all-season-fabrics" : cat;
+    if (cat === "wishlist") {
+      setIsWishlistModalOpen(true);
+      return;
+    }
     setActiveProductHandle(null);
     setSelectedCategory(cat);
     const exactRoutes = [
-      "login", "signup", "forgot-password", "account", "orders", "addresses", "wishlist", "checkout", "contact", "cart",
+      "login", "signup", "forgot-password", "account", "orders", "addresses", "checkout", "contact", "cart",
       "privacy-policy", "terms-and-conditions", "shipping-policy", "return-refund-policy", "cancellation-policy"
     ];
     const targetPath = cat === "all" ? "/" : exactRoutes.includes(cat) ? `/${cat}` : `/collection/${cat}`;
@@ -60,12 +64,6 @@ export const useAppHandlers = ({
 
   const handleToggleWishlistWrapper = (productId) => {
     toggleWishlist(productId);
-    if (wishlist.includes(productId)) {
-      triggerToast("Removed specimen from wishlist.");
-    } else {
-      const matchedProd = products.find((p) => p.id === productId || p.handle === productId);
-      triggerToast(`✓ Added ${matchedProd?.name || "Specimen"} to your wishlist!`);
-    }
   };
 
   const handleCloseProductDetail = (selectedCategory) => {

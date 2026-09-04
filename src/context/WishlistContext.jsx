@@ -40,17 +40,22 @@ export function WishlistProvider({ children }) {
   }, [activeCustomerId]);
 
   const handleToggleWishlist = (productId) => {
-    let updated = [...wishlist];
-    if (updated.includes(productId)) {
-      updated = updated.filter(id => id !== productId);
-    } else {
-      updated.push(productId);
-    }
-    setWishlist(updated);
+    setWishlist((prev) => {
+      const updated = prev.includes(productId)
+        ? prev.filter((id) => id !== productId)
+        : [...prev, productId];
+      try {
+        localStorage.setItem(getWishlistKey(activeCustomerId), JSON.stringify(updated));
+      } catch (e) {}
+      return updated;
+    });
+  };
+
+  const handleClearWishlist = () => {
+    setWishlist([]);
     try {
-      localStorage.setItem(getWishlistKey(activeCustomerId), JSON.stringify(updated));
-    } catch (e) {
-    }
+      localStorage.setItem(getWishlistKey(activeCustomerId), JSON.stringify([]));
+    } catch (e) {}
   };
 
   return (
@@ -58,7 +63,8 @@ export function WishlistProvider({ children }) {
       value={{
         wishlist,
         toggleWishlist: handleToggleWishlist,
-        syncWithCustomer: setActiveCustomerId
+        clearWishlist: handleClearWishlist,
+        syncWithCustomer: setActiveCustomerId,
       }}
     >
       {children}

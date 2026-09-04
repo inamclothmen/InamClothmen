@@ -102,7 +102,7 @@ export default function App() {
   } = useCart(customer?.id);
   const isLoggedIn = !!customer;
 
-  const { wishlist, toggleWishlist, syncWithCustomer } = useWishlistContext();
+  const { wishlist, toggleWishlist, clearWishlist, syncWithCustomer } = useWishlistContext();
 
   useEffect(() => {
     syncWithCustomer(customer?.id || "guest");
@@ -180,6 +180,12 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [activeProduct, selectedCategory]);
 
+  useEffect(() => {
+    const handleOpenWishlist = () => setIsWishlistModalOpen(true);
+    window.addEventListener("openWishlistModal", handleOpenWishlist);
+    return () => window.removeEventListener("openWishlistModal", handleOpenWishlist);
+  }, [setIsWishlistModalOpen]);
+
   const sampleUser = customer || {
     name: "Guest Client",
     email: "",
@@ -218,7 +224,7 @@ export default function App() {
             handlers.handleSelectCategory("account");
           }
         },
-        onOpenWishlist: () => handlers.handleSelectCategory("wishlist"),
+        onOpenWishlist: () => setIsWishlistModalOpen(true),
         selectedCategory,
         onSelectCategory: handlers.handleSelectCategory,
         searchTerm,
@@ -354,6 +360,8 @@ export default function App() {
           products={products}
           handleSelectProduct={handlers.handleSelectProduct}
           handleToggleWishlistWrapper={handlers.handleToggleWishlistWrapper}
+          onAddToCart={handlers.handleAddToCartWrapper}
+          clearWishlist={clearWishlist}
         />
       </React.Suspense>
 

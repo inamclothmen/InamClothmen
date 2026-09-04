@@ -13,10 +13,17 @@ export const useAppRouting = () => {
     const handleLocationChange = () => {
       const path = window.location.pathname;
       const exactRoutes = [
-        "login", "signup", "forgot-password", "account", "orders", "addresses", "wishlist", "contact", "cart", "sso-callback",
+        "login", "signup", "forgot-password", "account", "orders", "addresses", "contact", "cart", "sso-callback",
         "privacy-policy", "terms-and-conditions", "shipping-policy", "return-refund-policy", "cancellation-policy"
       ];
       const exactRoute = path.replace(/^\//, "");
+      if (exactRoute === "wishlist" || path === "/wishlist") {
+        window.history.replaceState(null, "", "/");
+        setSelectedCategory("all");
+        setActiveProductHandle(null);
+        window.dispatchEvent(new CustomEvent("openWishlistModal"));
+        return;
+      }
       if (path.startsWith("/discount/") || path === "/discount") {
         const rawCode = path.replace(/^\/discount\/?/, "").split("/")[0].split("?")[0];
         const normalizedCode = rawCode ? decodeURIComponent(rawCode).trim().toUpperCase() : "";

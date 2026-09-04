@@ -34,7 +34,7 @@ export default function ContactPage() {
         {/* Action Buttons Above Fold */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-2xl mx-auto">
           <a
-            href="tel:+918510809293"
+            href="tel:+918130474881"
             className="w-full sm:w-auto bg-[#1C1B19] text-white hover:bg-[#C5A880] py-3.5 px-6 rounded-full font-poppins text-xs font-bold tracking-widest uppercase transition-all duration-300 flex items-center justify-center gap-2 shadow-md hover:shadow-xl hover:scale-105"
           >
             <Phone size={14} /> Call Now
@@ -71,8 +71,8 @@ export default function ContactPage() {
             {
               icon: Phone,
               title: "Helpline",
-              detail: "+91 8510809293",
-              link: "tel:+918510809293",
+              detail: "+91 81304 74881",
+              link: "tel:+918130474881",
             },
             {
               icon: Clock,
@@ -182,9 +182,9 @@ export default function ContactPage() {
               },
               {
                 title: "Customer Care",
-                detail: "+91 8510809293",
+                detail: "+91 81304 74881",
                 desc: "Call our flagship helpline for order changes or returns.",
-                link: "tel:+918510809293",
+                link: "tel:+918130474881",
                 action: "Call Now",
               },
               {
