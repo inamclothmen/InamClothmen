@@ -15,9 +15,6 @@ const VirtualConcierge = React.lazy(
 const WhatsAppButton = React.lazy(
   () => import("./components/WhatsAppButton/WhatsAppButton"),
 );
-const KwikPassModal = React.lazy(
-  () => import("./components/Auth/KwikPassModal"),
-);
 const AccountModal = React.lazy(
   () => import("./components/AccountModal/AccountModal"),
 );
@@ -51,6 +48,7 @@ import { useCollectionImagesStore } from "./store/useCollectionImagesStore";
 import { getCollectionImages } from "./services/collections";
 import { initGokwik } from "./services/gokwik";
 import { initGA } from "./services/analytics";
+import { triggerKwikPassLogin } from "./services/kwikpass";
 
 export default function App() {
   const { collections, setCollections } = useCollectionImagesStore();
@@ -168,13 +166,8 @@ export default function App() {
     setIsLoginModalOpen,
   } = useModals();
 
-  const [hasOpenedLogin, setHasOpenedLogin] = useState(false);
   const [hasOpenedProfile, setHasOpenedProfile] = useState(false);
   const [hasOpenedWishlist, setHasOpenedWishlist] = useState(false);
-
-  useEffect(() => {
-    if (isLoginModalOpen) setHasOpenedLogin(true);
-  }, [isLoginModalOpen]);
 
   useEffect(() => {
     if (isProfileOpen) setHasOpenedProfile(true);
@@ -216,10 +209,10 @@ export default function App() {
   }, [setIsWishlistModalOpen]);
 
   useEffect(() => {
-    const handleOpenLogin = () => setIsLoginModalOpen(true);
+    const handleOpenLogin = () => triggerKwikPassLogin();
     window.addEventListener("openLoginModal", handleOpenLogin);
     return () => window.removeEventListener("openLoginModal", handleOpenLogin);
-  }, [setIsLoginModalOpen]);
+  }, []);
 
   const sampleUser = customer || {
     name: "Guest Client",
@@ -254,12 +247,12 @@ export default function App() {
         onOpenCart: () => handlers.handleSelectCategory("cart"),
         onOpenProfile: () => {
           if (!isLoggedIn) {
-            setIsLoginModalOpen(true);
+            triggerKwikPassLogin();
           } else {
             handlers.handleSelectCategory("account");
           }
         },
-        onOpenLogin: () => setIsLoginModalOpen(true),
+        onOpenLogin: () => triggerKwikPassLogin(),
         onOpenWishlist: () => setIsWishlistModalOpen(true),
         selectedCategory,
         onSelectCategory: handlers.handleSelectCategory,
@@ -319,7 +312,7 @@ export default function App() {
           triggerToast("Logged out successfully.");
         }}
         products={products}
-        onAuthRequired={() => setIsLoginModalOpen(true)}
+        onAuthRequired={() => triggerKwikPassLogin()}
       />
       </main>
 
@@ -335,7 +328,7 @@ export default function App() {
       )}
 
       <React.Suspense fallback={null}>
-        {!isCartOpen && !isLoginModalOpen && <WhatsAppButton />}
+        {!isCartOpen && <WhatsAppButton />}
       </React.Suspense>
 
       {/* Mobile Bottom Navigation — mobile only, no desktop impact */}
@@ -349,18 +342,6 @@ export default function App() {
           isCartOpen: selectedCategory === "cart",
         })}
       </React.Suspense>
-
-      {hasOpenedLogin && (
-        <React.Suspense fallback={null}>
-          <KwikPassModal
-            isOpen={isLoginModalOpen}
-            onClose={() => setIsLoginModalOpen(false)}
-            onLoginSuccess={() => {
-              triggerToast("Successfully signed in with KwikPass.");
-            }}
-          />
-        </React.Suspense>
-      )}
 
       {hasOpenedProfile && (
         <React.Suspense fallback={null}>

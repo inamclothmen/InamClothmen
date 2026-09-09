@@ -1,6 +1,7 @@
 import { createCart, addToCart as apiAddToCart, getShopPrimaryDomain } from "../services/cart";
 import { triggerGokwikCheckout } from "../services/gokwik";
 import { trackAddToCart, trackBeginCheckout } from "../services/analytics";
+import { triggerKwikPassLogin } from "../services/kwikpass";
 
 export const useAppHandlers = ({
   setActiveProductHandle,
@@ -31,7 +32,7 @@ export const useAppHandlers = ({
       return;
     }
     if (cat === "login" || cat === "signup" || cat === "forgot-password") {
-      setIsLoginModalOpen(true);
+      triggerKwikPassLogin();
       return;
     }
     setActiveProductHandle(null);

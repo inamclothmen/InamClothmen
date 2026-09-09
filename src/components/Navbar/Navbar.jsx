@@ -940,7 +940,8 @@ const Navbar = React.memo(function Navbar({
                     if (onOpenLogin) onOpenLogin();
                     else onSelectCategory("login");
                   }}
-                  className="px-3 py-1.5 text-xs font-poppins font-semibold text-stone-700 hover:text-[#C5A880] transition-colors cursor-pointer"
+                  className="kwikpass-login kp-login px-3 py-1.5 text-xs font-poppins font-semibold text-stone-700 hover:text-[#C5A880] transition-colors cursor-pointer"
+                  data-kwikpass-login="true"
                 >
                   Login
                 </button>
@@ -1403,7 +1404,8 @@ const Navbar = React.memo(function Navbar({
                         if (onOpenLogin) onOpenLogin();
                         else onSelectCategory("login");
                       }}
-                      className="w-full px-5 py-2.5 bg-stone-900 hover:bg-[#C5A880] text-white hover:text-[#1C1B19] rounded-full text-xs font-semibold tracking-wider transition-all duration-300 cursor-pointer text-center"
+                      className="kwikpass-login kp-login w-full px-5 py-2.5 bg-stone-900 hover:bg-[#C5A880] text-white hover:text-[#1C1B19] rounded-full text-xs font-semibold tracking-wider transition-all duration-300 cursor-pointer text-center"
+                      data-kwikpass-login="true"
                     >
                       Login
                     </button>
@@ -1576,7 +1578,8 @@ const Navbar = React.memo(function Navbar({
                             if (onOpenLogin) onOpenLogin();
                             else onSelectCategory("login");
                           }}
-                          className="w-full py-3 bg-stone-900 hover:bg-[#C5A880] text-white hover:text-[#1C1B19] font-semibold text-[13px] tracking-wider transition-all duration-300 cursor-pointer rounded-full text-center"
+                          className="kwikpass-login kp-login w-full py-3 bg-stone-900 hover:bg-[#C5A880] text-white hover:text-[#1C1B19] font-semibold text-[13px] tracking-wider transition-all duration-300 cursor-pointer rounded-full text-center"
+                          data-kwikpass-login="true"
                         >
                           Login
                         </button>

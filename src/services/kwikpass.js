@@ -11,6 +11,57 @@ export const KWIKPASS_CONFIG = {
 };
 
 /**
+ * Triggers GoKwik KwikPass Native Login Modal directly (zero custom UI)
+ */
+export const triggerKwikPassLogin = () => {
+  if (typeof window === "undefined") return;
+
+  // 1. Ensure merchantInfo is defined
+  if (!window.merchantInfo) {
+    window.merchantInfo = {
+      mid: KWIKPASS_CONFIG.mid,
+      environment: KWIKPASS_CONFIG.environment,
+      type: "merchantInfo",
+      storeId: KWIKPASS_CONFIG.storeId,
+      fbPixel: ""
+    };
+  }
+
+  // 2. If SDK native function exists, call it directly
+  if (typeof window.gokwikSdk?.openLoginModal === "function") {
+    window.gokwikSdk.openLoginModal();
+    return;
+  }
+  if (typeof window.open_login_modal === "function") {
+    window.open_login_modal();
+    return;
+  }
+  if (typeof window.triggerKwikPassLogin === "function") {
+    window.triggerKwikPassLogin();
+    return;
+  }
+
+  // 3. Dispatch native GoKwik KwikPass events
+  window.dispatchEvent(new CustomEvent("kp_open_login_modal"));
+  window.dispatchEvent(new CustomEvent("open_login_modal"));
+
+  // 4. Trigger click on hidden button with GoKwik classes
+  let triggerBtn = document.getElementById("kp-native-login-trigger");
+  if (!triggerBtn) {
+    triggerBtn = document.createElement("button");
+    triggerBtn.id = "kp-native-login-trigger";
+    triggerBtn.className = "kwikpass-login kp-login gokwik-login";
+    triggerBtn.setAttribute("data-kwikpass-login", "true");
+    triggerBtn.style.position = "fixed";
+    triggerBtn.style.left = "-9999px";
+    triggerBtn.style.opacity = "0";
+    triggerBtn.style.pointerEvents = "none";
+    document.body.appendChild(triggerBtn);
+  }
+  triggerBtn.click();
+};
+
+/**
  * Builds the URL for the GoKwik KwikPass login popup iframe
  */
 export const getKwikPassLoginUrl = () => {
