@@ -14,6 +14,42 @@ export const GOKWIK_CONFIG = {
   fbPixel: ""
 };
 
+let gokwikLoadingPromise = null;
+
+/**
+ * Dynamically loads GoKwik SDK script when needed or idle (never blocks initial render)
+ */
+export const loadGokwikScript = () => {
+  if (typeof window === "undefined") return Promise.resolve(false);
+  if (typeof window.triggerGokwikCustomCheckout === "function") return Promise.resolve(true);
+  if (gokwikLoadingPromise) return gokwikLoadingPromise;
+
+  gokwikLoadingPromise = new Promise((resolve) => {
+    const existing = document.querySelector('script[src*="merchant.integration.js"]');
+    if (existing) {
+      if (typeof window.triggerGokwikCustomCheckout === "function") {
+        resolve(true);
+      } else {
+        existing.addEventListener("load", () => resolve(true), { once: true });
+        existing.addEventListener("error", () => resolve(false), { once: true });
+      }
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://pdp.gokwik.co/merchant-integration/build/merchant.integration.js?v4";
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => {
+      console.warn("[GoKwik] Failed to load merchant integration script.");
+      resolve(false);
+    };
+    document.head.appendChild(script);
+  });
+
+  return gokwikLoadingPromise;
+};
+
 /**
  * Initializes GoKwik SDK global configuration and event listeners.
  */
@@ -53,6 +89,19 @@ export const initGokwik = () => {
     });
     window.__gokwikListenerAttached = true;
   }
+
+  // Defer script injection to idle time so it doesn't block initial page load / LCP
+  if (typeof window.triggerGokwikCustomCheckout !== "function") {
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(() => {
+        loadGokwikScript();
+      }, { timeout: 3000 });
+    } else {
+      setTimeout(() => {
+        loadGokwikScript();
+      }, 2000);
+    }
+  }
 };
 
 /**
@@ -85,7 +134,16 @@ export const triggerGokwikCheckout = (cartId) => {
       return false;
     }
   } else {
-    console.warn("[GoKwik] triggerGokwikCustomCheckout is not yet available on window.");
+    // If not ready yet, load immediately and attempt launch once loaded
+    loadGokwikScript().then((loaded) => {
+      if (loaded && typeof window.triggerGokwikCustomCheckout === "function") {
+        try {
+          window.triggerGokwikCustomCheckout();
+        } catch (err) {
+          console.error("[GoKwik] Failed to trigger custom checkout on deferred load:", err);
+        }
+      }
+    });
     return false;
   }
 };

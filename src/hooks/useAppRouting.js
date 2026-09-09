@@ -13,7 +13,7 @@ export const useAppRouting = () => {
     const handleLocationChange = () => {
       const path = window.location.pathname;
       const exactRoutes = [
-        "login", "signup", "forgot-password", "account", "orders", "addresses", "contact", "cart", "sso-callback",
+        "account", "orders", "addresses", "contact", "cart", "sso-callback",
         "privacy-policy", "terms-and-conditions", "shipping-policy", "return-refund-policy", "cancellation-policy"
       ];
       const exactRoute = path.replace(/^\//, "");
@@ -22,6 +22,20 @@ export const useAppRouting = () => {
         setSelectedCategory("all");
         setActiveProductHandle(null);
         window.dispatchEvent(new CustomEvent("openWishlistModal"));
+        return;
+      }
+      if (
+        exactRoute === "login" ||
+        exactRoute === "signup" ||
+        exactRoute === "forgot-password" ||
+        path === "/login" ||
+        path === "/signup" ||
+        path === "/forgot-password"
+      ) {
+        window.history.replaceState(null, "", "/");
+        setSelectedCategory("all");
+        setActiveProductHandle(null);
+        window.dispatchEvent(new CustomEvent("openLoginModal"));
         return;
       }
       if (path.startsWith("/discount/") || path === "/discount") {
@@ -43,9 +57,6 @@ export const useAppRouting = () => {
         return;
       } else if (path === "/checkout") {
         setSelectedCategory("checkout");
-        setActiveProductHandle(null);
-      } else if (exactRoute === "signup") {
-        setSelectedCategory("login");
         setActiveProductHandle(null);
       } else if (exactRoutes.includes(exactRoute)) {
         setSelectedCategory(exactRoute);

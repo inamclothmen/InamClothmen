@@ -9,6 +9,9 @@
   <!-- Preload Header Brand Logos -->
   <link rel="preload" as="image" href="/src/assets/images/inam_logo.webp" fetchpriority="high" type="image/webp" />
 
+  <!-- Preload Primary LCP Hero Banner (Shaves ~2s off Mobile LCP) -->
+  <link rel="preload" as="image" href="https://cdn.shopify.com/s/files/1/0982/9436/6578/collections/White_Collection_Home_result.webp?v=1784108233&width=800&format=webp" fetchpriority="high" type="image/webp" />
+
   <!-- Shopify CDN DNS & Preconnect -->
   <link rel="preconnect" href="https://cdn.shopify.com" crossorigin />
   <link rel="dns-prefetch" href="https://cdn.shopify.com" />
@@ -34,8 +37,7 @@
     window.Shopify = { shop: "inamclothmen.myshopify.com" };
   </script>
 
-  <!-- GoKwik Merchant Integration SDK -->
-  <script src="https://pdp.gokwik.co/merchant-integration/build/merchant.integration.js?v4" async></script>
+  <!-- GoKwik Merchant Configuration (Script is dynamically injected on idle/interaction) -->
   <script>
     window.merchantInfo = {
       mid: "1983dibvcu8t",

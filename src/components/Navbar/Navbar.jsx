@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Phone,
   Heart,
+  LogOut,
 } from "lucide-react";
 import { GrInstagram } from "react-icons/gr";
 import { FaFacebookF, FaYoutube, FaLinkedinIn } from "react-icons/fa";
@@ -21,8 +22,6 @@ import {
 import InamLogo from "../InamLogo";
 import saleBadgeImg from "../../assets/images/sale_Badge_result.webp";
 import { useProducts } from "../../hooks/useProducts";
-import { useSupabaseAuth } from "../../hooks/useSupabaseAuth";
-
 import { useNavigationStore } from "../../store/useNavigationStore";
 const MagneticIcon = ({
   children,
@@ -511,10 +510,36 @@ const Navbar = React.memo(function Navbar({
   customer = null,
   customerLoading = false,
   onLogout,
+  onOpenLogin,
 }) {
   const isUserLoggedIn = !!customer;
   const { products } = useProducts();
-  const { isAdmin, signOut } = useSupabaseAuth();
+  const [isAdmin, setIsAdmin] = React.useState(false);
+  const isAdminRoute = selectedCategory === "admin" || selectedCategory === "admin-reviews";
+
+  React.useEffect(() => {
+    if (!isAdminRoute) return;
+    let isMounted = true;
+    import("../../lib/supabaseClient").then(({ supabase }) => {
+      if (!supabase || !isMounted) return;
+      supabase.auth.getSession().then(async ({ data }) => {
+        const session = data?.session;
+        if (session?.user && isMounted) {
+          const { data: roleData } = await supabase
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", session.user.id)
+            .single();
+          if (roleData?.role === "admin" && isMounted) {
+            setIsAdmin(true);
+          }
+        }
+      });
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [isAdminRoute]);
 
   const { navItems, fetchNavigation } = useNavigationStore();
 
@@ -882,22 +907,39 @@ const Navbar = React.memo(function Navbar({
           </div>
           <div className="hidden lg:flex items-center justify-end gap-3 w-1/4">
             {isUserLoggedIn ? (
-              <MagneticIcon
-                onClick={onOpenProfile}
-                ariaLabel={`Account (${customer?.firstName || "Client"})`}
-                badge={
+              <div className="relative group py-2 flex items-center">
+                <button
+                  onClick={onLogout}
+                  aria-label="Account - Click to Logout"
+                  className="relative inline-flex items-center justify-center p-1.5 cursor-pointer outline-none select-none rounded-full transition-colors hover:bg-stone-100"
+                >
+                  <User className="w-[21px] h-[21px] stroke-[1.5] text-[#C5A880]" />
                   <span
                     className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[#C5A880] rounded-full ring-2 ring-white"
-                    title="Authenticated Session"
+                    title="Logged in"
                   />
-                }
-              >
-                <User className="w-[21px] h-[21px] stroke-[1.5] text-[#C5A880]" />
-              </MagneticIcon>
+                </button>
+
+                {/* Hover dropdown: ONLY Logout */}
+                <div className="absolute top-full right-0 pt-1.5 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 ease-out z-50">
+                  <div className="bg-white rounded-xl shadow-xl border border-stone-200/80 p-1.5 min-w-[110px]">
+                    <button
+                      onClick={onLogout}
+                      className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-poppins font-medium text-red-600 hover:text-white hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>Logout</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
             ) : (
               <div className="flex items-center mr-1">
                 <button
-                  onClick={() => onSelectCategory("login")}
+                  onClick={() => {
+                    if (onOpenLogin) onOpenLogin();
+                    else onSelectCategory("login");
+                  }}
                   className="px-3 py-1.5 text-xs font-poppins font-semibold text-stone-700 hover:text-[#C5A880] transition-colors cursor-pointer"
                 >
                   Login
@@ -1343,22 +1385,23 @@ const Navbar = React.memo(function Navbar({
                   <button
                     onClick={() => {
                       setIsSideDrawerOpen(false);
-                      onOpenProfile();
+                      onLogout();
                     }}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-black hover:bg-neutral-800 text-white rounded-full text-xs font-semibold tracking-wider transition-colors cursor-pointer"
+                    className="flex items-center gap-2 px-5 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-full text-xs font-semibold tracking-wider transition-colors cursor-pointer"
                   >
-                    <User
-                      className="w-4 h-4 text-white fill-none"
+                    <LogOut
+                      className="w-4 h-4 text-red-600 fill-none"
                       strokeWidth={1.8}
                     />
-                    <span>{`Account (${customer?.firstName || "Client"})`}</span>
+                    <span>Logout</span>
                   </button>
                 ) : (
                   <div className="flex items-center">
                     <button
                       onClick={() => {
                         setIsSideDrawerOpen(false);
-                        onSelectCategory("login");
+                        if (onOpenLogin) onOpenLogin();
+                        else onSelectCategory("login");
                       }}
                       className="w-full px-5 py-2.5 bg-stone-900 hover:bg-[#C5A880] text-white hover:text-[#1C1B19] rounded-full text-xs font-semibold tracking-wider transition-all duration-300 cursor-pointer text-center"
                     >
@@ -1515,22 +1558,23 @@ const Navbar = React.memo(function Navbar({
                       <button
                         onClick={() => {
                           setIsBottomSheetOpen(false);
-                          onOpenProfile();
+                          onLogout();
                         }}
-                        className="w-full flex items-center justify-center gap-2 py-3 bg-black text-white hover:bg-neutral-800 text-[13px] font-semibold tracking-wider transition-colors cursor-pointer rounded-full"
+                        className="w-full flex items-center justify-center gap-2 py-3 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-[13px] font-semibold tracking-wider transition-colors cursor-pointer rounded-full"
                       >
-                        <User
-                          className="w-4 h-4 text-white fill-none"
+                        <LogOut
+                          className="w-4 h-4 text-red-600 fill-none"
                           strokeWidth={2}
                         />
-                        <span>{`Account (${customer?.firstName || "Client"})`}</span>
+                        <span>Logout</span>
                       </button>
                     ) : (
                       <div className="flex items-center">
                         <button
                           onClick={() => {
                             setIsBottomSheetOpen(false);
-                            onSelectCategory("login");
+                            if (onOpenLogin) onOpenLogin();
+                            else onSelectCategory("login");
                           }}
                           className="w-full py-3 bg-stone-900 hover:bg-[#C5A880] text-white hover:text-[#1C1B19] font-semibold text-[13px] tracking-wider transition-all duration-300 cursor-pointer rounded-full text-center"
                         >

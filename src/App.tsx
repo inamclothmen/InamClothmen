@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Toaster } from "react-hot-toast";
 
 // Components
@@ -15,8 +15,8 @@ const VirtualConcierge = React.lazy(
 const WhatsAppButton = React.lazy(
   () => import("./components/WhatsAppButton/WhatsAppButton"),
 );
-const LoginModal = React.lazy(
-  () => import("./components/LoginModal/LoginModal"),
+const KwikPassModal = React.lazy(
+  () => import("./components/Auth/KwikPassModal"),
 );
 const AccountModal = React.lazy(
   () => import("./components/AccountModal/AccountModal"),
@@ -61,13 +61,27 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    async function loadCollectionImages() {
+    let cancel = false;
+    const run = async () => {
       if (collections.length === 0) {
         const images = await getCollectionImages(250);
-        setCollections(images);
+        if (!cancel) setCollections(images);
       }
+    };
+
+    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+      const handle = (window as any).requestIdleCallback(run, { timeout: 2500 });
+      return () => {
+        cancel = true;
+        (window as any).cancelIdleCallback(handle);
+      };
+    } else {
+      const timer = setTimeout(run, 1500);
+      return () => {
+        cancel = true;
+        clearTimeout(timer);
+      };
     }
-    loadCollectionImages();
   }, [collections.length, setCollections]);
   const { products } = useProducts();
   const {
@@ -76,7 +90,6 @@ export default function App() {
     login,
     register,
     logout,
-    forgotPassword,
     updateProfile,
     addAddress,
     editAddress,
@@ -155,6 +168,22 @@ export default function App() {
     setIsLoginModalOpen,
   } = useModals();
 
+  const [hasOpenedLogin, setHasOpenedLogin] = useState(false);
+  const [hasOpenedProfile, setHasOpenedProfile] = useState(false);
+  const [hasOpenedWishlist, setHasOpenedWishlist] = useState(false);
+
+  useEffect(() => {
+    if (isLoginModalOpen) setHasOpenedLogin(true);
+  }, [isLoginModalOpen]);
+
+  useEffect(() => {
+    if (isProfileOpen) setHasOpenedProfile(true);
+  }, [isProfileOpen]);
+
+  useEffect(() => {
+    if (isWishlistModalOpen) setHasOpenedWishlist(true);
+  }, [isWishlistModalOpen]);
+
   const handlers = useAppHandlers({
     setActiveProductHandle,
     setSelectedCategory,
@@ -185,6 +214,12 @@ export default function App() {
     window.addEventListener("openWishlistModal", handleOpenWishlist);
     return () => window.removeEventListener("openWishlistModal", handleOpenWishlist);
   }, [setIsWishlistModalOpen]);
+
+  useEffect(() => {
+    const handleOpenLogin = () => setIsLoginModalOpen(true);
+    window.addEventListener("openLoginModal", handleOpenLogin);
+    return () => window.removeEventListener("openLoginModal", handleOpenLogin);
+  }, [setIsLoginModalOpen]);
 
   const sampleUser = customer || {
     name: "Guest Client",
@@ -219,11 +254,12 @@ export default function App() {
         onOpenCart: () => handlers.handleSelectCategory("cart"),
         onOpenProfile: () => {
           if (!isLoggedIn) {
-            handlers.handleSelectCategory("login");
+            setIsLoginModalOpen(true);
           } else {
             handlers.handleSelectCategory("account");
           }
         },
+        onOpenLogin: () => setIsLoginModalOpen(true),
         onOpenWishlist: () => setIsWishlistModalOpen(true),
         selectedCategory,
         onSelectCategory: handlers.handleSelectCategory,
@@ -234,7 +270,10 @@ export default function App() {
         },
         customer,
         customerLoading,
-        onLogout: () => setShowLogoutConfirm(true),
+        onLogout: () => {
+          logout();
+          triggerToast("Logged out successfully.");
+        },
       })}
 
       <main id="main-content" className="w-full relative overflow-x-hidden">
@@ -271,25 +310,29 @@ export default function App() {
         customerLoading={customerLoading}
         login={login}
         register={register}
-        forgotPassword={forgotPassword}
         updateProfile={updateProfile}
         addAddress={addAddress}
         editAddress={editAddress}
         deleteAddress={deleteAddress}
-        onLogout={() => setShowLogoutConfirm(true)}
+        onLogout={() => {
+          logout();
+          triggerToast("Logged out successfully.");
+        }}
         products={products}
-        onAuthRequired={() => handlers.handleSelectCategory("login")}
+        onAuthRequired={() => setIsLoginModalOpen(true)}
       />
       </main>
 
-      <React.Suspense fallback={null}>
-        <VirtualConcierge
-          isOpen={isConciergeOpen}
-          onClose={() => setIsConciergeOpen(false)}
-          onSelectProduct={handlers.handleSelectProduct}
-          onAddToCart={handlers.handleAddToCartWrapper}
-        />
-      </React.Suspense>
+      {isConciergeOpen && (
+        <React.Suspense fallback={null}>
+          <VirtualConcierge
+            isOpen={isConciergeOpen}
+            onClose={() => setIsConciergeOpen(false)}
+            onSelectProduct={handlers.handleSelectProduct}
+            onAddToCart={handlers.handleAddToCartWrapper}
+          />
+        </React.Suspense>
+      )}
 
       <React.Suspense fallback={null}>
         {!isCartOpen && !isLoginModalOpen && <WhatsAppButton />}
@@ -307,71 +350,84 @@ export default function App() {
         })}
       </React.Suspense>
 
-      <React.Suspense fallback={null}>
-        <LoginModal
-          isOpen={isLoginModalOpen}
-          onClose={() => setIsLoginModalOpen(false)}
-          onLoginSubmit={handlers.handleLoginSuccess}
-          onForgotPassword={forgotPassword}
-        />
-      </React.Suspense>
+      {hasOpenedLogin && (
+        <React.Suspense fallback={null}>
+          <KwikPassModal
+            isOpen={isLoginModalOpen}
+            onClose={() => setIsLoginModalOpen(false)}
+            onLoginSuccess={() => {
+              triggerToast("Successfully signed in with KwikPass.");
+            }}
+          />
+        </React.Suspense>
+      )}
 
-      <React.Suspense fallback={null}>
-        <AccountModal
-          isOpen={isProfileOpen}
-          onClose={() => setIsProfileOpen(false)}
-          user={customer || sampleUser}
-          onUpdateProfile={updateProfile}
-          onAddAddress={addAddress}
-          onEditAddress={editAddress}
-          onDeleteAddress={deleteAddress}
-          wishlist={wishlist}
-          onSelectProduct={handlers.handleSelectProduct}
-          onRemoveWishlist={handlers.handleToggleWishlistWrapper}
-          onLogout={() => {
-            setIsProfileOpen(false);
-            setShowLogoutConfirm(true);
-          }}
-        />
-      </React.Suspense>
+      {hasOpenedProfile && (
+        <React.Suspense fallback={null}>
+          <AccountModal
+            isOpen={isProfileOpen}
+            onClose={() => setIsProfileOpen(false)}
+            user={customer || sampleUser}
+            onUpdateProfile={updateProfile}
+            onAddAddress={addAddress}
+            onEditAddress={editAddress}
+            onDeleteAddress={deleteAddress}
+            wishlist={wishlist}
+            onSelectProduct={handlers.handleSelectProduct}
+            onRemoveWishlist={handlers.handleToggleWishlistWrapper}
+            onLogout={() => {
+              setIsProfileOpen(false);
+              setShowLogoutConfirm(true);
+            }}
+          />
+        </React.Suspense>
+      )}
 
-      <React.Suspense fallback={null}>
-        <LogoutConfirmModal
-          showLogoutConfirm={showLogoutConfirm}
-          setShowLogoutConfirm={setShowLogoutConfirm}
-          logout={() => logout(handlers.handleSelectCategory)}
-          setShowLogoutSuccess={setShowLogoutSuccess}
-        />
-      </React.Suspense>
+      {showLogoutConfirm && (
+        <React.Suspense fallback={null}>
+          <LogoutConfirmModal
+            showLogoutConfirm={showLogoutConfirm}
+            setShowLogoutConfirm={setShowLogoutConfirm}
+            logout={() => logout(handlers.handleSelectCategory)}
+            setShowLogoutSuccess={setShowLogoutSuccess}
+          />
+        </React.Suspense>
+      )}
 
-      <React.Suspense fallback={null}>
-        <LogoutSuccessModal
-          showLogoutSuccess={showLogoutSuccess}
-          setShowLogoutSuccess={setShowLogoutSuccess}
-          handleSelectCategory={handlers.handleSelectCategory}
-        />
-      </React.Suspense>
+      {showLogoutSuccess && (
+        <React.Suspense fallback={null}>
+          <LogoutSuccessModal
+            showLogoutSuccess={showLogoutSuccess}
+            setShowLogoutSuccess={setShowLogoutSuccess}
+            handleSelectCategory={handlers.handleSelectCategory}
+          />
+        </React.Suspense>
+      )}
 
-      <React.Suspense fallback={null}>
-        <WishlistModal
-          isWishlistModalOpen={isWishlistModalOpen}
-          setIsWishlistModalOpen={setIsWishlistModalOpen}
-          wishlist={wishlist}
-          products={products}
-          handleSelectProduct={handlers.handleSelectProduct}
-          handleToggleWishlistWrapper={handlers.handleToggleWishlistWrapper}
-          onAddToCart={handlers.handleAddToCartWrapper}
-          clearWishlist={clearWishlist}
-        />
-      </React.Suspense>
+      {hasOpenedWishlist && (
+        <React.Suspense fallback={null}>
+          <WishlistModal
+            isWishlistModalOpen={isWishlistModalOpen}
+            setIsWishlistModalOpen={setIsWishlistModalOpen}
+            wishlist={wishlist}
+            products={products}
+            handleSelectProduct={handlers.handleSelectProduct}
+            handleToggleWishlistWrapper={handlers.handleToggleWishlistWrapper}
+            onAddToCart={handlers.handleAddToCartWrapper}
+            clearWishlist={clearWishlist}
+          />
+        </React.Suspense>
+      )}
 
-      <React.Suspense fallback={null}>
-        <ToastNotification
-          showToast={showToast}
-          toastMessage={toastMessage}
-          setShowToast={setShowToast}
-        />
-      </React.Suspense>
+      {showToast && (
+        <React.Suspense fallback={null}>
+          <ToastNotification
+            showToast={showToast}
+            toastMessage={toastMessage}
+            setShowToast={setShowToast}
+          />
+        </React.Suspense>
+      )}
     </div>
   );
 }

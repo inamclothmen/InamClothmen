@@ -172,7 +172,7 @@ export const transformShopifyProduct = (node) => {
 
 export const FALLBACK_STITCHED_PRODUCTS = [];
 
-export const getAllProducts = async (first = 250) => {
+export const getAllProducts = async (first = 50) => {
   const data = await shopifyFetch({
     query: GET_ALL_PRODUCTS,
     variables: { first }

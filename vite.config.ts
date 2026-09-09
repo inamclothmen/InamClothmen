@@ -28,6 +28,12 @@ export default defineConfig(() => {
               if (id.includes('lucide-react')) {
                 return 'vendor-icons';
               }
+              if (id.includes('@supabase')) {
+                return 'vendor-supabase';
+              }
+              if (id.includes('browser-image-compression')) {
+                return 'vendor-compression';
+              }
               return 'vendor-libs';
             }
           },

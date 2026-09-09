@@ -30,10 +30,14 @@ export const useAppHandlers = ({
       setIsWishlistModalOpen(true);
       return;
     }
+    if (cat === "login" || cat === "signup" || cat === "forgot-password") {
+      setIsLoginModalOpen(true);
+      return;
+    }
     setActiveProductHandle(null);
     setSelectedCategory(cat);
     const exactRoutes = [
-      "login", "signup", "forgot-password", "account", "orders", "addresses", "checkout", "contact", "cart",
+      "account", "orders", "addresses", "checkout", "contact", "cart",
       "privacy-policy", "terms-and-conditions", "shipping-policy", "return-refund-policy", "cancellation-policy"
     ];
     const targetPath = cat === "all" ? "/" : exactRoutes.includes(cat) ? `/${cat}` : `/collection/${cat}`;

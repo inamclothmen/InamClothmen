@@ -11,6 +11,11 @@ import {
   updateDefaultAddress
 } from "../services/customers";
 import { updateCartBuyerIdentity } from "../services/cart";
+import {
+  getSavedKwikPassCustomer,
+  checkUrlForKwikPassToken,
+  handleKwikPassLogout
+} from "../services/kwikpass";
 
 export const useCustomer = () => {
   const [customer, setCustomer] = useState(null);
@@ -87,6 +92,22 @@ export const useCustomer = () => {
 
   useEffect(() => {
     const checkAndFetch = () => {
+      // 1. Check if returning from KwikPass redirect with ?gk_token
+      const redirectedCustomer = checkUrlForKwikPassToken();
+      if (redirectedCustomer) {
+        setCustomer(redirectedCustomer);
+        setLoading(false);
+        return;
+      }
+
+      // 2. Check saved KwikPass customer
+      const kpCustomer = getSavedKwikPassCustomer();
+      if (kpCustomer) {
+        setCustomer(kpCustomer);
+        setLoading(false);
+        return;
+      }
+
       const token = localStorage.getItem("inam_shopify_customer_token");
       if (token && token !== "undefined" && token !== "null" && token !== "[object Object]") {
         fetchCustomerProfile(token);
@@ -101,17 +122,28 @@ export const useCustomer = () => {
     checkAndFetch();
 
     const handleStorage = () => {
+      const kpCustomer = getSavedKwikPassCustomer();
+      if (kpCustomer) {
+        setCustomer(kpCustomer);
+        return;
+      }
       const token = localStorage.getItem("inam_shopify_customer_token");
       if (token && token !== "undefined" && token !== "null" && token !== "[object Object]") {
         fetchCustomerProfile(token);
+      } else {
+        setCustomer(null);
       }
     };
 
     window.addEventListener("storage", handleStorage);
     window.addEventListener("inam_shopify_sync_complete", handleStorage);
+    window.addEventListener("kwikpass_auth_success", handleStorage);
+    window.addEventListener("kwikpass_logout", () => setCustomer(null));
     return () => {
       window.removeEventListener("storage", handleStorage);
       window.removeEventListener("inam_shopify_sync_complete", handleStorage);
+      window.removeEventListener("kwikpass_auth_success", handleStorage);
+      window.removeEventListener("kwikpass_logout", () => setCustomer(null));
     };
   }, []);
 
@@ -194,6 +226,7 @@ export const useCustomer = () => {
   };
 
   const logout = async (onRedirect) => {
+    handleKwikPassLogout();
 
     // 1. Clear Shopify Customer Token & Customer ID
     if (customer?.id) {
@@ -210,7 +243,8 @@ export const useCustomer = () => {
         key.startsWith("inam_avatar_") ||
         key.includes("shopify_customer") ||
         key.includes("address") ||
-        key.includes("order")
+        key.includes("order") ||
+        key.includes("kwikpass")
       ) {
         localStorage.removeItem(key);
       }
@@ -225,11 +259,11 @@ export const useCustomer = () => {
     // Trigger storage event for cross-component and cross-tab synchronization
     window.dispatchEvent(new Event("storage"));
 
-    // 6. Redirect To: /login
+    // 6. Redirect To: / (Home)
     if (typeof onRedirect === "function") {
-      onRedirect("login");
+      onRedirect("all");
     } else {
-      window.history.pushState(null, "", "/login");
+      window.history.pushState(null, "", "/");
       window.dispatchEvent(new Event("popstate"));
     }
   };

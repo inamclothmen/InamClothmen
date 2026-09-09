@@ -10,8 +10,6 @@ const Catalog = React.lazy(() => import("../../components/Catalog"));
 const CheckoutPage = React.lazy(() => import("../../components/CheckoutPage/CheckoutPage"));
 const AdminReviewsPage = React.lazy(() => import("../../components/Reviews/AdminReviewsPage"));
 const AdminLogin = React.lazy(() => import("../../components/Reviews/AdminLogin"));
-const LoginPage = React.lazy(() => import("../Auth/LoginPage"));
-const ForgotPasswordPage = React.lazy(() => import("../Auth/ForgotPasswordPage"));
 const AccountPage = React.lazy(() => import("../Auth/AccountPage"));
 const ProtectedRoute = React.lazy(() => import("../Auth/ProtectedRoute"));
 const LegalPage = React.lazy(() => import("../../components/Legal/LegalPage"));
@@ -50,7 +48,6 @@ export default function MainContentRouter({
   customerLoading,
   login,
   register,
-  forgotPassword,
   updateProfile,
   addAddress,
   editAddress,
@@ -126,32 +123,6 @@ export default function MainContentRouter({
         >
           <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading Checkout...</div>}>
             <CheckoutPage />
-          </React.Suspense>
-          <Footer onSelectCategory={handleSelectCategory} />
-        </motion.div>
-      ) : selectedCategory === "login" || selectedCategory === "signup" ? (
-        <motion.div
-          key="login-page"
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -15 }}
-          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-        >
-          <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading Sign In...</div>}>
-            <LoginPage onSelectCategory={handleSelectCategory} login={login} />
-          </React.Suspense>
-          <Footer onSelectCategory={handleSelectCategory} />
-        </motion.div>
-      ) : selectedCategory === "forgot-password" ? (
-        <motion.div
-          key="forgot-password-page"
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -15 }}
-          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-        >
-          <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading Recovery...</div>}>
-            <ForgotPasswordPage onSelectCategory={handleSelectCategory} forgotPassword={forgotPassword} />
           </React.Suspense>
           <Footer onSelectCategory={handleSelectCategory} />
         </motion.div>
