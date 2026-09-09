@@ -37,17 +37,18 @@
     window.Shopify = { shop: "inamclothmen.myshopify.com" };
   </script>
 
-  <!-- GoKwik Merchant & KwikPass Configuration -->
+  <!-- GoKwik & KwikPass Integration SDK -->
   <script>
     window.merchantInfo = {
       mid: "1983dibvcu8t",
-      environment: "production",
-      type: "merchantInfo",
-      storeId: 98294366578,
+      environment: 'production',
+      type: 'merchantInfo',
+      storeId: "98294366578",
       fbPixel: ""
     };
   </script>
-  <script defer src="https://pdp.gokwik.co/kwikpass/plugin/build/kp-sso.js"></script>
+  <script src="https://pdp.gokwik.co/merchant-integration/build/merchant.integration.js?v4"></script>
+  <script src="https://pdp.gokwik.co/kwikpass/plugin/build/kp-custom-merchant.js"></script>
 </head>
 
 <body>

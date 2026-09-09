@@ -42,6 +42,7 @@ export const triggerKwikPassLogin = () => {
   }
 
   // 3. Dispatch native GoKwik KwikPass events
+  window.dispatchEvent(new CustomEvent("openLoginModal"));
   window.dispatchEvent(new CustomEvent("kp_open_login_modal"));
   window.dispatchEvent(new CustomEvent("open_login_modal"));
 

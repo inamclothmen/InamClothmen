@@ -32,6 +32,8 @@ export const useAppHandlers = ({
       return;
     }
     if (cat === "login" || cat === "signup" || cat === "forgot-password") {
+      setIsLoginModalOpen(true);
+      window.dispatchEvent(new CustomEvent("openLoginModal"));
       triggerKwikPassLogin();
       return;
     }

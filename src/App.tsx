@@ -15,6 +15,9 @@ const VirtualConcierge = React.lazy(
 const WhatsAppButton = React.lazy(
   () => import("./components/WhatsAppButton/WhatsAppButton"),
 );
+const AuthModal = React.lazy(
+  () => import("./components/AuthModal"),
+);
 const AccountModal = React.lazy(
   () => import("./components/AccountModal/AccountModal"),
 );
@@ -49,8 +52,18 @@ import { getCollectionImages } from "./services/collections";
 import { initGokwik } from "./services/gokwik";
 import { initGA } from "./services/analytics";
 import { triggerKwikPassLogin } from "./services/kwikpass";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 
 export default function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
+  );
+}
+
+function AppContent() {
+  const auth = useAuth();
   const { collections, setCollections } = useCollectionImagesStore();
 
   useEffect(() => {
@@ -208,8 +221,18 @@ export default function App() {
     return () => window.removeEventListener("openWishlistModal", handleOpenWishlist);
   }, [setIsWishlistModalOpen]);
 
+  const isAuthModalVisible = isLoginModalOpen || auth.isAuthModalOpen;
+  const handleOpenLoginModal = () => {
+    setIsLoginModalOpen(true);
+    auth.openAuthModal("login");
+  };
+  const handleCloseLoginModal = () => {
+    setIsLoginModalOpen(false);
+    auth.closeAuthModal();
+  };
+
   useEffect(() => {
-    const handleOpenLogin = () => triggerKwikPassLogin();
+    const handleOpenLogin = () => handleOpenLoginModal();
     window.addEventListener("openLoginModal", handleOpenLogin);
     return () => window.removeEventListener("openLoginModal", handleOpenLogin);
   }, []);
@@ -247,12 +270,12 @@ export default function App() {
         onOpenCart: () => handlers.handleSelectCategory("cart"),
         onOpenProfile: () => {
           if (!isLoggedIn) {
-            triggerKwikPassLogin();
+            handleOpenLoginModal();
           } else {
             handlers.handleSelectCategory("account");
           }
         },
-        onOpenLogin: () => triggerKwikPassLogin(),
+        onOpenLogin: handleOpenLoginModal,
         onOpenWishlist: () => setIsWishlistModalOpen(true),
         selectedCategory,
         onSelectCategory: handlers.handleSelectCategory,
@@ -264,6 +287,7 @@ export default function App() {
         customer,
         customerLoading,
         onLogout: () => {
+          auth.logout();
           logout();
           triggerToast("Logged out successfully.");
         },
@@ -308,11 +332,12 @@ export default function App() {
         editAddress={editAddress}
         deleteAddress={deleteAddress}
         onLogout={() => {
+          auth.logout();
           logout();
           triggerToast("Logged out successfully.");
         }}
         products={products}
-        onAuthRequired={() => triggerKwikPassLogin()}
+        onAuthRequired={handleOpenLoginModal}
       />
       </main>
 
@@ -343,6 +368,18 @@ export default function App() {
         })}
       </React.Suspense>
 
+      {isAuthModalVisible && (
+        <React.Suspense fallback={null}>
+          <AuthModal
+            isOpen={isAuthModalVisible}
+            onClose={handleCloseLoginModal}
+            onLoginSuccess={() => {
+              triggerToast("Successfully signed in with KwikPass.");
+            }}
+          />
+        </React.Suspense>
+      )}
+
       {hasOpenedProfile && (
         <React.Suspense fallback={null}>
           <AccountModal
@@ -369,7 +406,10 @@ export default function App() {
           <LogoutConfirmModal
             showLogoutConfirm={showLogoutConfirm}
             setShowLogoutConfirm={setShowLogoutConfirm}
-            logout={() => logout(handlers.handleSelectCategory)}
+            logout={() => {
+              auth.logout();
+              logout(handlers.handleSelectCategory);
+            }}
             setShowLogoutSuccess={setShowLogoutSuccess}
           />
         </React.Suspense>
