@@ -1,15 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect, memo } from "react";
-import {
-  Heart,
-  ShoppingCart,
-  Eye,
-  ChevronRight,
-  ChevronLeft,
-  X,
-  ZoomIn,
-} from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
-import { createPortal } from "react-dom";
+import { Heart, ShoppingCart } from "lucide-react";
+import { motion } from "motion/react";
 import { getOptimizedShopifyImage } from "../../utils/imageUtils";
 import { getColorHex } from "../../utils/colorUtils";
 
@@ -55,11 +46,22 @@ const ProductCard = memo(({
   const touchStartY = useRef(null);
   const isSwiping = useRef(false);
 
-  const rawImages =
-    product.images && product.images.length > 0
-      ? product.images
-      : [product.image || "/images/placeholder.webp"];
-  const images = rawImages.map(img => getOptimizedShopifyImage(img, 400, null, 'avif'));
+  const rawImages = React.useMemo(() => {
+    if (product.media && product.media.length > 0) {
+      const imgMedia = product.media.filter((m) => m.type === "image");
+      if (imgMedia.length > 0) {
+        return imgMedia.map((m) => m.url || m.previewImage).filter(Boolean);
+      }
+    }
+    if (product.images && product.images.length > 0) {
+      return product.images.map((img) => (typeof img === "string" ? img : img.url)).filter(Boolean);
+    }
+    return [product.image || "/images/placeholder.webp"];
+  }, [product.media, product.images, product.image]);
+
+  const images = rawImages.map((img) =>
+    getOptimizedShopifyImage(img, 400, null, "avif")
+  );
   const totalImages = images.length;
 
   // Preload all product images to memory so cursor move & swipe are 100% instant with zero white flash
@@ -200,24 +202,27 @@ const ProductCard = memo(({
             willChange: "transform",
           }}
         >
-          {images.map((imgUrl, idx) => (
-            <div key={idx} className="w-full h-full shrink-0 relative overflow-hidden bg-[#F7F4F0]">
-              <img
-                src={imgUrl}
-                srcSet={`${getOptimizedShopifyImage(rawImages[idx], 400, null, 'avif')} 400w, ${getOptimizedShopifyImage(rawImages[idx], 600, null, 'avif')} 600w, ${getOptimizedShopifyImage(rawImages[idx], 800, null, 'avif')} 800w`}
-                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                alt={`${product.name} frame ${idx + 1}`}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover object-top scale-100 group-hover:scale-[1.04] transition-transform duration-[900ms] ease-out select-none"
-                draggable={false}
-                loading={priority || idx <= 1 ? "eager" : "lazy"}
-                fetchPriority={priority && idx === 0 ? "high" : "auto"}
-                decoding="async"
-                width="400"
-                height="500"
-              />
-            </div>
-          ))}
+          {images.map((imgSrc, idx) => {
+            const rawSrc = rawImages[idx] || imgSrc;
+            return (
+              <div key={idx} className="w-full h-full shrink-0 relative overflow-hidden bg-[#F7F4F0]">
+                <img
+                  src={imgSrc}
+                  srcSet={`${getOptimizedShopifyImage(rawSrc, 400, null, 'avif')} 400w, ${getOptimizedShopifyImage(rawSrc, 600, null, 'avif')} 600w, ${getOptimizedShopifyImage(rawSrc, 800, null, 'avif')} 800w`}
+                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                  alt={`${product.name} frame ${idx + 1}`}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover object-top scale-100 group-hover:scale-[1.04] transition-transform duration-[900ms] ease-out select-none"
+                  draggable={false}
+                  loading={priority || idx <= 1 ? "eager" : "lazy"}
+                  fetchPriority={priority && idx === 0 ? "high" : "auto"}
+                  decoding="async"
+                  width="400"
+                  height="500"
+                />
+              </div>
+            );
+          })}
         </div>
 
         {/* Desktop frame-progress bar */}
@@ -289,18 +294,6 @@ const ProductCard = memo(({
                 : "text-[#8A847A] hover:text-[#1C1B19]"
             }`}
           />
-        </button>
-
-        {/* Quick View - Desktop only */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onProductClick(product);
-          }}
-          className="hidden md:flex absolute top-[40px] right-2.5 z-10 w-7 h-7 items-center justify-center bg-white/95 hover:bg-white text-[#8A847A] hover:text-[#1C1B19] rounded-full border border-white/60 shadow-sm cursor-pointer opacity-0 group-hover:opacity-100 transition-all duration-300 active:scale-95"
-          aria-label="Quick View Details"
-        >
-          <Eye className="w-3.5 h-3.5" />
         </button>
 
         {/* Desktop Quick Add To Cart on Image Hover */}

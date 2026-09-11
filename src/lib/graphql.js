@@ -63,6 +63,47 @@ export const PRODUCT_FRAGMENT = `
         }
       }
     }
+    media(first: 20) {
+      edges {
+        node {
+          mediaContentType
+          alt
+          ... on MediaImage {
+            id
+            image {
+              url
+              altText
+              width
+              height
+            }
+          }
+          ... on Video {
+            id
+            sources {
+              url
+              mimeType
+              format
+              height
+              width
+            }
+            previewImage {
+              url
+              altText
+              width
+              height
+            }
+          }
+          ... on ExternalVideo {
+            id
+            host
+            embedUrl
+            previewImage {
+              url
+            }
+          }
+        }
+      }
+    }
     variants(first: 250) {
       edges {
         node {

@@ -20,6 +20,8 @@ import {
   ChevronLeft,
   X,
   ZoomIn,
+  Play,
+  Maximize,
 } from "lucide-react";
 import { createPortal } from "react-dom";
 import Footer from "./Footer/Footer";
@@ -33,13 +35,36 @@ import { trackViewItem } from "../services/analytics";
 import { getColorHex } from "../utils/colorUtils";
 
 // ─── ProductLightbox (Fullscreen Modal matching exact luxury specs) ───────────
-const ProductLightbox = ({ images, initialIndex = 0, productName, onClose }) => {
+const ProductLightbox = ({ media = [], images = [], initialIndex = 0, productName, onClose }) => {
+  const items = React.useMemo(() => {
+    if (media && media.length > 0) return media;
+    return images.map((img) =>
+      typeof img === "string"
+        ? { type: "image", url: img, previewImage: img }
+        : img
+    );
+  }, [media, images]);
+
   const [current, setCurrent] = useState(initialIndex);
-  const total = images.length;
+  const total = items.length;
 
   const touchStartX = useRef(null);
   const touchStartY = useRef(null);
   const isSwiping = useRef(false);
+  const videoRef = useRef(null);
+
+  const handleFullScreenVideo = (e) => {
+    e?.stopPropagation?.();
+    if (videoRef.current) {
+      if (videoRef.current.requestFullscreen) {
+        videoRef.current.requestFullscreen();
+      } else if (videoRef.current.webkitRequestFullscreen) {
+        videoRef.current.webkitRequestFullscreen();
+      } else if (videoRef.current.webkitEnterFullscreen) {
+        videoRef.current.webkitEnterFullscreen();
+      }
+    }
+  };
 
   const goNext = useCallback(() => {
     setCurrent((i) => (i < total - 1 ? i + 1 : 0));
@@ -97,6 +122,9 @@ const ProductLightbox = ({ images, initialIndex = 0, productName, onClose }) => 
     isSwiping.current = false;
   };
 
+  const currentItem = items[current] || items[0];
+  const isCurrentVideo = currentItem?.type === "video";
+
   return createPortal(
     <motion.div
       initial={{ opacity: 0 }}
@@ -131,78 +159,127 @@ const ProductLightbox = ({ images, initialIndex = 0, productName, onClose }) => 
         </button>
       </div>
 
-      {/* ── MAIN CONTENT (Thumbnails + Hero Image + Navigation) ─────── */}
+      {/* ── MAIN CONTENT (Centered Image/Video + Spaced Arrows + Right Thumbnails) ─────── */}
       <div
-        className="relative flex-1 flex items-center justify-center w-full px-4 md:px-12 lg:px-20 overflow-hidden"
+        className="relative flex-1 flex items-center justify-center w-full px-4 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        {/* Left Thumbnails Column (Desktop) */}
+        {/* Prev Arrow — Far Left side */}
         {total > 1 && (
-          <div className="hidden md:flex flex-col gap-3 max-h-[75vh] overflow-y-auto pr-4 scrollbar-none z-20 shrink-0">
-            {images.map((img, i) => (
-              <button
-                key={i}
-                onClick={() => setCurrent(i)}
-                className={`w-[68px] h-[88px] rounded-xl overflow-hidden border-2 transition-all duration-200 cursor-pointer ${
-                  i === current
-                    ? "border-[#C5A880] ring-2 ring-[#C5A880]/50 opacity-100 scale-105 shadow-xl"
-                    : "border-stone-800 opacity-45 hover:opacity-85 hover:border-stone-600"
-                }`}
+          <button
+            onClick={goPrev}
+            className="absolute left-3 sm:left-6 md:left-10 lg:left-14 top-1/2 -translate-y-1/2 w-11 h-11 md:w-12 md:h-12 flex items-center justify-center rounded-full bg-[#1A1A1A]/90 hover:bg-[#2A2A2A] text-stone-200 hover:text-white border border-stone-700/60 shadow-2xl transition-all hover:scale-105 active:scale-95 cursor-pointer z-40"
+            aria-label="Previous media"
+          >
+            <ChevronLeft className="w-5 h-5 md:w-6 md:h-6" />
+          </button>
+        )}
+
+        {/* Center Display Image / Video — TRUE SCREEN CENTER */}
+        <div className="relative flex items-center justify-center max-h-[86vh] h-[84vh] aspect-[3/4] max-w-[90vw] z-10">
+          <AnimatePresence mode="wait">
+            {isCurrentVideo ? (
+              <motion.div
+                key={`lightbox-vid-${current}`}
+                initial={{ opacity: 0.6, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0.6, scale: 0.98 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full h-full relative flex items-center justify-center rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)] bg-black select-none border border-stone-800/80"
+              >
+                <video
+                  ref={videoRef}
+                  src={currentItem.url}
+                  poster={currentItem.previewImage}
+                  controls
+                  autoPlay
+                  loop
+                  playsInline
+                  className="w-full h-full object-contain select-none"
+                />
+                {/* Full Screen Button on top-right of the video */}
+                <button
+                  type="button"
+                  onClick={handleFullScreenVideo}
+                  className="absolute top-3 right-3 z-20 px-3 py-1.5 rounded-full bg-black/70 hover:bg-black/90 text-white flex items-center gap-1.5 cursor-pointer transition-all shadow-md active:scale-95 text-[10px] font-poppins tracking-wider font-medium backdrop-blur-sm border border-white/20"
+                  title="Watch full screen"
+                  aria-label="Full screen video"
+                >
+                  <Maximize className="w-3.5 h-3.5" />
+                  <span className="uppercase font-semibold">Full Screen</span>
+                </button>
+              </motion.div>
+            ) : (
+              <motion.div
+                key={`lightbox-img-${current}`}
+                initial={{ opacity: 0.6, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0.6, scale: 0.98 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full h-full relative flex items-center justify-center rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)] bg-[#141414] select-none border border-stone-800/80"
               >
                 <img
-                  src={img}
-                  alt={`${productName} thumbnail ${i + 1}`}
-                  className="w-full h-full object-cover object-top"
+                  src={typeof currentItem === "string" ? currentItem : currentItem?.url}
+                  alt={`${productName} — ${current + 1}`}
+                  className="w-full h-full object-contain select-none"
                   draggable={false}
                   referrerPolicy="no-referrer"
                 />
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Center Display Image */}
-        <div className="relative flex-1 flex items-center justify-center h-full max-h-[82vh] max-w-[800px] mx-auto">
-          <AnimatePresence mode="wait">
-            <motion.img
-              key={current}
-              src={images[current]}
-              alt={`${productName} — ${current + 1}`}
-              initial={{ opacity: 0.6, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0.6, scale: 0.98 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="max-h-[80vh] w-auto max-w-full object-contain rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.8)] select-none"
-              draggable={false}
-              referrerPolicy="no-referrer"
-            />
+              </motion.div>
+            )}
           </AnimatePresence>
 
-          {/* Prev Arrow */}
+          {/* Right Thumbnails Column (Desktop: between center card and far-right arrow) */}
           {total > 1 && (
-            <button
-              onClick={goPrev}
-              className="absolute left-2 md:-left-8 lg:-left-12 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full bg-[#1A1A1A]/90 hover:bg-[#2A2A2A] text-stone-200 hover:text-white border border-stone-700/60 shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer z-30"
-              aria-label="Previous image"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-          )}
-
-          {/* Next Arrow */}
-          {total > 1 && (
-            <button
-              onClick={goNext}
-              className="absolute right-2 md:-right-8 lg:-right-12 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full bg-[#1A1A1A]/90 hover:bg-[#2A2A2A] text-stone-200 hover:text-white border border-stone-700/60 shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer z-30"
-              aria-label="Next image"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
+            <div className="hidden md:flex absolute left-[calc(100%+24px)] lg:left-[calc(100%+38px)] top-1/2 -translate-y-1/2 flex-col gap-3 max-h-[82vh] overflow-y-auto pr-2 scrollbar-none z-20 shrink-0">
+              {items.map((item, i) => {
+                const isVideo = item.type === "video";
+                const thumbSrc = isVideo ? (item.previewImage || item.url) : (typeof item === "string" ? item : item.url);
+                return (
+                  <button
+                    key={i}
+                    onClick={() => setCurrent(i)}
+                    className={`relative w-[58px] h-[76px] xl:w-[66px] xl:h-[86px] rounded-xl overflow-hidden border-2 transition-all duration-200 cursor-pointer shrink-0 ${
+                      i === current
+                        ? "border-[#C5A880] ring-2 ring-[#C5A880]/50 opacity-100 scale-105 shadow-xl"
+                        : "border-stone-800 opacity-45 hover:opacity-85 hover:border-stone-600"
+                    }`}
+                    aria-label={`Thumbnail ${i + 1}`}
+                  >
+                    <img
+                      src={thumbSrc}
+                      alt={`${productName} thumbnail ${i + 1}`}
+                      className="w-full h-full object-cover object-top"
+                      draggable={false}
+                      referrerPolicy="no-referrer"
+                    />
+                    {isVideo && (
+                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center pointer-events-none">
+                        <div className="w-6 h-6 rounded-full bg-black/80 text-white flex items-center justify-center shadow">
+                          <Play className="w-3 h-3 fill-white ml-0.5" />
+                        </div>
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           )}
         </div>
+
+        {/* Next Arrow — Far Right side */}
+        {total > 1 && (
+          <button
+            onClick={goNext}
+            className="absolute right-3 sm:right-6 md:right-10 lg:right-14 top-1/2 -translate-y-1/2 w-11 h-11 md:w-12 md:h-12 flex items-center justify-center rounded-full bg-[#1A1A1A]/90 hover:bg-[#2A2A2A] text-stone-200 hover:text-white border border-stone-700/60 shadow-2xl transition-all hover:scale-105 active:scale-95 cursor-pointer z-40"
+            aria-label="Next media"
+          >
+            <ChevronRight className="w-5 h-5 md:w-6 md:h-6" />
+          </button>
+        )}
       </div>
 
       {/* ── BOTTOM MOBILE THUMBNAIL STRIP ──────────────────────────── */}
@@ -211,25 +288,34 @@ const ProductLightbox = ({ images, initialIndex = 0, productName, onClose }) => 
           className="flex md:hidden items-center justify-center gap-2 px-4 py-4 overflow-x-auto z-20 shrink-0"
           onClick={(e) => e.stopPropagation()}
         >
-          {images.map((img, i) => (
-            <button
-              key={i}
-              onClick={() => setCurrent(i)}
-              className={`w-12 h-15 rounded-lg overflow-hidden border-2 transition-all duration-200 cursor-pointer ${
-                i === current
-                  ? "border-[#C5A880] ring-1 ring-[#C5A880] opacity-100 scale-105"
-                  : "border-stone-800 opacity-50"
-              }`}
-            >
-              <img
-                src={img}
-                alt=""
-                className="w-full h-full object-cover object-top"
-                draggable={false}
-                referrerPolicy="no-referrer"
-              />
-            </button>
-          ))}
+          {items.map((item, i) => {
+            const isVideo = item.type === "video";
+            const thumbSrc = isVideo ? (item.previewImage || item.url) : (typeof item === "string" ? item : item.url);
+            return (
+              <button
+                key={i}
+                onClick={() => setCurrent(i)}
+                className={`relative w-12 h-15 rounded-lg overflow-hidden border-2 transition-all duration-200 cursor-pointer ${
+                  i === current
+                    ? "border-[#C5A880] ring-1 ring-[#C5A880] opacity-100 scale-105"
+                    : "border-stone-800 opacity-50"
+                }`}
+              >
+                <img
+                  src={thumbSrc}
+                  alt=""
+                  className="w-full h-full object-cover object-top"
+                  draggable={false}
+                  referrerPolicy="no-referrer"
+                />
+                {isVideo && (
+                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center pointer-events-none">
+                    <Play className="w-3 h-3 fill-white text-white ml-0.5" />
+                  </div>
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
       {total <= 1 && <div className="h-4" />}
@@ -471,7 +557,28 @@ export default function ProductDetailPage({
     }
   };
 
-  const imagesList = product.images || [product.image];
+  const mediaList = React.useMemo(() => {
+    if (product.media && product.media.length > 0) {
+      return product.media;
+    }
+    const fallbackImgs =
+      product.images && product.images.length > 0
+        ? product.images
+        : [product.image || "/images/placeholder.webp"];
+    return fallbackImgs.filter(Boolean).map((img, idx) => ({
+      type: "image",
+      id: `img_${idx}`,
+      url: typeof img === "string" ? img : img.url,
+      previewImage: typeof img === "string" ? img : img.url,
+      alt: product.name,
+    }));
+  }, [product]);
+
+  const imagesList = React.useMemo(() => {
+    return mediaList.map((m) => m.previewImage || m.url);
+  }, [mediaList]);
+
+  const currentMediaItem = mediaList[activeImageIndex] || mediaList[0];
   const isWishlisted = wishlist.includes(product.id);
 
   // Dynamically determine size options
@@ -771,54 +878,109 @@ export default function ProductDetailPage({
         <div className="lg:col-span-5 flex flex-col-reverse md:flex-row gap-3 md:gap-3.5 justify-center items-start">
           {/* Thumbnails list */}
           <div className="flex flex-row md:flex-col gap-2 overflow-x-auto md:overflow-y-auto max-h-[460px] lg:max-h-[500px] xl:max-h-[540px] shrink-0 select-none pb-2 md:pb-0 scrollbar-none">
-            {imagesList.map((img, i) => (
-              <button
-                key={i}
-                onClick={() => setActiveImageIndex(i)}
-                className={`w-[48px] h-[64px] md:w-[54px] md:h-[72px] xl:w-[60px] xl:h-[80px] shrink-0 overflow-hidden bg-[#FAF8F5] border rounded-[4px] transition-all cursor-pointer ${
-                  activeImageIndex === i
-                    ? "border-[#1C1B19] ring-1 ring-[#1C1B19]"
-                    : "border-[#EADFC7] hover:border-stone-500"
-                }`}
-              >
-                <img
-                  src={img}
-                  alt={`${product.name} frame ${i + 1}`}
-                  className="w-full h-full object-cover object-top"
-                  referrerPolicy="no-referrer"
-                />
-              </button>
-            ))}
+            {mediaList.map((item, i) => {
+              const isVideo = item.type === "video";
+              const thumbSrc = isVideo ? (item.previewImage || item.url) : item.url;
+              return (
+                <button
+                  key={i}
+                  onClick={() => setActiveImageIndex(i)}
+                  className={`relative w-[48px] h-[64px] md:w-[54px] md:h-[72px] xl:w-[60px] xl:h-[80px] shrink-0 overflow-hidden bg-[#FAF8F5] border rounded-[4px] transition-all cursor-pointer ${
+                    activeImageIndex === i
+                      ? "border-[#1C1B19] ring-1 ring-[#1C1B19]"
+                      : "border-[#EADFC7] hover:border-stone-500"
+                  }`}
+                  aria-label={isVideo ? `Play video ${i + 1}` : `View image ${i + 1}`}
+                >
+                  <img
+                    src={thumbSrc}
+                    alt={`${product.name} frame ${i + 1}`}
+                    className="w-full h-full object-cover object-top"
+                    referrerPolicy="no-referrer"
+                  />
+                  {isVideo && (
+                    <div className="absolute inset-0 bg-black/35 flex items-center justify-center pointer-events-none">
+                      <div className="w-5 h-5 md:w-6 md:h-6 rounded-full bg-black/75 text-white flex items-center justify-center shadow">
+                        <Play className="w-2.5 h-2.5 md:w-3 md:h-3 fill-white ml-0.5" />
+                      </div>
+                    </div>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
           {/* Large display image + Right action buttons matching Image 5 */}
           <div className="relative flex items-stretch gap-2.5 w-full max-w-[370px] md:max-w-[400px] lg:max-w-[380px] xl:max-w-[410px] mx-auto">
-            {/* Big Image with minimal border radius */}
+            {/* Big Image / Video with minimal border radius */}
             <div
-              onClick={() => setLightboxOpen(true)}
-              className="group/img relative flex-1 aspect-[3/4] bg-[#FAF8F5] overflow-hidden border border-[#F0EAE1] rounded-[5px] shadow-2xs cursor-zoom-in select-none"
-              title="Click to view full image lightbox"
+              onClick={() => {
+                if (currentMediaItem?.type !== "video") {
+                  setLightboxOpen(true);
+                }
+              }}
+              className={`group/img relative flex-1 aspect-[3/4] bg-[#FAF8F5] overflow-hidden border border-[#F0EAE1] rounded-[5px] shadow-2xs select-none ${
+                currentMediaItem?.type === "video" ? "cursor-default" : "cursor-zoom-in"
+              }`}
+              title={currentMediaItem?.type === "video" ? "Product video" : "Click to view full image lightbox"}
             >
               <AnimatePresence mode="wait">
-                <motion.img
-                  key={activeImageIndex}
-                  src={imagesList[activeImageIndex]}
-                  alt={product.name}
-                  initial={{ opacity: 0.7 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0.7 }}
-                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover/img:scale-[1.03]"
-                  referrerPolicy="no-referrer"
-                />
+                {currentMediaItem?.type === "video" ? (
+                  <motion.div
+                    key={`video-${activeImageIndex}`}
+                    initial={{ opacity: 0.7 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0.7 }}
+                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-full h-full relative bg-black flex items-center justify-center overflow-hidden"
+                  >
+                    <video
+                      src={currentMediaItem.url}
+                      poster={currentMediaItem.previewImage}
+                      controls
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      className="w-full h-full object-cover object-top"
+                    />
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setLightboxOpen(true);
+                      }}
+                      className="absolute top-3 right-3 z-20 px-2.5 py-1.5 rounded-full bg-black/70 hover:bg-black/90 text-white flex items-center gap-1.5 cursor-pointer transition-all shadow-md active:scale-95 text-[10px] font-poppins tracking-wider font-medium backdrop-blur-sm border border-white/20"
+                      title="Full screen view"
+                      aria-label="Expand video"
+                    >
+                      <ZoomIn className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline uppercase">Expand</span>
+                    </button>
+                  </motion.div>
+                ) : (
+                  <motion.img
+                    key={activeImageIndex}
+                    src={imagesList[activeImageIndex]}
+                    alt={product.name}
+                    initial={{ opacity: 0.7 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0.7 }}
+                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover/img:scale-[1.03]"
+                    referrerPolicy="no-referrer"
+                  />
+                )}
               </AnimatePresence>
 
-              {/* Zoom hint on hover */}
-              <div className="absolute inset-0 z-[5] hidden md:flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 pointer-events-none bg-black/15">
-                <div className="w-11 h-11 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-white border border-white/20 shadow-xl">
-                  <ZoomIn className="w-5 h-5" />
+              {/* Zoom hint on hover for images */}
+              {currentMediaItem?.type !== "video" && (
+                <div className="absolute inset-0 z-[5] hidden md:flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 pointer-events-none bg-black/15">
+                  <div className="w-11 h-11 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-white border border-white/20 shadow-xl">
+                    <ZoomIn className="w-5 h-5" />
+                  </div>
                 </div>
-              </div>
+              )}
 
               {product.isBestSeller && (
                 <span className="absolute top-3 left-3 bg-[#C5A880] text-white text-[9px] font-poppins tracking-widest px-2.5 py-0.5 font-bold uppercase shadow-sm z-10 rounded-[2px]">
@@ -1709,6 +1871,7 @@ export default function ProductDetailPage({
       <AnimatePresence>
         {lightboxOpen && (
           <ProductLightbox
+            media={mediaList}
             images={imagesList}
             initialIndex={activeImageIndex}
             productName={product.name}

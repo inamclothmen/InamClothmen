@@ -9,8 +9,69 @@ export const transformShopifyProduct = (node) => {
   const price = firstVariant?.price?.amount ? parseFloat(firstVariant.price.amount) : 0;
   const originalPrice = firstVariant?.compareAtPrice?.amount ? parseFloat(firstVariant.compareAtPrice.amount) : price;
 
-  const images = node.images?.edges?.map(edge => edge.node.url) || [];
-  if (images.length === 0 && node.featuredImage) images.push(node.featuredImage.url);
+  // Extract Media (Images & Videos) from Shopify media connection
+  const mediaList = [];
+  const rawMediaEdges = node.media?.edges || [];
+
+  if (rawMediaEdges.length > 0) {
+    for (const edge of rawMediaEdges) {
+      const m = edge.node;
+      if (!m) continue;
+
+      if (m.mediaContentType === 'VIDEO') {
+        const mp4Sources = (m.sources || []).filter(
+          s => s.format === 'mp4' || s.mimeType?.includes('mp4')
+        );
+        // Prefer highest available resolution (1080p -> 720p -> 480p)
+        const bestSource =
+          mp4Sources.find(s => s.height === 1080) ||
+          mp4Sources.find(s => s.height === 720) ||
+          mp4Sources[0] ||
+          m.sources?.[0];
+
+        if (bestSource?.url) {
+          mediaList.push({
+            type: 'video',
+            id: m.id,
+            url: bestSource.url,
+            sources: m.sources || [],
+            previewImage: m.previewImage?.url || '',
+            alt: m.alt || node.title || 'Product video'
+          });
+        }
+      } else if (m.mediaContentType === 'IMAGE' || m.image?.url) {
+        mediaList.push({
+          type: 'image',
+          id: m.id,
+          url: m.image?.url || '',
+          previewImage: m.image?.url || '',
+          alt: m.image?.altText || m.alt || node.title || ''
+        });
+      } else if (m.mediaContentType === 'EXTERNAL_VIDEO') {
+        mediaList.push({
+          type: 'external_video',
+          id: m.id,
+          embedUrl: m.embedUrl,
+          host: m.host,
+          previewImage: m.previewImage?.url || '',
+          alt: m.alt || node.title || 'External video'
+        });
+      }
+    }
+  }
+
+  // Fallback / legacy images mapping
+  let images = [];
+  if (mediaList.length > 0) {
+    images = mediaList.map(m => m.previewImage || m.url).filter(Boolean);
+  } else {
+    images = node.images?.edges?.map(edge => edge.node.url) || [];
+  }
+  if (images.length === 0 && node.featuredImage?.url) {
+    images.push(node.featuredImage.url);
+  }
+
+  const videoItem = mediaList.find(m => m.type === 'video' || m.type === 'external_video') || null;
 
   // Dynamic Options extraction
   const rawOptions = node.options || [];
@@ -147,6 +208,16 @@ export const transformShopifyProduct = (node) => {
     longDescription: node.descriptionHtml,
     image: node.featuredImage?.url || images[0] || "",
     images: images,
+    media: mediaList.length > 0 ? mediaList : images.map((url, idx) => ({
+      type: 'image',
+      id: `img_${idx}`,
+      url: url,
+      previewImage: url,
+      alt: node.title
+    })),
+    hasVideo: !!videoItem,
+    video: videoItem,
+    videoUrl: videoItem?.url || null,
     colors: colors,
     specs: [],
     fabricDetails: {},

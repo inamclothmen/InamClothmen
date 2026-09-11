@@ -144,3 +144,14 @@ body {
   visibility: hidden !important;
 }
 
+/* Video fullscreen styling: preserve portrait ratio, take 100% full height, never stretch width */
+video:fullscreen,
+video:-webkit-full-screen {
+  object-fit: contain !important;
+  width: auto !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  margin: 0 auto !important;
+  background: #000000 !important;
+}
+
