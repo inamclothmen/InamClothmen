@@ -49,7 +49,26 @@
       }
     };
 
-    // Headless Cart Mock & Polyfill: Prevents 405 / 404 errors when kp-custom-merchant calls /cart endpoints
+    // Global helper functions required by KwikPass theme plugin
+    window.getCustomerId = function() {
+      try {
+        return localStorage.getItem("inam_shopify_customer_id") || localStorage.getItem("kp_customer_id") || null;
+      } catch (e) {
+        return null;
+      }
+    };
+    window.getThemeId = function() {
+      return 1;
+    };
+    window.handleKpAndShopifyLogin = function() {
+      window.dispatchEvent(new CustomEvent("open_login_modal", {
+        bubbles: true,
+        cancelable: true,
+        detail: { customLogin: false, params: { from: "header" } }
+      }));
+    };
+
+    // Headless Cart Mock & Polyfill: Prevents 405 / 404 errors when kp-merchant calls /cart endpoints or telemetry
     (function() {
       var cartToken = (function() {
         try {
@@ -89,7 +108,7 @@
         };
       }
 
-      // 2. Intercept XMLHttpRequest for Axios / XHR calls
+      // 2. Intercept XMLHttpRequest for Axios / XHR calls and Snowplow collector
       var origOpen = XMLHttpRequest.prototype.open;
       var origSend = XMLHttpRequest.prototype.send;
       XMLHttpRequest.prototype.open = function(method, url) {
@@ -98,12 +117,12 @@
       };
       XMLHttpRequest.prototype.send = function() {
         var u = this.__interceptUrl || "";
-        if (typeof u === "string" && (u.indexOf("/cart/update.json") !== -1 || u.indexOf("/cart.js") !== -1 || u.indexOf("/cart/change.js") !== -1)) {
+        if (typeof u === "string" && (u.indexOf("/cart/update.json") !== -1 || u.indexOf("/cart.js") !== -1 || u.indexOf("/cart/change.js") !== -1 || u.indexOf("sp-kf-collector") !== -1)) {
           Object.defineProperty(this, "readyState", { writable: true, value: 4 });
           Object.defineProperty(this, "status", { writable: true, value: 200 });
           Object.defineProperty(this, "statusText", { writable: true, value: "OK" });
-          Object.defineProperty(this, "responseText", { writable: true, value: JSON.stringify(mockCartData) });
-          Object.defineProperty(this, "response", { writable: true, value: JSON.stringify(mockCartData) });
+          Object.defineProperty(this, "responseText", { writable: true, value: u.indexOf("sp-kf-collector") !== -1 ? "{}" : JSON.stringify(mockCartData) });
+          Object.defineProperty(this, "response", { writable: true, value: u.indexOf("sp-kf-collector") !== -1 ? "{}" : JSON.stringify(mockCartData) });
           if (typeof this.onreadystatechange === "function") this.onreadystatechange();
           if (typeof this.onload === "function") this.onload();
           return;
@@ -111,53 +130,41 @@
         return origSend.apply(this, arguments);
       };
 
-      // 3. Pre-cache GoKwik Merchant Configuration so local & production initialize seamlessly
+      // 3. Pre-cache GoKwik Merchant Configuration with apiKey so kp-merchant doesn't throw API_KEY_ERROR
       try {
-        if (!localStorage.getItem("KP_MERCHANT_CONFIG")) {
-          var initialConfig = {
-            id: 18990,
-            merchantId: "1983dibvcu8t",
-            name: "Inam Cloth Mens",
-            host: "ipstjh-tv.myshopify.com",
-            platform: "shopify",
-            kwikpassEnabled: true,
-            isWhatsappOtpLessActive: true,
-            isTruecallerActive: true,
-            integrationType: "PLUGIN",
-            isLogoutBtnDisabled: false,
-            popupBreakpoint: "1240px",
-            isPublicAppInstalled: true,
-            customerIntelligenceEnabled: false,
-            customerIntelligenceMetrics: null,
-            marketingPopupGlobalLimit: "1",
-            customerAccountsVersion: "new_customer_accounts",
-            kpAppName: "kwik_pass",
-            isCustomAccountPageEnabled: true,
-            accountPageConfigs: { enc: "", vendor: "", enabled: false, redirect_url: "" },
-            kpFeatures: ["kwikform"],
-            consentState: "opt_out",
-            isDPDPCompliancePopup: true,
-            isCustomizePopupHandled: true,
-            isMultiplePlatform: false,
-            isS2sEventEnabled: true,
-            isShopifySessionEnabled: false,
-            thirdPartyServiceProviders: [],
-            kpRequestId: "f19be286-4db5-4701-8744-0ec703054eb2"
-          };
-          localStorage.setItem("KP_MERCHANT_CONFIG", JSON.stringify(initialConfig));
-        }
-
-        // 4. Pre-set KF_ASSET_PROPERTIES so kp-custom-merchant unhides the login popup when open_kf_modal is called
-        if (!localStorage.getItem("KF_ASSET_PROPERTIES")) {
-          var assetConfig = {
-            id: "lead_gene_popup",
-            name: "Login Popup",
-            type: "LOGIN_POPUP",
-            status: true,
-            properties: {}
-          };
-          localStorage.setItem("KF_ASSET_PROPERTIES", JSON.stringify(assetConfig));
-        }
+        var initialConfig = {
+          id: 18990,
+          merchantId: "1983dibvcu8t",
+          name: "Inam Cloth Mens",
+          host: "ipstjh-tv.myshopify.com",
+          platform: "shopify",
+          kwikpassEnabled: true,
+          apiKey: "1983dibvcu8t",
+          isWhatsappOtpLessActive: true,
+          isTruecallerActive: true,
+          integrationType: "PLUGIN",
+          isLogoutBtnDisabled: false,
+          popupBreakpoint: "1240px",
+          isPublicAppInstalled: true,
+          customerIntelligenceEnabled: false,
+          customerIntelligenceMetrics: null,
+          marketingPopupGlobalLimit: "1",
+          customerAccountsVersion: "new_customer_accounts",
+          kpAppName: "kwik_pass",
+          isCustomAccountPageEnabled: true,
+          accountPageConfigs: { enc: "", vendor: "", enabled: false, redirect_url: "" },
+          kpFeatures: [],
+          consentState: "opt_out",
+          isDPDPCompliancePopup: true,
+          isCustomizePopupHandled: true,
+          isMultiplePlatform: false,
+          isS2sEventEnabled: true,
+          isShopifySessionEnabled: false,
+          thirdPartyServiceProviders: [],
+          kpRequestId: "1e26057d-c16f-4a1f-951e-e6008bf55f42"
+        };
+        localStorage.setItem("KP_MERCHANT_CONFIG", JSON.stringify(initialConfig));
+        localStorage.setItem("KP_API_KEY", "1983dibvcu8t");
       } catch (e) {}
     })();
   </script>
@@ -169,7 +176,9 @@
       environment: 'production',
       type: 'merchantInfo',
       storeId: "98294366578",
-      fbPixel: ""
+      fbPixel: "",
+      apiKey: "1983dibvcu8t",
+      platform: "shopify"
     };
     window.loginFunctions = window.loginFunctions || {};
     window.loginFunctions.kwikForm = function() {
