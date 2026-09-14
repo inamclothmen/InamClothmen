@@ -60,13 +60,71 @@
     window.getThemeId = function() {
       return 1;
     };
-    window.handleKpAndShopifyLogin = function() {
+    function handleKpAndShopifyLogin() {
       window.dispatchEvent(new CustomEvent("open_login_modal", {
         bubbles: true,
         cancelable: true,
         detail: { customLogin: false, params: { from: "header" } }
       }));
-    };
+    }
+    window.handleKpAndShopifyLogin = handleKpAndShopifyLogin;
+
+    function handleLogout(redirectTo) {
+      try {
+        sessionStorage.setItem("isLogout", "true");
+        localStorage.removeItem("inam_shopify_customer_id");
+        localStorage.removeItem("kp_customer_id");
+        localStorage.removeItem("kp_customer_state");
+        localStorage.removeItem("kp_email");
+        localStorage.removeItem("kp_phone_number");
+        localStorage.removeItem("inam_auth_user");
+        localStorage.removeItem("token");
+        localStorage.removeItem("gokwik-userId");
+        localStorage.removeItem("gokwik-sessionID");
+
+        var cookiesToClear = ["KP_TOKEN", "KWIKSESSIONTOKEN", "KWIKUSERTOKEN", "ELRTOKEN", "kp_core_token", "gokwik-userId", "gokwik-sessionID", "gk_login_source"];
+        for (var i = 0; i < cookiesToClear.length; i++) {
+          document.cookie = cookiesToClear[i] + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+        }
+      } catch (e) {}
+      window.dispatchEvent(new CustomEvent("kwikpass_logout"));
+      if (redirectTo && typeof redirectTo === "string") {
+        window.location.href = redirectTo;
+      }
+    }
+    window.handleLogout = handleLogout;
+
+    function deleteValueFromCookiesAndLocalStorage(key) {
+      try {
+        if (!key) return;
+        localStorage.removeItem(key);
+        sessionStorage.removeItem(key);
+        document.cookie = key + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+        if (window.location.hostname.indexOf("inamclothmen.com") !== -1) {
+          document.cookie = key + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=.inamclothmen.com; path=/;";
+        }
+      } catch (e) {}
+    }
+    window.deleteValueFromCookiesAndLocalStorage = deleteValueFromCookiesAndLocalStorage;
+
+    function getNotifyPh() {
+      try {
+        return localStorage.getItem("kp_phone_number") || localStorage.getItem("kc_phone") || "";
+      } catch (e) {
+        return "";
+      }
+    }
+    window.getNotifyPh = getNotifyPh;
+
+    function openIframe(type, data) {
+      try {
+        var iframe = document.getElementById("iframe-kp");
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: type, data: data }, "*");
+        }
+      } catch (e) {}
+    }
+    window.openIframe = openIframe;
 
     // Headless Cart Mock & Polyfill: Prevents 405 / 404 errors when kp-merchant calls /cart endpoints or telemetry
     (function() {
