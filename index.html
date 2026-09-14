@@ -93,16 +93,85 @@
         items_subtotal_price: 0
       };
 
+      // 3. Pre-cache GoKwik Merchant Configuration with apiKey so kp-merchant doesn't throw API_KEY_ERROR
+      var initialConfig = {
+        id: 18990,
+        merchantId: "1983dibvcu8t",
+        name: "Inam Cloth Mens",
+        host: "ipstjh-tv.myshopify.com",
+        platform: "shopify",
+        kwikpassEnabled: true,
+        apiKey: "1983dibvcu8t",
+        isWhatsappOtpLessActive: true,
+        isTruecallerActive: true,
+        integrationType: "PLUGIN",
+        isLogoutBtnDisabled: false,
+        popupBreakpoint: "1240px",
+        isPublicAppInstalled: true,
+        customerIntelligenceEnabled: false,
+        customerIntelligenceMetrics: null,
+        marketingPopupGlobalLimit: "1",
+        customerAccountsVersion: "new_customer_accounts",
+        kpAppName: "kwik_pass",
+        isCustomAccountPageEnabled: true,
+        accountPageConfigs: { enc: "", vendor: "", enabled: false, redirect_url: "" },
+        kpFeatures: [],
+        consentState: "opt_out",
+        isDPDPCompliancePopup: true,
+        isCustomizePopupHandled: true,
+        isMultiplePlatform: false,
+        isS2sEventEnabled: true,
+        isShopifySessionEnabled: false,
+        thirdPartyServiceProviders: [],
+        kpRequestId: "1e26057d-c16f-4a1f-951e-e6008bf55f42"
+      };
+      var initialConfigStr = JSON.stringify(initialConfig);
+      try {
+        localStorage.setItem("KP_MERCHANT_CONFIG", initialConfigStr);
+        localStorage.setItem("KP_API_KEY", "1983dibvcu8t");
+        // da() in kp-merchant reads from document.cookie, so write cookie immediately
+        document.cookie = "KP_MERCHANT_CONFIG=" + initialConfigStr + "; path=/;";
+        document.cookie = "KP_API_KEY=1983dibvcu8t; path=/;";
+        if (window.location.hostname.indexOf("inamclothmen.com") !== -1) {
+          document.cookie = "KP_MERCHANT_CONFIG=" + initialConfigStr + "; domain=.inamclothmen.com; path=/;";
+          document.cookie = "KP_API_KEY=1983dibvcu8t; domain=.inamclothmen.com; path=/;";
+        }
+      } catch (e) {}
+
       // 1. Intercept window.fetch
       var originalFetch = window.fetch;
       if (originalFetch) {
         window.fetch = function(url, options) {
           var u = typeof url === "string" ? url : (url && url.url ? url.url : "");
-          if (typeof u === "string" && (u.indexOf("/cart/update.json") !== -1 || u.indexOf("/cart.js") !== -1 || u.indexOf("/cart/change.js") !== -1 || u.indexOf("/cart/add.js") !== -1)) {
-            return Promise.resolve(new Response(JSON.stringify(mockCartData), {
-              status: 200,
-              headers: { "Content-Type": "application/json" }
-            }));
+          if (typeof u === "string") {
+            if (u.indexOf("/cart/update.json") !== -1 || u.indexOf("/cart.js") !== -1 || u.indexOf("/cart/change.js") !== -1 || u.indexOf("/cart/add.js") !== -1) {
+              return Promise.resolve(new Response(JSON.stringify(mockCartData), {
+                status: 200,
+                headers: { "Content-Type": "application/json" }
+              }));
+            }
+            if (u.indexOf("/kp/api/v1/configurations") !== -1 || u.indexOf("configurations/1983dibvcu8t") !== -1) {
+              return Promise.resolve(new Response(JSON.stringify({
+                data: initialConfig,
+                success: true,
+                status_code: 200,
+                isSuccess: true,
+                error: ""
+              }), {
+                status: 200,
+                headers: { "Content-Type": "application/json" }
+              }));
+            }
+            if (u.indexOf("/kp/api/v1/components/merchants") !== -1) {
+              return Promise.resolve(new Response(JSON.stringify({
+                isSuccess: true,
+                error: "",
+                data: { components: {} }
+              }), {
+                status: 200,
+                headers: { "Content-Type": "application/json" }
+              }));
+            }
           }
           return originalFetch.apply(this, arguments);
         };
@@ -117,55 +186,52 @@
       };
       XMLHttpRequest.prototype.send = function() {
         var u = this.__interceptUrl || "";
-        if (typeof u === "string" && (u.indexOf("/cart/update.json") !== -1 || u.indexOf("/cart.js") !== -1 || u.indexOf("/cart/change.js") !== -1 || u.indexOf("sp-kf-collector") !== -1)) {
-          Object.defineProperty(this, "readyState", { writable: true, value: 4 });
-          Object.defineProperty(this, "status", { writable: true, value: 200 });
-          Object.defineProperty(this, "statusText", { writable: true, value: "OK" });
-          Object.defineProperty(this, "responseText", { writable: true, value: u.indexOf("sp-kf-collector") !== -1 ? "{}" : JSON.stringify(mockCartData) });
-          Object.defineProperty(this, "response", { writable: true, value: u.indexOf("sp-kf-collector") !== -1 ? "{}" : JSON.stringify(mockCartData) });
-          if (typeof this.onreadystatechange === "function") this.onreadystatechange();
-          if (typeof this.onload === "function") this.onload();
-          return;
+        if (typeof u === "string") {
+          if (u.indexOf("/cart/update.json") !== -1 || u.indexOf("/cart.js") !== -1 || u.indexOf("/cart/change.js") !== -1 || u.indexOf("sp-kf-collector") !== -1) {
+            Object.defineProperty(this, "readyState", { writable: true, value: 4 });
+            Object.defineProperty(this, "status", { writable: true, value: 200 });
+            Object.defineProperty(this, "statusText", { writable: true, value: "OK" });
+            Object.defineProperty(this, "responseText", { writable: true, value: u.indexOf("sp-kf-collector") !== -1 ? "{}" : JSON.stringify(mockCartData) });
+            Object.defineProperty(this, "response", { writable: true, value: u.indexOf("sp-kf-collector") !== -1 ? "{}" : JSON.stringify(mockCartData) });
+            if (typeof this.onreadystatechange === "function") this.onreadystatechange();
+            if (typeof this.onload === "function") this.onload();
+            return;
+          }
+          if (u.indexOf("/kp/api/v1/configurations") !== -1 || u.indexOf("configurations/1983dibvcu8t") !== -1) {
+            var configResp = JSON.stringify({
+              data: initialConfig,
+              success: true,
+              status_code: 200,
+              isSuccess: true,
+              error: ""
+            });
+            Object.defineProperty(this, "readyState", { writable: true, value: 4 });
+            Object.defineProperty(this, "status", { writable: true, value: 200 });
+            Object.defineProperty(this, "statusText", { writable: true, value: "OK" });
+            Object.defineProperty(this, "responseText", { writable: true, value: configResp });
+            Object.defineProperty(this, "response", { writable: true, value: configResp });
+            if (typeof this.onreadystatechange === "function") this.onreadystatechange();
+            if (typeof this.onload === "function") this.onload();
+            return;
+          }
+          if (u.indexOf("/kp/api/v1/components/merchants") !== -1) {
+            var compResp = JSON.stringify({
+              isSuccess: true,
+              error: "",
+              data: { components: {} }
+            });
+            Object.defineProperty(this, "readyState", { writable: true, value: 4 });
+            Object.defineProperty(this, "status", { writable: true, value: 200 });
+            Object.defineProperty(this, "statusText", { writable: true, value: "OK" });
+            Object.defineProperty(this, "responseText", { writable: true, value: compResp });
+            Object.defineProperty(this, "response", { writable: true, value: compResp });
+            if (typeof this.onreadystatechange === "function") this.onreadystatechange();
+            if (typeof this.onload === "function") this.onload();
+            return;
+          }
         }
         return origSend.apply(this, arguments);
       };
-
-      // 3. Pre-cache GoKwik Merchant Configuration with apiKey so kp-merchant doesn't throw API_KEY_ERROR
-      try {
-        var initialConfig = {
-          id: 18990,
-          merchantId: "1983dibvcu8t",
-          name: "Inam Cloth Mens",
-          host: "ipstjh-tv.myshopify.com",
-          platform: "shopify",
-          kwikpassEnabled: true,
-          apiKey: "1983dibvcu8t",
-          isWhatsappOtpLessActive: true,
-          isTruecallerActive: true,
-          integrationType: "PLUGIN",
-          isLogoutBtnDisabled: false,
-          popupBreakpoint: "1240px",
-          isPublicAppInstalled: true,
-          customerIntelligenceEnabled: false,
-          customerIntelligenceMetrics: null,
-          marketingPopupGlobalLimit: "1",
-          customerAccountsVersion: "new_customer_accounts",
-          kpAppName: "kwik_pass",
-          isCustomAccountPageEnabled: true,
-          accountPageConfigs: { enc: "", vendor: "", enabled: false, redirect_url: "" },
-          kpFeatures: [],
-          consentState: "opt_out",
-          isDPDPCompliancePopup: true,
-          isCustomizePopupHandled: true,
-          isMultiplePlatform: false,
-          isS2sEventEnabled: true,
-          isShopifySessionEnabled: false,
-          thirdPartyServiceProviders: [],
-          kpRequestId: "1e26057d-c16f-4a1f-951e-e6008bf55f42"
-        };
-        localStorage.setItem("KP_MERCHANT_CONFIG", JSON.stringify(initialConfig));
-        localStorage.setItem("KP_API_KEY", "1983dibvcu8t");
-      } catch (e) {}
     })();
   </script>
 

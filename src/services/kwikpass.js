@@ -176,7 +176,7 @@ if (typeof window !== "undefined" && !window.__kpMessageListenerAttached) {
 export const triggerKwikPassLogin = () => {
   if (typeof window === "undefined") return;
 
-  // 1. Ensure merchantInfo is defined
+  // 1. Ensure merchantInfo is defined with apiKey
   if (!window.merchantInfo) {
     window.merchantInfo = {
       mid: KWIKPASS_CONFIG.mid,
@@ -184,8 +184,10 @@ export const triggerKwikPassLogin = () => {
       type: "merchantInfo",
       storeId: KWIKPASS_CONFIG.storeId,
       fbPixel: "",
+      apiKey: KWIKPASS_CONFIG.mid,
       gkPlatform: "shopify",
-      integrationType: "plugins"
+      platform: "shopify",
+      integrationType: "PLUGIN"
     };
   }
 
@@ -203,26 +205,37 @@ export const triggerKwikPassLogin = () => {
     detail: { show: true, pageUrl: window.location.href }
   }));
 
-  // 4. Ensure #iframe-kp is unhidden and visible
-  const iframeKp = document.getElementById("iframe-kp");
-  if (iframeKp) {
-    iframeKp.classList.remove("hidden");
-    iframeKp.style.display = "block";
-    iframeKp.style.visibility = "visible";
-    iframeKp.style.opacity = "1";
-    iframeKp.style.zIndex = "100000000";
-    try {
-      iframeKp.contentWindow?.postMessage({
-        merchantInfo: window.merchantInfo,
-        platform: "Shopify",
-        merchantUrl: window.location.origin,
-        showLogin: true,
-        showPage: "LOGIN_POPUP",
-        triggerPage: "header",
-        fullPageUrl: window.location.href,
-        isLogout: false
-      }, "https://pdp.gokwik.co");
-    } catch (e) {}
+  // 4. Ensure #iframe-kp is unhidden and visible once Svelte creates it
+  const unhideIframe = () => {
+    const iframeKp = document.getElementById("iframe-kp");
+    if (iframeKp) {
+      iframeKp.classList.remove("hidden");
+      iframeKp.style.display = "block";
+      iframeKp.style.visibility = "visible";
+      iframeKp.style.opacity = "1";
+      iframeKp.style.zIndex = "100000000";
+      try {
+        iframeKp.contentWindow?.postMessage({
+          merchantInfo: window.merchantInfo,
+          platform: "Shopify",
+          merchantUrl: window.location.origin,
+          showLogin: true,
+          showPage: "LOGIN_POPUP",
+          triggerPage: "header",
+          fullPageUrl: window.location.href,
+          isLogout: false
+        }, "https://pdp.gokwik.co");
+      } catch (e) {}
+      return true;
+    }
+    return false;
+  };
+
+  if (!unhideIframe()) {
+    setTimeout(unhideIframe, 50);
+    setTimeout(unhideIframe, 150);
+    setTimeout(unhideIframe, 300);
+    setTimeout(unhideIframe, 600);
   }
 };
 
