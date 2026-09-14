@@ -2,6 +2,8 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { authService } from '../services/authService';
 import { toast } from 'react-hot-toast';
 
+import { triggerKwikPassLogin } from '../services/kwikpass';
+
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
@@ -25,18 +27,15 @@ export const AuthProvider = ({ children }) => {
 
     window.addEventListener('storage', handleAuthChange);
     window.addEventListener('customer_auth_change', handleAuthChange);
-    window.addEventListener('openLoginModal', () => setIsAuthModalOpen(true));
 
     return () => {
       window.removeEventListener('storage', handleAuthChange);
       window.removeEventListener('customer_auth_change', handleAuthChange);
-      window.removeEventListener('openLoginModal', () => setIsAuthModalOpen(true));
     };
   }, []);
 
-  const openAuthModal = useCallback((tab = 'login') => {
-    setAuthModalTab(tab);
-    setIsAuthModalOpen(true);
+  const openAuthModal = useCallback(() => {
+    triggerKwikPassLogin();
   }, []);
 
   const closeAuthModal = useCallback(() => {

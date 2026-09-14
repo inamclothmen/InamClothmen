@@ -56,8 +56,15 @@ export const useAppRouting = () => {
         setSelectedCategory("all");
         return;
       } else if (path === "/checkout") {
-        setSelectedCategory("checkout");
+        window.history.replaceState(null, "", "/cart");
+        setSelectedCategory("cart");
         setActiveProductHandle(null);
+      } else if (["account", "orders", "addresses"].includes(exactRoute)) {
+        window.history.replaceState(null, "", "/");
+        setSelectedCategory("all");
+        setActiveProductHandle(null);
+        window.dispatchEvent(new CustomEvent("openOrdersModal"));
+        return;
       } else if (exactRoutes.includes(exactRoute)) {
         setSelectedCategory(exactRoute);
         setActiveProductHandle(null);

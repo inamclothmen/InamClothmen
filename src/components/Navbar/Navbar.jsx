@@ -9,6 +9,7 @@ import {
   Phone,
   Heart,
   LogOut,
+  Package,
 } from "lucide-react";
 import { GrInstagram } from "react-icons/gr";
 import { FaFacebookF, FaYoutube, FaLinkedinIn } from "react-icons/fa";
@@ -23,6 +24,7 @@ import InamLogo from "../InamLogo";
 import saleBadgeImg from "../../assets/images/sale_Badge_result.webp";
 import { useProducts } from "../../hooks/useProducts";
 import { useNavigationStore } from "../../store/useNavigationStore";
+import { triggerKwikPassLogin } from "../../services/kwikpass";
 const MagneticIcon = ({
   children,
   className = "",
@@ -909,8 +911,10 @@ const Navbar = React.memo(function Navbar({
             {isUserLoggedIn ? (
               <div className="relative group py-2 flex items-center">
                 <button
-                  onClick={onLogout}
-                  aria-label="Account - Click to Logout"
+                  onClick={() => {
+                    window.dispatchEvent(new CustomEvent("openOrdersModal"));
+                  }}
+                  aria-label="Account - Your Orders"
                   className="relative inline-flex items-center justify-center p-1.5 cursor-pointer outline-none select-none rounded-full transition-colors hover:bg-stone-100"
                 >
                   <User className="w-[21px] h-[21px] stroke-[1.5] text-[#C5A880]" />
@@ -920,12 +924,39 @@ const Navbar = React.memo(function Navbar({
                   />
                 </button>
 
-                {/* Hover dropdown: ONLY Logout */}
+                {/* Hover dropdown: Exactly 3 options (User Info/Profile, Your Orders, Logout) */}
                 <div className="absolute top-full right-0 pt-1.5 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 ease-out z-50">
-                  <div className="bg-white rounded-xl shadow-xl border border-stone-200/80 p-1.5 min-w-[110px]">
+                  <div className="bg-white rounded-2xl shadow-xl border border-stone-200/80 p-2 min-w-[210px] text-left">
+                    {/* 1. Profile Information */}
+                    <div className="px-3 py-2 border-b border-stone-100 flex flex-col mb-1">
+                      <span className="text-[9px] font-sans font-bold text-[#C5A880] uppercase tracking-wider">
+                        Active Profile
+                      </span>
+                      <span className="text-xs font-bold text-stone-900 truncate">
+                        {customer?.displayName || customer?.firstName || (customer?.phone ? `+91 ${customer.phone.replace(/\D/g, '').slice(-10)}` : "Client")}
+                      </span>
+                      {customer?.phone && (
+                        <span className="text-[10.5px] text-stone-400 font-sans">
+                          +91 {customer.phone.replace(/\D/g, '').slice(-10)}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* 2. Your Orders */}
+                    <button
+                      onClick={() => {
+                        window.dispatchEvent(new CustomEvent("openOrdersModal"));
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-poppins text-stone-700 hover:text-[#1C1B19] hover:bg-stone-100/70 rounded-xl transition-colors cursor-pointer text-left font-medium"
+                    >
+                      <Package className="w-3.5 h-3.5 text-[#C5A880]" />
+                      <span>Your Orders</span>
+                    </button>
+
+                    {/* 3. Logout */}
                     <button
                       onClick={onLogout}
-                      className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-poppins font-medium text-red-600 hover:text-white hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-poppins font-medium text-red-600 hover:text-white hover:bg-red-600 rounded-xl transition-colors cursor-pointer text-left mt-0.5"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                       <span>Logout</span>
@@ -937,8 +968,7 @@ const Navbar = React.memo(function Navbar({
               <div className="flex items-center mr-1">
                 <button
                   onClick={() => {
-                    if (onOpenLogin) onOpenLogin();
-                    else onSelectCategory("login");
+                    triggerKwikPassLogin();
                   }}
                   className="kwikpass-login kp-login px-3 py-1.5 text-xs font-poppins font-semibold text-stone-700 hover:text-[#C5A880] transition-colors cursor-pointer"
                   data-kwikpass-login="true"

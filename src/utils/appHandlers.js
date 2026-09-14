@@ -37,10 +37,17 @@ export const useAppHandlers = ({
       triggerKwikPassLogin();
       return;
     }
+    if (cat === "account" || cat === "orders" || cat === "addresses") {
+      window.dispatchEvent(new CustomEvent("openOrdersModal"));
+      return;
+    }
+    if (cat === "checkout") {
+      cat = "cart";
+    }
     setActiveProductHandle(null);
     setSelectedCategory(cat);
     const exactRoutes = [
-      "account", "orders", "addresses", "checkout", "contact", "cart",
+      "contact", "cart",
       "privacy-policy", "terms-and-conditions", "shipping-policy", "return-refund-policy", "cancellation-policy"
     ];
     const targetPath = cat === "all" ? "/" : exactRoutes.includes(cat) ? `/${cat}` : `/collection/${cat}`;
@@ -101,7 +108,7 @@ export const useAppHandlers = ({
       const pendingCheckout = localStorage.getItem("inam_pending_checkout");
       if (pendingCheckout) {
         localStorage.removeItem("inam_pending_checkout");
-        window.history.pushState(null, "", "/checkout");
+        window.history.pushState(null, "", "/cart");
         window.dispatchEvent(new Event("popstate"));
       }
     } catch (err) {
@@ -172,9 +179,9 @@ export const useAppHandlers = ({
         return;
       }
 
-      triggerToast("Preparing your checkout session...", { duration: 2000 });
+      triggerToast("Opening GoKwik Fast Checkout...", { duration: 2000 });
 
-      // Save exact Buy Now payload to both storages for local checkout fallback / architecture consistency
+      // Save exact Buy Now payload
       const buyNowPayload = {
         product: {
           id: product.id,
@@ -210,7 +217,7 @@ export const useAppHandlers = ({
         ]);
 
         if (singleItemCart?.id) {
-          const launched = triggerGokwikCheckout(singleItemCart.id);
+          const launched = await triggerGokwikCheckout(singleItemCart.id);
           if (launched) {
             return;
           }
@@ -219,7 +226,11 @@ export const useAppHandlers = ({
         console.warn("[GoKwik] Buy now single-cart direct trigger fallback:", gkErr);
       }
 
-      handleSelectCategory("checkout");
+      // Add to main cart and route to /cart, NEVER /checkout
+      try {
+        await addToCart(product, validQty, color);
+      } catch (e) {}
+      handleSelectCategory("cart");
     } catch(err) {
       triggerToast(err.message || "Failed to process buy now.");
     }

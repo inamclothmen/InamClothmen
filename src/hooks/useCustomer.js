@@ -92,9 +92,22 @@ export const useCustomer = () => {
 
   useEffect(() => {
     const checkAndFetch = () => {
+      const migrateCartForCustomer = (cust) => {
+        if (!cust?.id) return;
+        const cartKey = `inam_shopify_cart_id_${cust.id}`;
+        let cartId = localStorage.getItem(cartKey);
+        if (!cartId) {
+          const guestCartId = localStorage.getItem('inam_shopify_cart_id_guest');
+          if (guestCartId) {
+            localStorage.setItem(cartKey, guestCartId);
+          }
+        }
+      };
+
       // 1. Check if returning from KwikPass redirect with ?gk_token
       const redirectedCustomer = checkUrlForKwikPassToken();
       if (redirectedCustomer) {
+        migrateCartForCustomer(redirectedCustomer);
         setCustomer(redirectedCustomer);
         setLoading(false);
         return;
@@ -103,6 +116,7 @@ export const useCustomer = () => {
       // 2. Check saved KwikPass customer
       const kpCustomer = getSavedKwikPassCustomer();
       if (kpCustomer) {
+        migrateCartForCustomer(kpCustomer);
         setCustomer(kpCustomer);
         setLoading(false);
         return;
@@ -124,6 +138,16 @@ export const useCustomer = () => {
     const handleStorage = () => {
       const kpCustomer = getSavedKwikPassCustomer();
       if (kpCustomer) {
+        if (kpCustomer.id) {
+          const cartKey = `inam_shopify_cart_id_${kpCustomer.id}`;
+          let cartId = localStorage.getItem(cartKey);
+          if (!cartId) {
+            const guestCartId = localStorage.getItem('inam_shopify_cart_id_guest');
+            if (guestCartId) {
+              localStorage.setItem(cartKey, guestCartId);
+            }
+          }
+        }
         setCustomer(kpCustomer);
         return;
       }

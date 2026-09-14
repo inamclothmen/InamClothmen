@@ -7,11 +7,8 @@ import HomePage from "../../components/HomePage/HomePage";
 const ProductDetailPage = React.lazy(() => import("../../components/ProductDetailPage"));
 const ContactPage = React.lazy(() => import("../../components/ContactPage"));
 const Catalog = React.lazy(() => import("../../components/Catalog"));
-const CheckoutPage = React.lazy(() => import("../../components/CheckoutPage/CheckoutPage"));
 const AdminReviewsPage = React.lazy(() => import("../../components/Reviews/AdminReviewsPage"));
 const AdminLogin = React.lazy(() => import("../../components/Reviews/AdminLogin"));
-const AccountPage = React.lazy(() => import("../Auth/AccountPage"));
-const ProtectedRoute = React.lazy(() => import("../Auth/ProtectedRoute"));
 const LegalPage = React.lazy(() => import("../../components/Legal/LegalPage"));
 const CartPage = React.lazy(() => import("../../components/CartPage/CartPage"));
 
@@ -110,52 +107,6 @@ export default function MainContentRouter({
         >
           <React.Suspense fallback={<div className="min-h-screen bg-white"></div>}>
             <LegalPage policyType={selectedCategory} onSelectCategory={handleSelectCategory} />
-          </React.Suspense>
-          <Footer onSelectCategory={handleSelectCategory} />
-        </motion.div>
-      ) : selectedCategory === "checkout" ? (
-        <motion.div
-          key="checkout-page"
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -15 }}
-          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-        >
-          <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading Checkout...</div>}>
-            <CheckoutPage />
-          </React.Suspense>
-          <Footer onSelectCategory={handleSelectCategory} />
-        </motion.div>
-      ) : ["account", "orders", "addresses"].includes(selectedCategory) ? (
-        <motion.div
-          key="account-dashboard-page"
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -15 }}
-          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-        >
-          <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading Dossier...</div>}>
-            <ProtectedRoute
-              customer={customer}
-              loading={customerLoading}
-              onSelectCategory={handleSelectCategory}
-              targetRoute={selectedCategory}
-            >
-              <AccountPage
-                user={customer}
-                onSelectCategory={handleSelectCategory}
-                onUpdateProfile={updateProfile}
-                onAddAddress={addAddress}
-                onEditAddress={editAddress}
-                onDeleteAddress={deleteAddress}
-                wishlist={wishlist}
-                products={products}
-                onSelectProduct={handleSelectProduct}
-                onRemoveWishlist={handleToggleWishlistWrapper}
-                onLogout={onLogout}
-                initialTab={selectedCategory === "account" ? "overview" : selectedCategory}
-              />
-            </ProtectedRoute>
           </React.Suspense>
           <Footer onSelectCategory={handleSelectCategory} />
         </motion.div>

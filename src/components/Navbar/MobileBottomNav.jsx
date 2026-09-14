@@ -1,6 +1,7 @@
-﻿import React, { useState, useEffect, useRef, memo } from "react";
+import React, { useState, useEffect, useRef, memo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Home, Menu, Search, ShoppingCart, User } from "lucide-react";
+import { triggerKwikPassLogin, getSavedKwikPassCustomer } from "../../services/kwikpass";
 
 const MobileBottomNav = memo(({
   selectedCategory,
@@ -126,7 +127,19 @@ const MobileBottomNav = memo(({
     { id: "menu", label: "Menu", icon: Menu, action: handleMenuClick },
     { id: "search", label: "Search", icon: Search, action: handleSearchClick },
     { id: "cart", label: "Cart", icon: ShoppingCart, action: () => { onOpenCart?.(); } },
-    { id: "account", label: "Account", icon: User, action: () => { onSelectCategory("account"); } },
+    { 
+      id: "account", 
+      label: "Account", 
+      icon: User, 
+      action: () => { 
+        const cust = getSavedKwikPassCustomer() || localStorage.getItem("inam_shopify_customer_token");
+        if (cust) {
+          window.dispatchEvent(new CustomEvent("openOrdersModal"));
+        } else {
+          triggerKwikPassLogin();
+        }
+      } 
+    },
   ];
 
   return (

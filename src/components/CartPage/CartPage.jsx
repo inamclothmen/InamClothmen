@@ -121,25 +121,23 @@ export default function CartPage({
     }
   };
 
-  const handleProceedToCheckout = () => {
+  const handleProceedToCheckout = async () => {
     // GA4 Tracking
     trackBeginCheckout(cart, finalTotalPayable, activeCodeName);
 
     // Attempt GoKwik Fast Checkout
     const effectiveCartId =
       cartId ||
-      localStorage.getItem("inam_shopify_cart_id_guest") ||
-      (customer?.id ? localStorage.getItem(`inam_shopify_cart_id_${customer.id}`) : null);
+      (customer?.id ? localStorage.getItem(`inam_shopify_cart_id_${customer.id}`) : null) ||
+      localStorage.getItem("inam_shopify_cart_id_guest");
 
     if (effectiveCartId) {
-      const launched = triggerGokwikCheckout(effectiveCartId);
+      const launched = await triggerGokwikCheckout(effectiveCartId);
       if (launched) return;
     }
 
     if (checkoutUrl) {
       window.location.href = checkoutUrl;
-    } else {
-      onSelectCategory("checkout");
     }
   };
 

@@ -13,6 +13,82 @@ export const KWIKPASS_CONFIG = {
 /**
  * Triggers GoKwik KwikPass Native Login Modal directly (zero custom UI)
  */
+export const openKwikPassIframeModal = () => {
+  if (typeof window === "undefined") return;
+  const existing = document.getElementById("gokwik-native-login-iframe-container");
+  if (existing) return;
+
+  const url = getKwikPassLoginUrl();
+  const overlay = document.createElement("div");
+  overlay.id = "gokwik-native-login-iframe-container";
+  overlay.style.position = "fixed";
+  overlay.style.inset = "0";
+  overlay.style.zIndex = "999999";
+  overlay.style.backgroundColor = "rgba(0,0,0,0.7)";
+  overlay.style.backdropFilter = "blur(6px)";
+  overlay.style.display = "flex";
+  overlay.style.alignItems = "center";
+  overlay.style.justifyContent = "center";
+  overlay.style.padding = "16px";
+
+  const wrapper = document.createElement("div");
+  wrapper.style.position = "relative";
+  wrapper.style.width = "100%";
+  wrapper.style.maxWidth = "440px";
+  wrapper.style.height = "560px";
+  wrapper.style.borderRadius = "24px";
+  wrapper.style.overflow = "hidden";
+  wrapper.style.backgroundColor = "#fff";
+  wrapper.style.boxShadow = "0 25px 50px -12px rgba(0, 0, 0, 0.35)";
+
+  const closeBtn = document.createElement("button");
+  closeBtn.innerHTML = "&#x2715;";
+  closeBtn.setAttribute("aria-label", "Close");
+  closeBtn.style.position = "absolute";
+  closeBtn.style.top = "14px";
+  closeBtn.style.right = "16px";
+  closeBtn.style.width = "34px";
+  closeBtn.style.height = "34px";
+  closeBtn.style.fontSize = "18px";
+  closeBtn.style.border = "none";
+  closeBtn.style.borderRadius = "50%";
+  closeBtn.style.background = "#f4f4f5";
+  closeBtn.style.color = "#18181b";
+  closeBtn.style.cursor = "pointer";
+  closeBtn.style.zIndex = "20";
+  closeBtn.onclick = () => overlay.remove();
+
+  const iframe = document.createElement("iframe");
+  iframe.src = url;
+  iframe.style.width = "100%";
+  iframe.style.height = "100%";
+  iframe.style.border = "none";
+
+  wrapper.appendChild(closeBtn);
+  wrapper.appendChild(iframe);
+  overlay.appendChild(wrapper);
+  document.body.appendChild(overlay);
+
+  overlay.onclick = (e) => {
+    if (e.target === overlay) overlay.remove();
+  };
+};
+
+// Global postMessage listener for KwikPass native iframe
+if (typeof window !== "undefined" && !window.__kpMessageListenerAttached) {
+  window.addEventListener("message", (event) => {
+    if (event.data?.type === "kwikpass_login_success" || event.data?.gk_token || event.data?.token) {
+      saveKwikPassSession(event.data.gk_token || event.data.token);
+      const modal = document.getElementById("gokwik-native-login-iframe-container");
+      if (modal) modal.remove();
+    }
+  });
+  window.__kpMessageListenerAttached = true;
+}
+
+/**
+ * Triggers GoKwik KwikPass Native Login Modal directly (zero custom UI)
+ */
 export const triggerKwikPassLogin = () => {
   if (typeof window === "undefined") return;
 
@@ -27,7 +103,31 @@ export const triggerKwikPassLogin = () => {
     };
   }
 
-  // 2. If SDK native function exists, call it directly
+  // 2. Direct official KwikPass SDK methods from kp-custom-merchant.js
+  if (typeof window.loginFunctions?.kwikForm === "function") {
+    try {
+      window.loginFunctions.kwikForm();
+      return;
+    } catch (e) {
+      console.warn("[KwikPass] loginFunctions.kwikForm error:", e);
+    }
+  }
+
+  if (typeof window.__KP_LOGIN_SDK_INSTANCE__?.kwikForm === "function") {
+    try {
+      window.__KP_LOGIN_SDK_INSTANCE__.kwikForm();
+      return;
+    } catch (e) {
+      console.warn("[KwikPass] SDK kwikForm error:", e);
+    }
+  }
+
+  // 3. Dispatch native GoKwik KwikPass open_kf_modal event
+  window.dispatchEvent(new CustomEvent("open_kf_modal", {
+    detail: { show: true }
+  }));
+
+  // 4. Other SDK hooks if present
   if (typeof window.gokwikSdk?.openLoginModal === "function") {
     window.gokwikSdk.openLoginModal();
     return;
@@ -36,17 +136,11 @@ export const triggerKwikPassLogin = () => {
     window.open_login_modal();
     return;
   }
-  if (typeof window.triggerKwikPassLogin === "function") {
-    window.triggerKwikPassLogin();
-    return;
+  if (typeof window.openIframe === "function") {
+    window.openIframe();
   }
 
-  // 3. Dispatch native GoKwik KwikPass events
-  window.dispatchEvent(new CustomEvent("openLoginModal"));
-  window.dispatchEvent(new CustomEvent("kp_open_login_modal"));
-  window.dispatchEvent(new CustomEvent("open_login_modal"));
-
-  // 4. Trigger click on hidden button with GoKwik classes
+  // 5. Trigger click on hidden button with GoKwik classes
   let triggerBtn = document.getElementById("kp-native-login-trigger");
   if (!triggerBtn) {
     triggerBtn = document.createElement("button");
@@ -60,6 +154,22 @@ export const triggerKwikPassLogin = () => {
     document.body.appendChild(triggerBtn);
   }
   triggerBtn.click();
+
+  // 6. Polling retry for when script is still initializing
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries++;
+    if (typeof window.loginFunctions?.kwikForm === "function") {
+      clearInterval(timer);
+      window.loginFunctions.kwikForm();
+    } else if (tries > 8) {
+      clearInterval(timer);
+      const kpIframe = document.querySelector('iframe[src*="gokwik"], iframe[src*="kwikpass"], iframe[id*="gokwik"], iframe[class*="iframe-kf"], div[class*="kp-modal"]');
+      if (!kpIframe) {
+        openKwikPassIframeModal();
+      }
+    }
+  }, 250);
 };
 
 /**

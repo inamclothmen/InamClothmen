@@ -34,9 +34,32 @@ export const useCart = (customerId = null) => {
         let cartId = localStorage.getItem(cartKey);
         const savedDiscount = localStorage.getItem("shopify_discount_code");
 
+        // If authenticated customer doesn't have a cart saved yet, migrate from guest cart
+        if (!cartId && customerId) {
+          const guestCartId = localStorage.getItem("inam_shopify_cart_id_guest");
+          if (guestCartId) {
+            cartId = guestCartId;
+            localStorage.setItem(cartKey, guestCartId);
+          }
+        }
+
+        // Also check if existing cart in memory has an id
+        if (!cartId && cart?.id) {
+          cartId = cart.id;
+          localStorage.setItem(cartKey, cartId);
+        }
+
         if (cartId) {
           let existingCart = await getCart(cartId);
           if (existingCart && existingCart.id) {
+            // Attach customer token if logged in
+            const token = localStorage.getItem("inam_shopify_customer_token");
+            if (token && customerId) {
+              try {
+                await updateCartBuyerIdentity(existingCart.id, token);
+              } catch (e) {}
+            }
+
             // If a saved discount code exists and is not present in Shopify cart, sync it immediately
             if (savedDiscount) {
               const normalizedCode = savedDiscount.trim().toUpperCase();
@@ -64,6 +87,9 @@ export const useCart = (customerId = null) => {
         );
         if (newCart?.id) {
           localStorage.setItem(cartKey, newCart.id);
+          if (!customerId) {
+            localStorage.setItem("inam_shopify_cart_id_guest", newCart.id);
+          }
         }
         setCart(newCart);
       } catch (err) {

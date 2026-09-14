@@ -5,6 +5,7 @@
  */
 
 import { trackPurchase } from "./analytics";
+import { getSavedKwikPassCustomer } from "./kwikpass";
 
 export const GOKWIK_CONFIG = {
   mid: "1983dibvcu8t",
@@ -51,6 +52,30 @@ export const loadGokwikScript = () => {
 };
 
 /**
+ * Syncs active customer session with window.merchantInfo
+ */
+export const syncCustomerToGokwik = () => {
+  if (typeof window === "undefined") return;
+
+  const customer = getSavedKwikPassCustomer();
+  const phone = customer?.phone || localStorage.getItem("inam_current_user_phone") || localStorage.getItem("kpUnauthPhoneNumber") || "";
+  const email = customer?.email || localStorage.getItem("inam_current_user_email") || "";
+  const token = customer?.token || localStorage.getItem("KWIKUSERTOKEN") || localStorage.getItem("kp_token") || "";
+
+  if (customer || phone || email) {
+    window.merchantInfo = window.merchantInfo || {};
+    window.merchantInfo.customer = {
+      phone: phone,
+      email: email,
+      name: customer?.displayName || customer?.firstName || localStorage.getItem("inam_current_user_name") || ""
+    };
+    if (token) {
+      window.merchantInfo.token = token;
+    }
+  }
+};
+
+/**
  * Initializes GoKwik SDK global configuration and event listeners.
  */
 export const initGokwik = () => {
@@ -61,6 +86,8 @@ export const initGokwik = () => {
     ...GOKWIK_CONFIG,
     ...(window.merchantInfo || {})
   };
+
+  syncCustomerToGokwik();
 
   // Attach Health Service / Shopify Fallback / Order Completion listener if not already attached
   if (!window.__gokwikListenerAttached) {
@@ -113,13 +140,15 @@ export const isGokwikReady = () => {
 
 /**
  * Triggers GoKwik custom checkout popup with the active Shopify Cart ID.
+ * Automatically carries over KwikPass customer authentication so user does not have to log in again.
  * @param {string} cartId Format: "gid://shopify/Cart/<CART_ID>"
- * @returns {boolean} True if checkout was triggered successfully
+ * @returns {Promise<boolean>} True if checkout was triggered successfully
  */
-export const triggerGokwikCheckout = (cartId) => {
+export const triggerGokwikCheckout = async (cartId) => {
   if (typeof window === "undefined") return false;
 
   initGokwik();
+  syncCustomerToGokwik();
 
   if (cartId) {
     window.merchantInfo.cart = { id: cartId };
@@ -135,15 +164,19 @@ export const triggerGokwikCheckout = (cartId) => {
     }
   } else {
     // If not ready yet, load immediately and attempt launch once loaded
-    loadGokwikScript().then((loaded) => {
+    try {
+      const loaded = await loadGokwikScript();
       if (loaded && typeof window.triggerGokwikCustomCheckout === "function") {
-        try {
-          window.triggerGokwikCustomCheckout();
-        } catch (err) {
-          console.error("[GoKwik] Failed to trigger custom checkout on deferred load:", err);
+        syncCustomerToGokwik();
+        if (cartId) {
+          window.merchantInfo.cart = { id: cartId };
         }
+        window.triggerGokwikCustomCheckout();
+        return true;
       }
-    });
+    } catch (err) {
+      console.error("[GoKwik] Failed to trigger custom checkout on deferred load:", err);
+    }
     return false;
   }
 };

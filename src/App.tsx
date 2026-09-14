@@ -15,8 +15,8 @@ const VirtualConcierge = React.lazy(
 const WhatsAppButton = React.lazy(
   () => import("./components/WhatsAppButton/WhatsAppButton"),
 );
-const AuthModal = React.lazy(
-  () => import("./components/AuthModal"),
+const OrdersModal = React.lazy(
+  () => import("./components/OrdersModal/OrdersModal"),
 );
 const AccountModal = React.lazy(
   () => import("./components/AccountModal/AccountModal"),
@@ -221,20 +221,21 @@ function AppContent() {
     return () => window.removeEventListener("openWishlistModal", handleOpenWishlist);
   }, [setIsWishlistModalOpen]);
 
-  const isAuthModalVisible = isLoginModalOpen || auth.isAuthModalOpen;
+  const [isOrdersModalOpen, setIsOrdersModalOpen] = useState(false);
+
   const handleOpenLoginModal = () => {
-    setIsLoginModalOpen(true);
-    auth.openAuthModal("login");
-  };
-  const handleCloseLoginModal = () => {
-    setIsLoginModalOpen(false);
-    auth.closeAuthModal();
+    triggerKwikPassLogin();
   };
 
   useEffect(() => {
-    const handleOpenLogin = () => handleOpenLoginModal();
+    const handleOpenLogin = () => triggerKwikPassLogin();
+    const handleOpenOrders = () => setIsOrdersModalOpen(true);
     window.addEventListener("openLoginModal", handleOpenLogin);
-    return () => window.removeEventListener("openLoginModal", handleOpenLogin);
+    window.addEventListener("openOrdersModal", handleOpenOrders);
+    return () => {
+      window.removeEventListener("openLoginModal", handleOpenLogin);
+      window.removeEventListener("openOrdersModal", handleOpenOrders);
+    };
   }, []);
 
   const sampleUser = customer || {
@@ -368,14 +369,13 @@ function AppContent() {
         })}
       </React.Suspense>
 
-      {isAuthModalVisible && (
+      {isOrdersModalOpen && (
         <React.Suspense fallback={null}>
-          <AuthModal
-            isOpen={isAuthModalVisible}
-            onClose={handleCloseLoginModal}
-            onLoginSuccess={() => {
-              triggerToast("Successfully signed in with KwikPass.");
-            }}
+          <OrdersModal
+            isOpen={isOrdersModalOpen}
+            onClose={() => setIsOrdersModalOpen(false)}
+            customer={customer}
+            onSelectCategory={handlers.handleSelectCategory}
           />
         </React.Suspense>
       )}
