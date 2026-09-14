@@ -27,14 +27,19 @@ export const authService = {
       if (phone) localStorage.setItem('inam_current_user_phone', phone);
       if (name) localStorage.setItem('inam_current_user_name', name);
 
+      // Safely sanitize phone as string
+      const phoneStr = typeof phone === 'string' ? phone : (phone ? String(phone) : '');
+      const cleanPhone = phoneStr.replace(/\D/g, '');
+      const shortSuffix = cleanPhone.length >= 4 ? cleanPhone.slice(-4) : cleanPhone;
+
       // Create customer profile for instant UI reflection across Inam Cloth
       const customerProfile = {
-        id: id || (phone ? `kp_${phone.replace(/\D/g, '')}` : `kp_${Date.now()}`),
-        firstName: name || (phone ? `Client (${phone.slice(-4)})` : 'Client'),
+        id: id || (cleanPhone ? `kp_${cleanPhone}` : `kp_${Date.now()}`),
+        firstName: name || (shortSuffix ? `Client (${shortSuffix})` : 'Client'),
         lastName: '',
-        displayName: name || (phone ? `Client (${phone.slice(-4)})` : 'Client'),
+        displayName: name || (shortSuffix ? `Client (${shortSuffix})` : 'Client'),
         email: email || '',
-        phone: phone || '',
+        phone: phoneStr,
         token: token,
         isKwikPass: true,
         orders: { edges: [] },

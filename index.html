@@ -146,6 +146,18 @@
           };
           localStorage.setItem("KP_MERCHANT_CONFIG", JSON.stringify(initialConfig));
         }
+
+        // 4. Pre-set KF_ASSET_PROPERTIES so kp-custom-merchant unhides the login popup when open_kf_modal is called
+        if (!localStorage.getItem("KF_ASSET_PROPERTIES")) {
+          var assetConfig = {
+            id: "lead_gene_popup",
+            name: "Login Popup",
+            type: "LOGIN_POPUP",
+            status: true,
+            properties: {}
+          };
+          localStorage.setItem("KF_ASSET_PROPERTIES", JSON.stringify(assetConfig));
+        }
       } catch (e) {}
     })();
   </script>

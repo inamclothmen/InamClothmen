@@ -112,29 +112,34 @@ if (typeof window !== "undefined" && !window.__kpMessageListenerAttached) {
     if (
       event.data === "close_kf_modal" ||
       event.data === "closeIframe" ||
+      event.data === "close_popup" ||
       event.data?.type === "close_kf_modal" ||
-      event.data?.type === "kp_close_modal"
+      event.data?.type === "kp_close_modal" ||
+      event.data?.type === "close_popup"
     ) {
       const modal = document.getElementById("gokwik-native-login-iframe-container");
       if (modal) modal.remove();
       return;
     }
 
-    // 2. Auth success from GoKwik
-    const isAuthSuccess =
-      event.data?.type === "kwikpass_login_success" ||
-      event.data?.type === "kp_login_success" ||
-      event.data?.type === "login_success" ||
-      event.data?.type === "otp_verified" ||
-      event.data?.gk_token ||
-      event.data?.token ||
-      event.data?.data?.token ||
-      event.data?.data?.KWIKUSERTOKEN;
+    // 2. Auth success from GoKwik: strictly filter for GoKwik origin or explicit KwikPass event types
+    const origin = String(event.origin || "");
+    const isGkOrigin = origin.includes("gokwik.co") || origin.includes("pdp.gokwik.co");
+    const eventType = String(event.data?.type || "");
+    const isExplicitType =
+      eventType === "kwikpass_login_success" ||
+      eventType === "kp_login_success" ||
+      eventType === "login_success" ||
+      eventType === "otp_verified" ||
+      eventType === "kf_token" ||
+      Boolean(event.data?.gk_token);
 
-    if (isAuthSuccess) {
-      saveKwikPassSession(event.data);
-      const modal = document.getElementById("gokwik-native-login-iframe-container");
-      if (modal) modal.remove();
+    if (isGkOrigin || isExplicitType) {
+      if (event.data?.token || event.data?.gk_token || event.data?.data?.token || event.data?.phoneNumber) {
+        saveKwikPassSession(event.data);
+        const modal = document.getElementById("gokwik-native-login-iframe-container");
+        if (modal) modal.remove();
+      }
     }
   });
   window.__kpMessageListenerAttached = true;
@@ -159,40 +164,66 @@ export const triggerKwikPassLogin = () => {
     };
   }
 
-  // 2. Official SDK kwikForm method from kp-custom-merchant.js
+  // 2. Ensure KF_ASSET_PROPERTIES is set in localStorage so kp-custom-merchant doesn't ignore open_kf_modal
+  try {
+    if (!localStorage.getItem("KF_ASSET_PROPERTIES")) {
+      localStorage.setItem("KF_ASSET_PROPERTIES", JSON.stringify({
+        id: "lead_gene_popup",
+        name: "Login Popup",
+        type: "LOGIN_POPUP",
+        status: true,
+        properties: {}
+      }));
+    }
+  } catch (e) {}
+
+  // 3. Helper to unhide SDK iframe if rendered by kp-custom-merchant
+  const unhideSdkIframe = () => {
+    const iframes = document.querySelectorAll('iframe[title="Kwik Form"], iframe.iframe-kf, iframe[id*="kp-iframe"]');
+    let shown = false;
+    iframes.forEach((ifr) => {
+      ifr.classList.remove("hidden");
+      ifr.style.setProperty("display", "block", "important");
+      ifr.style.setProperty("visibility", "visible", "important");
+      ifr.style.setProperty("opacity", "1", "important");
+      ifr.style.setProperty("width", "100%", "important");
+      ifr.style.setProperty("height", "100%", "important");
+      ifr.style.setProperty("z-index", "100000000", "important");
+      shown = true;
+    });
+    return shown;
+  };
+
+  // 4. Try official SDK kwikForm method
   if (typeof window.loginFunctions?.kwikForm === "function") {
     try {
       window.loginFunctions.kwikForm();
-      return;
     } catch (e) {
       console.warn("[KwikPass] loginFunctions.kwikForm error:", e);
     }
-  }
-
-  if (typeof window.__KP_LOGIN_SDK_INSTANCE__?.kwikForm === "function") {
+  } else if (typeof window.__KP_LOGIN_SDK_INSTANCE__?.kwikForm === "function") {
     try {
       window.__KP_LOGIN_SDK_INSTANCE__.kwikForm();
-      return;
     } catch (e) {
       console.warn("[KwikPass] SDK kwikForm error:", e);
     }
   }
 
-  // 3. Dispatch native GoKwik KwikPass open_kf_modal event
+  // 5. Dispatch native GoKwik KwikPass open_kf_modal event
   window.dispatchEvent(new CustomEvent("open_kf_modal", {
     detail: { show: true, pageUrl: window.location.href }
   }));
 
-  // 4. Fallback check: If SDK iframe did not appear in DOM within 200ms, launch KwikForm popup directly
+  unhideSdkIframe();
+
+  // 6. Verification: Check if GoKwik popup is actually rendered and visible. If not, open guaranteed iframe modal!
   setTimeout(() => {
-    const sdkIframe = document.querySelector('iframe[title="Kwik Form"], iframe.iframe-kf, iframe[id*="kp-iframe"]');
-    if (sdkIframe) {
-      sdkIframe.classList.remove("hidden");
-      sdkIframe.style.display = "block";
-      return;
+    const isVisible = unhideSdkIframe();
+    const existingFallback = document.getElementById("gokwik-native-login-iframe-container");
+    if (!isVisible && !existingFallback) {
+      openKwikPassIframeModal();
     }
-    openKwikPassIframeModal();
-  }, 200);
+  }, 250);
 };
 
 /**
@@ -211,10 +242,10 @@ export const getKwikPassLoginUrl = () => {
 
   try {
     const midObj = btoa(JSON.stringify(payload));
-    return `https://pdp.gokwik.co/kwikpass/kwikform.html?midObj=${encodeURIComponent(midObj)}`;
+    return `https://pdp.gokwik.co/kwikpass/login.html?midObj=${encodeURIComponent(midObj)}`;
   } catch (err) {
     console.error("[KwikPass] Error creating login URL:", err);
-    return `https://pdp.gokwik.co/kwikpass/kwikform.html?mid=${KWIKPASS_CONFIG.mid}`;
+    return `https://pdp.gokwik.co/kwikpass/login.html?mid=${KWIKPASS_CONFIG.mid}`;
   }
 };
 
@@ -239,17 +270,23 @@ export const saveKwikPassSession = (tokenData) => {
     }
 
     const payload = raw?.data || raw;
-    const token = payload.token || payload.KWIKUSERTOKEN || payload.kp_token || payload.accessToken || raw.token || "";
-    const phone = payload.phone || payload.kcPhone || payload.phoneNumber || payload.mobile || raw.phone || "";
-    const email = payload.email || raw.email || "";
-    const name = payload.name || payload.firstName || (phone ? `Customer (${phone.slice(-4)})` : "Client");
+    const token = payload.token || payload.KWIKUSERTOKEN || payload.kp_token || payload.accessToken || payload.coreToken || raw.token || "";
+    
+    // Safely sanitize phone as string
+    const rawPhone = payload.phone || payload.kcPhone || payload.phoneNumber || payload.mobile || raw.phone || "";
+    const phoneStr = typeof rawPhone === "string" ? rawPhone : (rawPhone && typeof rawPhone === "object" && rawPhone.value ? String(rawPhone.value) : (rawPhone ? String(rawPhone) : ""));
+    const cleanPhone = phoneStr.replace(/\D/g, "");
+    const shortSuffix = cleanPhone.length >= 4 ? cleanPhone.slice(-4) : cleanPhone;
+
+    const email = typeof payload.email === "string" ? payload.email : (typeof raw.email === "string" ? raw.email : "");
+    const name = payload.name || payload.firstName || (shortSuffix ? `Customer (${shortSuffix})` : "Client");
 
     const customerProfile = {
-      id: payload.id || raw.id || (phone ? `kp_${phone.replace(/\D/g, "")}` : `kp_${Date.now()}`),
+      id: payload.id || raw.id || (cleanPhone ? `kp_${cleanPhone}` : `kp_${Date.now()}`),
       firstName: name,
       lastName: payload.lastName || raw.lastName || "",
       displayName: name,
-      phone: phone,
+      phone: phoneStr,
       email: email,
       token: token,
       isKwikPass: true,
@@ -260,8 +297,8 @@ export const saveKwikPassSession = (tokenData) => {
       localStorage.setItem("KWIKUSERTOKEN", token);
       localStorage.setItem("inam_shopify_customer_token", token);
     }
-    if (phone) {
-      localStorage.setItem("inam_current_user_phone", phone);
+    if (phoneStr) {
+      localStorage.setItem("inam_current_user_phone", phoneStr);
     }
     localStorage.setItem("inam_kwikpass_customer", JSON.stringify(customerProfile));
     window.dispatchEvent(new Event("kwikpass_auth_success"));
