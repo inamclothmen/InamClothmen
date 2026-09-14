@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/cart/update.json",
+      "destination": "/api/cart-handler"
+    },
+    {
+      "source": "/cart.js",
+      "destination": "/api/cart-handler"
+    },
+    {
       "source": "/:path*",
       "destination": "/index.html"
     }

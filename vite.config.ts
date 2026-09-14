@@ -7,7 +7,25 @@ export default defineConfig(() => {
   return {
     plugins: [
       react(), 
-      tailwindcss()
+      tailwindcss(),
+      {
+        name: 'mock-shopify-cart-routes',
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            if (req.url && (req.url.startsWith('/cart/update.json') || req.url.startsWith('/cart.js') || req.url.startsWith('/cart/change.js') || req.url.startsWith('/cart/add.js'))) {
+              res.setHeader('Content-Type', 'application/json');
+              res.statusCode = 200;
+              res.end(JSON.stringify({
+                token: "inam_cart_session_token",
+                items: [],
+                item_count: 0
+              }));
+              return;
+            }
+            next();
+          });
+        }
+      }
     ],
     resolve: {
       alias: {
