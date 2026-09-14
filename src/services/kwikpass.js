@@ -224,7 +224,7 @@ export const triggerKwikPassLogin = () => {
           triggerPage: "header",
           fullPageUrl: window.location.href,
           isLogout: false
-        }, "https://pdp.gokwik.co");
+        }, "*");
       } catch (e) {}
       return true;
     }

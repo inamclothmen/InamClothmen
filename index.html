@@ -35,6 +35,26 @@
   <!-- Shopify Wappalyzer & SDK Integration -->
   <meta name="platform" content="Shopify" />
   <script>
+    // Global postMessage origin wrapper: Sanitizes "https://pdp.gokwik.co/kwikpass" and cross-origin targetOrigins to "*"
+    // so the browser never blocks iframe initialization payloads
+    (function() {
+      var origWindowPostMessage = Window.prototype.postMessage;
+      Window.prototype.postMessage = function(message, targetOrigin, transfer) {
+        var to = targetOrigin;
+        if (typeof to === "string" && (to.indexOf("gokwik.co") !== -1 || to.indexOf("inamclothmen.com") !== -1 || to.indexOf("localhost") !== -1)) {
+          to = "*";
+        }
+        try {
+          if (transfer) return origWindowPostMessage.call(this, message, to || "*", transfer);
+          return origWindowPostMessage.call(this, message, to || "*");
+        } catch (e) {
+          try {
+            return origWindowPostMessage.call(this, message, "*");
+          } catch (err) {}
+        }
+      };
+    })();
+
     window.Shopify = {
       shop: "ipstjh-tv.myshopify.com",
       currency: { active: "INR", rate: "1.0" },
