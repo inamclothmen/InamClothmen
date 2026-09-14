@@ -1,3 +1,1 @@
-export default function AuthModal() {
-  return null;
-}
+export default function AuthModal() { return null; }

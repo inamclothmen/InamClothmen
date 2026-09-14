@@ -19,7 +19,7 @@ export const AuthProvider = ({ children }) => {
 
   // Synchronize across tabs or custom events
   useEffect(() => {
-    const handleAuthChange = (e) => {
+    const handleAuthChange = () => {
       const stored = authService.getStoredToken();
       setToken(stored);
       setIsAuthenticated(!!stored);
@@ -27,10 +27,16 @@ export const AuthProvider = ({ children }) => {
 
     window.addEventListener('storage', handleAuthChange);
     window.addEventListener('customer_auth_change', handleAuthChange);
+    window.addEventListener('user-loggedin', handleAuthChange);
+    window.addEventListener('kwikpass-sso', handleAuthChange);
+    window.addEventListener('kwikpass_logout', handleAuthChange);
 
     return () => {
       window.removeEventListener('storage', handleAuthChange);
       window.removeEventListener('customer_auth_change', handleAuthChange);
+      window.removeEventListener('user-loggedin', handleAuthChange);
+      window.removeEventListener('kwikpass-sso', handleAuthChange);
+      window.removeEventListener('kwikpass_logout', handleAuthChange);
     };
   }, []);
 

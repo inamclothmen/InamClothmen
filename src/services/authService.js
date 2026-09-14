@@ -61,39 +61,94 @@ export const authService = {
   },
   clearSession() {
     try {
-      localStorage.removeItem(AUTH_TOKEN_KEY);
-      localStorage.removeItem(AUTH_PROVIDER_KEY);
-      localStorage.removeItem('inam_shopify_customer_token');
-      localStorage.removeItem('inam_shopify_customer_profile');
-      localStorage.removeItem('inam_kwikpass_customer');
-      localStorage.removeItem('KWIKUSERTOKEN');
-      localStorage.removeItem('KWIKSESSIONTOKEN');
-      localStorage.removeItem('KWIKPASSTOKEN');
-      localStorage.removeItem('ELRTOKEN');
-      localStorage.removeItem('kp_token');
-      localStorage.removeItem('kp_user_id');
-      localStorage.removeItem('kp_customer_id');
-      localStorage.removeItem('kpUnauthPhoneNumber');
-      localStorage.removeItem('inam_current_user_email');
-      localStorage.removeItem('inam_current_user_id');
-      localStorage.removeItem('inam_current_user_phone');
-      localStorage.removeItem('inam_current_user_name');
-      sessionStorage.removeItem('kp_auth_token');
-      sessionStorage.removeItem('kp_request_id');
+      const keysToRemove = [
+        AUTH_TOKEN_KEY,
+        AUTH_PROVIDER_KEY,
+        'inam_shopify_customer_token',
+        'inam_shopify_customer_profile',
+        'inam_kwikpass_customer',
+        'inam_current_user_email',
+        'inam_current_user_id',
+        'inam_current_user_phone',
+        'inam_current_user_name',
+        'KWIKUSERTOKEN',
+        'KWIKSESSIONTOKEN',
+        'KWIKPASSTOKEN',
+        'ELRTOKEN',
+        'kp_token',
+        'kp_user_id',
+        'kp_customer_id',
+        'kpUnauthPhoneNumber',
+        'non_authed_info',
+        '_visited_network',
+        'visited_network',
+        's2s_state',
+        'fp_controls_data',
+        'fp_request_id',
+        'kp_visitor_id',
+        'kp-request-id',
+        'KF_ASSET_PROPERTIES'
+      ];
+      keysToRemove.forEach((k) => {
+        try { localStorage.removeItem(k); } catch (e) {}
+      });
 
-      // Purge any cookies
+      // Purge all items with gk, kwik, kp
+      try {
+        Object.keys(localStorage).forEach((key) => {
+          const lower = key.toLowerCase();
+          if (lower.startsWith("kp_") || lower.startsWith("kp-") || lower.startsWith("gk_") || lower.startsWith("gk-") || lower.includes("kwik")) {
+            localStorage.removeItem(key);
+          }
+        });
+      } catch (e) {}
+
+      // Clear SessionStorage & explicitly mark isLogout so GoKwik doesn't auto-reconnect
+      try {
+        sessionStorage.removeItem('kp_auth_token');
+        sessionStorage.removeItem('kp_request_id');
+        sessionStorage.removeItem('visitor_id_source');
+        sessionStorage.setItem('isLogout', 'true');
+      } catch (e) {}
+
+      // Purge all cookies across current domain and .gokwik.co
+      const cookiesToClear = [
+        "KWIKUSERTOKEN",
+        "KWIKSESSIONTOKEN",
+        "KWIKPASSTOKEN",
+        "ELRTOKEN",
+        "kp_token",
+        "kp_user_id",
+        "kp-request-id",
+        "domain_userid",
+        "network_userid",
+        "domain_sessionid"
+      ];
+      cookiesToClear.forEach((cookieName) => {
+        document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+        document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.gokwik.co;`;
+        if (typeof window !== 'undefined' && window.location.hostname) {
+          document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${window.location.hostname};`;
+          document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${window.location.hostname};`;
+        }
+      });
+
       document.cookie.split(";").forEach((c) => {
         const eqPos = c.indexOf("=");
         const name = eqPos > -1 ? c.substr(0, eqPos).trim() : c.trim();
         if (name.includes("gk_") || name.includes("kp_") || name.includes("kwik")) {
           document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+          document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=.gokwik.co`;
         }
       });
 
-      if (typeof window !== 'undefined' && typeof window.handleLogout === "function") {
-        try {
-          window.handleLogout(window.location.origin);
-        } catch (e) {}
+      if (typeof window !== 'undefined') {
+        if (typeof window.loginFunctions?.handleKPLogout === "function") {
+          try { window.loginFunctions.handleKPLogout(); } catch (e) {}
+        }
+        if (typeof window.handleLogout === "function") {
+          try { window.handleLogout(window.location.origin); } catch (e) {}
+        }
       }
 
       window.dispatchEvent(new Event('storage'));

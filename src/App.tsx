@@ -224,16 +224,13 @@ function AppContent() {
   const [isOrdersModalOpen, setIsOrdersModalOpen] = useState(false);
 
   const handleOpenLoginModal = () => {
-    triggerKwikPassLogin();
+    auth.openAuthModal();
   };
 
   useEffect(() => {
-    const handleOpenLogin = () => triggerKwikPassLogin();
     const handleOpenOrders = () => setIsOrdersModalOpen(true);
-    window.addEventListener("openLoginModal", handleOpenLogin);
     window.addEventListener("openOrdersModal", handleOpenOrders);
     return () => {
-      window.removeEventListener("openLoginModal", handleOpenLogin);
       window.removeEventListener("openOrdersModal", handleOpenOrders);
     };
   }, []);

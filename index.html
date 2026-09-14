@@ -162,7 +162,7 @@
     })();
   </script>
 
-  <!-- GoKwik & KwikPass Integration SDK -->
+  <!-- GoKwik & KwikPass Official Shopify Theme SDK -->
   <script>
     window.merchantInfo = {
       mid: "1983dibvcu8t",
@@ -171,9 +171,16 @@
       storeId: "98294366578",
       fbPixel: ""
     };
+    window.loginFunctions = window.loginFunctions || {};
+    window.loginFunctions.kwikForm = function() {
+      window.dispatchEvent(new CustomEvent("open_login_modal"));
+    };
+    window.loginFunctions.openLoginModal = function() {
+      window.dispatchEvent(new CustomEvent("open_login_modal"));
+    };
   </script>
-  <script src="https://pdp.gokwik.co/merchant-integration/build/merchant.integration.js?v4"></script>
-  <script src="https://pdp.gokwik.co/kwikpass/plugin/build/kp-custom-merchant.js"></script>
+  <script defer src="https://pdp.gokwik.co/merchant-integration/build/merchant.integration.js?v4"></script>
+  <script defer src="https://pdp.gokwik.co/kwikpass/plugin/build/kp-merchant.js"></script>
 </head>
 
 <body>
