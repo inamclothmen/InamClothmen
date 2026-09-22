@@ -25,19 +25,22 @@ export const transformShopifyCart = (shopifyCart) => {
       const node = edge.node;
       const merch = node.merchandise;
       const product = merch.product;
-      const colorOption = merch.selectedOptions?.find(o => o.name.toLowerCase() === "color");
+      const colorOption = merch.selectedOptions?.find(o => o.name.toLowerCase() === "color" || o.name.toLowerCase() === "colour");
+      const isDefaultTitle = !merch.title || merch.title === "Default Title";
       
       return {
         id: node.id,
         quantity: node.quantity,
         variantId: merch.id,
+        variantTitle: isDefaultTitle ? "" : merch.title,
+        selectedOptions: merch.selectedOptions || [],
         selectedColor: colorOption ? { name: colorOption.value, hex: "#000000" } : { name: "Default", hex: "#000000" },
         discountAllocations: node.discountAllocations || [],
         product: {
           id: product.id,
           handle: product.handle,
           name: product.title,
-          price: parseFloat(merch.price.amount),
+          price: parseFloat(merch.price?.amount || 0),
           image: merch.image?.url || ""
         }
       };

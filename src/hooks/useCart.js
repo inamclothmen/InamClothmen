@@ -205,7 +205,7 @@ export const useCart = (customerId = null) => {
     }
   };
 
-  const handleUpdateCartQty = async (productId, arg2, arg3) => {
+  const handleUpdateCartQty = async (productIdOrVariantId, arg2, arg3) => {
     try {
       setLoading(true);
       const cartKey = getCartKey();
@@ -215,8 +215,10 @@ export const useCart = (customerId = null) => {
       let targetColor = typeof arg3 === "string" ? arg3 : (typeof arg2 === "string" ? arg2 : null);
 
       const line = cart.lines.find(l => 
-        l.product.id === productId && 
-        (!targetColor || l.selectedColor?.name === targetColor || !l.selectedColor)
+        l.variantId === productIdOrVariantId ||
+        l.id === productIdOrVariantId ||
+        (l.product.id === productIdOrVariantId && 
+          (!targetColor || l.selectedColor?.name === targetColor || !l.selectedColor))
       );
       if (!line) return;
 
@@ -234,12 +236,17 @@ export const useCart = (customerId = null) => {
     }
   };
 
-  const handleRemoveFromCart = async (productId, colorName) => {
+  const handleRemoveFromCart = async (productIdOrVariantId, colorName) => {
     try {
       setLoading(true);
       const cartKey = getCartKey();
       const cartId = cart.id || localStorage.getItem(cartKey);
-      const line = cart.lines.find(l => l.product.id === productId && l.selectedColor.name === colorName);
+      const line = cart.lines.find(l => 
+        l.variantId === productIdOrVariantId ||
+        l.id === productIdOrVariantId ||
+        (l.product.id === productIdOrVariantId && 
+          (!colorName || l.selectedColor?.name === colorName || !l.selectedColor))
+      );
       if (!line) return;
       
       const updatedCart = await removeCartLine(cartId, line.id);

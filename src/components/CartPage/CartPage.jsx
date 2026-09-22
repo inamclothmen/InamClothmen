@@ -232,10 +232,13 @@ export default function CartPage({
                   const origPrice = prod.originalPrice || prod.price;
                   const hasDiscount = origPrice > prod.price;
                   const discountPercent = hasDiscount ? Math.round(((origPrice - prod.price) / origPrice) * 100) : 0;
+                  const variantText = item?.variantTitle || (item?.selectedOptions && item.selectedOptions.length > 0 && !item.selectedOptions.every(o => o.name?.toLowerCase() === 'title' && o.value === 'Default Title')
+                    ? item.selectedOptions.map(o => `${o.name}: ${o.value}`).join(' | ')
+                    : null);
 
                   return (
                     <motion.div
-                      key={`${prod.id}-${item.selectedColor?.name || index}`}
+                      key={item?.id || item?.variantId || `${prod.id}-${index}`}
                       initial={{ opacity: 0, y: 15 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, height: 0, marginBottom: 0 }}
@@ -268,7 +271,12 @@ export default function CartPage({
 
                           {/* Color & Spec Badges */}
                           <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-stone-500">
-                            {item.selectedColor && (
+                            {variantText && (
+                              <span className="bg-[#FAF9F6] px-2.5 py-1 rounded-full border border-stone-200 text-[11px] font-medium text-stone-800">
+                                {variantText}
+                              </span>
+                            )}
+                            {item.selectedColor && item.selectedColor.name !== "Default" && !variantText?.includes(item.selectedColor.name) && (
                               <div className="flex items-center gap-1.5 bg-[#FAF9F6] px-2.5 py-1 rounded-full border border-stone-200 text-[11px]">
                                 <span
                                   className="w-2.5 h-2.5 rounded-full border border-stone-300 shrink-0"
@@ -277,9 +285,11 @@ export default function CartPage({
                                 <span>{item.selectedColor.name}</span>
                               </div>
                             )}
-                            <span className="bg-[#FAF9F6] px-2.5 py-1 rounded-full border border-stone-200 text-[11px]">
-                              Standard 4.5m Cut
-                            </span>
+                            {!variantText && (
+                              <span className="bg-[#FAF9F6] px-2.5 py-1 rounded-full border border-stone-200 text-[11px]">
+                                Standard 4.5m Cut
+                              </span>
+                            )}
                           </div>
 
                           {/* Price breakdown for mobile */}
@@ -301,7 +311,7 @@ export default function CartPage({
                         {/* Quantity Selector */}
                         <div className="flex items-center border border-stone-200 rounded-full py-1.5 px-3 bg-[#FAF9F6]">
                           <button
-                            onClick={() => onUpdateQuantity(prod.id, item.quantity - 1, item.selectedColor?.name)}
+                            onClick={() => onUpdateQuantity(item.variantId || prod.id, item.quantity - 1, item.selectedColor?.name)}
                             className="w-6 h-6 flex items-center justify-center text-stone-600 hover:text-black transition-colors cursor-pointer"
                             aria-label="Decrease quantity"
                           >
@@ -311,7 +321,7 @@ export default function CartPage({
                             {item.quantity}
                           </span>
                           <button
-                            onClick={() => onUpdateQuantity(prod.id, item.quantity + 1, item.selectedColor?.name)}
+                            onClick={() => onUpdateQuantity(item.variantId || prod.id, item.quantity + 1, item.selectedColor?.name)}
                             className="w-6 h-6 flex items-center justify-center text-stone-600 hover:text-black transition-colors cursor-pointer"
                             aria-label="Increase quantity"
                           >
@@ -338,7 +348,7 @@ export default function CartPage({
 
                         {/* Delete Button */}
                         <button
-                          onClick={() => onRemoveItem(prod.id, item.selectedColor?.name)}
+                          onClick={() => onRemoveItem(item.variantId || prod.id, item.selectedColor?.name)}
                           className="p-2 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors cursor-pointer"
                           aria-label="Remove item"
                           title="Remove from cart"

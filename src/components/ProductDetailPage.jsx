@@ -391,11 +391,56 @@ export default function ProductDetailPage({
   };
   const sliderRef = useRef(null);
 
-  useEffect(() => {
-    // Initialize dynamic Shopify options from product.options
-    const initialOptions = {};
+  const SIZE_ORDER = ["xs", "s", "m", "l", "xl", "2xl", "xxl", "3xl", "xxxl", "4xl", "xxxxl"];
+  const sortOptionValues = (optName, values) => {
+    if (!Array.isArray(values)) return [];
+    const nameLow = (optName || "").toLowerCase();
+    const isClothingSize = nameLow === "size" && values.some(v => SIZE_ORDER.includes(String(v).toLowerCase().trim()));
+    if (isClothingSize) {
+      return [...values].sort((a, b) => {
+        const idxA = SIZE_ORDER.indexOf(String(a).toLowerCase().trim());
+        const idxB = SIZE_ORDER.indexOf(String(b).toLowerCase().trim());
+        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+        if (idxA !== -1) return -1;
+        if (idxB !== -1) return 1;
+        return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+      });
+    }
+    return [...values].sort((a, b) =>
+      String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' })
+    );
+  };
+
+  // Dynamic options extractor (supporting dynamic Shopify options or synthetic variant options) with natural sequential ordering
+  const displayOptions = React.useMemo(() => {
     if (product.options && product.options.length > 0) {
-      product.options.forEach((opt) => {
+      return product.options.map(opt => ({
+        ...opt,
+        values: sortOptionValues(opt.name, opt.values)
+      }));
+    }
+    if (product.variants && product.variants.length > 1) {
+      const variantTitles = product.variants
+        .map((v) => v.title)
+        .filter((t) => t && t !== "Default Title");
+      if (variantTitles.length > 1) {
+        return [
+          {
+            id: "opt_design",
+            name: "Design",
+            values: sortOptionValues("Design", variantTitles),
+          },
+        ];
+      }
+    }
+    return [];
+  }, [product]);
+
+  useEffect(() => {
+    // Initialize dynamic Shopify options from displayOptions
+    const initialOptions = {};
+    if (displayOptions && displayOptions.length > 0) {
+      displayOptions.forEach((opt) => {
         if (opt.values && opt.values.length > 0) {
           initialOptions[opt.name] = opt.values[0];
         }
@@ -454,18 +499,28 @@ export default function ProductDetailPage({
         .slice(0, 4);
       setRecentlyViewed(recent);
     } catch (e) {}
-  }, [product]);
+  }, [product, displayOptions]);
 
   // Find exact matching variant based on user-selected options
   const currentVariant = React.useMemo(() => {
     if (!product.variants || product.variants.length === 0) return null;
     const matched = product.variants.find((v) => {
-      if (!v.selectedOptions || v.selectedOptions.length === 0) return false;
-      return v.selectedOptions.every((so) => {
-        const userVal = selectedOptionsMap[so.name];
-        if (!userVal) return true;
-        return userVal.toLowerCase() === so.value.toLowerCase();
-      });
+      if (v.selectedOptions && v.selectedOptions.length > 0) {
+        return v.selectedOptions.every((so) => {
+          const userVal = selectedOptionsMap[so.name];
+          if (!userVal) return true;
+          return userVal.toLowerCase() === so.value.toLowerCase();
+        });
+      }
+      if (v.title && v.title !== "Default Title") {
+        const optionValues = Object.values(selectedOptionsMap).filter(Boolean);
+        if (optionValues.length > 0) {
+          return optionValues.every((val) =>
+            v.title.toLowerCase().includes(val.toLowerCase())
+          );
+        }
+      }
+      return false;
     });
     return matched || product.variants[0];
   }, [product, selectedOptionsMap]);
@@ -558,25 +613,93 @@ export default function ProductDetailPage({
   };
 
   const mediaList = React.useMemo(() => {
+    let baseMedia = [];
     if (product.media && product.media.length > 0) {
-      return product.media;
+      baseMedia = [...product.media];
+    } else {
+      const fallbackImgs =
+        product.images && product.images.length > 0
+          ? product.images
+          : [product.image || "/images/placeholder.webp"];
+      baseMedia = fallbackImgs.filter(Boolean).map((img, idx) => ({
+        type: "image",
+        id: `img_${idx}`,
+        url: typeof img === "string" ? img : img.url,
+        previewImage: typeof img === "string" ? img : img.url,
+        alt: product.name,
+      }));
     }
-    const fallbackImgs =
-      product.images && product.images.length > 0
-        ? product.images
-        : [product.image || "/images/placeholder.webp"];
-    return fallbackImgs.filter(Boolean).map((img, idx) => ({
-      type: "image",
-      id: `img_${idx}`,
-      url: typeof img === "string" ? img : img.url,
-      previewImage: typeof img === "string" ? img : img.url,
-      alt: product.name,
-    }));
+
+    // Sort variants naturally: Design 1, Design 2, Design 3, Design 4, Design 5...
+    const sortedVariants = [...(product.variants || [])].sort((a, b) =>
+      (a.title || "").localeCompare(b.title || "", undefined, { numeric: true, sensitivity: "base" })
+    );
+
+    // Build ordered list of variant images matching the exact 1, 2, 3, 4, 5 sequence
+    const variantMediaItems = [];
+    sortedVariants.forEach((v, vIdx) => {
+      if (v.image && typeof v.image === "string") {
+        const cleanV = v.image.split("?")[0];
+        const matchedBase = baseMedia.find((m) => {
+          const u = (m.previewImage || m.url || "").split("?")[0];
+          return u === cleanV;
+        });
+
+        if (matchedBase) {
+          variantMediaItems.push({
+            ...matchedBase,
+            variant: v,
+            variantTitle: v.title,
+          });
+        } else {
+          variantMediaItems.push({
+            type: "image",
+            id: `variant_media_${vIdx}`,
+            url: v.image,
+            previewImage: v.image,
+            alt: `${product.name} - ${v.title || ""}`,
+            variant: v,
+            variantTitle: v.title,
+          });
+        }
+      }
+    });
+
+    // If variants have attached images, place them at the very top in exact sequence 1, 2, 3, 4, 5...
+    if (variantMediaItems.length > 0) {
+      const remainingBaseMedia = baseMedia.filter((m) => {
+        const u = (m.previewImage || m.url || "").split("?")[0];
+        return !variantMediaItems.some((vm) => (vm.previewImage || vm.url || "").split("?")[0] === u);
+      });
+      return [...variantMediaItems, ...remainingBaseMedia];
+    }
+
+    // If no distinct variant images, sort baseMedia naturally by any sequence numbers in alt/URL
+    const sortedBaseMedia = [...baseMedia].sort((a, b) => {
+      const strA = `${a.alt || ""} ${a.url || ""}`;
+      const strB = `${b.alt || ""} ${b.url || ""}`;
+      return strA.localeCompare(strB, undefined, { numeric: true, sensitivity: "base" });
+    });
+
+    return sortedBaseMedia;
   }, [product]);
 
   const imagesList = React.useMemo(() => {
     return mediaList.map((m) => m.previewImage || m.url);
   }, [mediaList]);
+
+  // Sync active image when user selects a variant that has its own image
+  useEffect(() => {
+    if (currentVariant?.image && imagesList.length > 0) {
+      const cleanTarget = currentVariant.image.split("?")[0];
+      const matchIdx = imagesList.findIndex(
+        (img) => (typeof img === "string" ? img.split("?")[0] : "") === cleanTarget
+      );
+      if (matchIdx !== -1) {
+        setActiveImageIndex(matchIdx);
+      }
+    }
+  }, [currentVariant, imagesList]);
 
   const currentMediaItem = mediaList[activeImageIndex] || mediaList[0];
   const isWishlisted = wishlist.includes(product.id);
@@ -610,11 +733,13 @@ export default function ProductDetailPage({
       ...product,
       selectedVariantId: currentVariant?.id || product.variants?.[0]?.id,
       variantId: currentVariant?.id || product.variants?.[0]?.id,
+      variantTitle: currentVariant?.title && currentVariant.title !== "Default Title" ? currentVariant.title : "",
       price: displayPrice,
       originalPrice: displayOriginalPrice,
+      image: currentVariant?.image || product.image || product.images?.[0],
       selectedOptions: selectedOptionsMap,
     };
-    onAddToCart(itemToAdd, orderQty, selectedCol);
+    onAddToCart(itemToAdd, orderQty, selectedCol, currentVariant);
     setAddedConfirm(true);
     setTimeout(() => {
       setAddedConfirm(false);
@@ -881,14 +1006,29 @@ export default function ProductDetailPage({
             {mediaList.map((item, i) => {
               const isVideo = item.type === "video";
               const thumbSrc = isVideo ? (item.previewImage || item.url) : item.url;
+              const isSelected = activeImageIndex === i;
+              const displayNum = item.variantTitle?.match(/\d+/)?.[0] || (i + 1);
+
               return (
                 <button
                   key={i}
-                  onClick={() => setActiveImageIndex(i)}
-                  className={`relative w-[48px] h-[64px] md:w-[54px] md:h-[72px] xl:w-[60px] xl:h-[80px] shrink-0 overflow-hidden bg-[#FAF8F5] border rounded-[4px] transition-all cursor-pointer ${
-                    activeImageIndex === i
-                      ? "border-[#1C1B19] ring-1 ring-[#1C1B19]"
-                      : "border-[#EADFC7] hover:border-stone-500"
+                  onClick={() => {
+                    setActiveImageIndex(i);
+                    if (item.variant) {
+                      if (item.variant.selectedOptions && item.variant.selectedOptions.length > 0) {
+                        item.variant.selectedOptions.forEach((so) => {
+                          handleOptionChange(so.name, so.value);
+                        });
+                      } else if (item.variant.title && item.variant.title !== "Default Title") {
+                        const optKey = displayOptions[0]?.name || "Design";
+                        handleOptionChange(optKey, item.variant.title);
+                      }
+                    }
+                  }}
+                  className={`relative w-[48px] h-[64px] md:w-[54px] md:h-[72px] xl:w-[60px] xl:h-[80px] shrink-0 overflow-hidden bg-[#FAF8F5] rounded-[6px] transition-all cursor-pointer ${
+                    isSelected
+                      ? "border-2 border-[#1C1B19] ring-2 ring-[#1C1B19]/30 shadow-md scale-[1.03]"
+                      : "border border-[#EADFC7] hover:border-stone-600 opacity-85 hover:opacity-100"
                   }`}
                   aria-label={isVideo ? `Play video ${i + 1}` : `View image ${i + 1}`}
                 >
@@ -898,6 +1038,18 @@ export default function ProductDetailPage({
                     className="w-full h-full object-cover object-top"
                     referrerPolicy="no-referrer"
                   />
+
+                  {/* Bottom-right sequence number badge */}
+                  <div
+                    className={`absolute bottom-0 right-0 z-10 px-1.5 py-0.5 text-[9px] md:text-[10px] font-mono font-bold leading-none rounded-tl-md transition-all ${
+                      isSelected
+                        ? "bg-[#1C1B19] text-white shadow-sm"
+                        : "bg-black/70 text-stone-200 backdrop-blur-xs"
+                    }`}
+                  >
+                    {displayNum}
+                  </div>
+
                   {isVideo && (
                     <div className="absolute inset-0 bg-black/35 flex items-center justify-center pointer-events-none">
                       <div className="w-5 h-5 md:w-6 md:h-6 rounded-full bg-black/75 text-white flex items-center justify-center shadow">
@@ -1131,9 +1283,9 @@ export default function ProductDetailPage({
           </motion.div>
 
           {/* Dynamic Shopify Options Selector - Horizontal Single Row Layout */}
-          {product.options && product.options.length > 0 ? (
+          {displayOptions && displayOptions.length > 0 ? (
             <div className="flex flex-wrap items-start gap-6 sm:gap-8 mb-6">
-              {product.options.map((opt) => {
+              {displayOptions.map((opt) => {
                 const optNameLow = (opt.name || "").toLowerCase().trim();
                 const currentVal =
                   selectedOptionsMap[opt.name] || opt.values[0];
@@ -1171,8 +1323,7 @@ export default function ProductDetailPage({
                 const isColorOption =
                   optNameLow === "color" ||
                   optNameLow === "colour" ||
-                  knownColors.includes(optNameLow) ||
-                  knownColors.includes(currentValLow);
+                  knownColors.includes(optNameLow);
                 const isSizeOption = optNameLow === "size";
 
                 let cleanLabel =
@@ -1181,7 +1332,9 @@ export default function ProductDetailPage({
                   if (knownColors.includes(currentValLow)) cleanLabel = "Color";
                   else if (knownFabrics.includes(currentValLow))
                     cleanLabel = "Fabric";
-                  else cleanLabel = "Option";
+                  else if (currentValLow.includes("design"))
+                    cleanLabel = "Design";
+                  else cleanLabel = "Design";
                 }
 
                 return (
@@ -1404,16 +1557,23 @@ export default function ProductDetailPage({
                       currentVariant?.id || product.variants?.[0]?.id,
                     variantId:
                       currentVariant?.id || product.variants?.[0]?.id,
+                    variantTitle:
+                      currentVariant?.title && currentVariant.title !== "Default Title"
+                        ? currentVariant.title
+                        : "",
                     price: displayPrice,
                     originalPrice: displayOriginalPrice,
+                    image: currentVariant?.image || product.image || product.images?.[0],
                     selectedOptions: selectedOptionsMap,
                   };
                   onBuyNow(
                     itemToBuy,
                     orderQty,
                     selectedCol,
-                    selectedSize ||
-                      Object.values(selectedOptionsMap).join(" / "),
+                    currentVariant?.title && currentVariant.title !== "Default Title"
+                      ? currentVariant.title
+                      : selectedSize || Object.values(selectedOptionsMap).join(" / "),
+                    currentVariant
                   );
                 }
               }}
@@ -1445,7 +1605,7 @@ export default function ProductDetailPage({
           </div>
         </motion.div>
       </div>{" "}
-      {/* SECTION 2: PRODUCT DESCRIPTION & SPECS */}
+      {/* SECTION 2: PRODUCT DESCRIPTION */}
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -1453,9 +1613,9 @@ export default function ProductDetailPage({
         transition={{ duration: 0.6 }}
         className="border-t border-[#F0EAE1] bg-white py-12 md:py-16"
       >
-        <div className="max-w-[1400px] mx-auto px-4 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12">
+        <div className="max-w-[1400px] mx-auto px-4 md:px-10">
           {/* Description Block */}
-          <div className="lg:col-span-7">
+          <div className="max-w-4xl">
             <h3 className="font-poppins text-lg md:text-xl font-bold text-stone-900 mb-4 tracking-tight uppercase">
               Product Description
             </h3>
@@ -1474,30 +1634,6 @@ export default function ProductDetailPage({
                 alignment for courtrooms, board meetings, and high-end wedding
                 festivities.
               </p>
-            </div>
-          </div>
-
-          {/* Specifications Table */}
-          <div className="lg:col-span-5">
-            <h3 className="font-poppins text-lg md:text-xl font-bold text-stone-900 mb-4 tracking-tight uppercase">
-              Specifications
-            </h3>
-            <div className="border border-[#F0EAE1] overflow-hidden">
-              {product.specs?.map((spec, i) => (
-                <div
-                  key={i}
-                  className={`flex p-3 border-b border-[#F0EAE1] last:border-0 text-xs font-sans ${
-                    i % 2 === 0 ? "bg-[#FAF9F6]" : "bg-white"
-                  }`}
-                >
-                  <span className="w-1/3 font-poppins text-[10px] text-[#8A847A] font-bold tracking-wider uppercase">
-                    {spec.label}
-                  </span>
-                  <span className="w-2/3 text-[#1C1B19] font-light">
-                    {spec.value}
-                  </span>
-                </div>
-              ))}
             </div>
           </div>
         </div>

@@ -60,10 +60,11 @@ export const useAppHandlers = ({
     try {
       await addToCart(product, quantity, color);
       trackAddToCart(product, quantity, color);
-      triggerToast(`✓ Added ${quantity} unstitched ${product.name} suit (${color?.name || 'Default'}) to your cart!`);
+      const variantName = product.variantTitle || (typeof color === 'string' ? color : color?.name) || 'Default';
+      triggerToast(`✓ Added ${quantity} unstitched ${product.name || product.title} suit (${variantName}) to your cart!`);
       handleSelectCategory("cart");
     } catch(err) {
-      triggerToast(`✕ Failed to add ${product.name} to cart.`);
+      triggerToast(`✕ Failed to add ${product?.name || product?.title || 'item'} to cart.`);
     }
   };
 
@@ -134,15 +135,19 @@ export const useAppHandlers = ({
       const parsedQty = parseInt(quantity, 10);
       const validQty = (!isNaN(parsedQty) && parsedQty > 0) ? parsedQty : 1;
 
-      let variantId = product.variantId || product.variants?.[0]?.id;
-      let selectedVariantObj = product.variants?.[0] || null;
+      let variantId = product.selectedVariantId || product.variantId;
+      let selectedVariantObj = null;
 
-      if (product.variants && product.variants.length > 0) {
+      if (variantId && product.variants && product.variants.length > 0) {
+        selectedVariantObj = product.variants.find(v => v.id === variantId) || null;
+      }
+
+      if (!variantId && product.variants && product.variants.length > 0) {
         const exactMatch = product.variants.find(v => {
           let matches = true;
           if (v.selectedOptions) {
             if (size && size !== "Default") {
-              const sizeOpt = v.selectedOptions.find(o => o.name.toLowerCase() === 'size');
+              const sizeOpt = v.selectedOptions.find(o => o.name.toLowerCase() === 'size' || o.name.toLowerCase() === 'design');
               if (sizeOpt && sizeOpt.value.toLowerCase() !== size.toLowerCase()) matches = false;
             }
             if (color && (color.name || typeof color === 'string') && color.name !== "Default") {
@@ -163,10 +168,13 @@ export const useAppHandlers = ({
         if (exactMatch) {
           variantId = exactMatch.id;
           selectedVariantObj = exactMatch;
-        } else if (!variantId) {
+        } else {
           variantId = product.variants[0].id;
           selectedVariantObj = product.variants[0];
         }
+      } else if (!variantId) {
+        variantId = product.variants?.[0]?.id;
+        selectedVariantObj = product.variants?.[0] || null;
       }
 
       if (!variantId) {
@@ -186,13 +194,14 @@ export const useAppHandlers = ({
         product: {
           id: product.id,
           variantId: variantId,
+          variantTitle: selectedVariantObj?.title || product.variantTitle || "",
           title: product.name || product.title,
           price: selectedVariantObj?.price ? parseFloat(selectedVariantObj.price.amount || selectedVariantObj.price) : product.price,
-          image: product.images?.[0] || product.image || ""
+          image: selectedVariantObj?.image || product.images?.[0] || product.image || ""
         },
         quantity: validQty,
         color: color || { name: "Default" },
-        size: size || "Default"
+        size: size || selectedVariantObj?.title || "Default"
       };
       sessionStorage.setItem("inam_checkout_source", "buy_now");
       sessionStorage.setItem("inam_buy_now_item", JSON.stringify(buyNowPayload));

@@ -226,76 +226,91 @@ export default function CartDrawer({
                 </div>
               ) : (
                 <div className="flex flex-col gap-4">
-                  {cart.map((item) => (
-                    <div
-                      key={`${item?.product?.id}-${item?.selectedColor?.name || "default"}`}
-                      className="flex items-start gap-4 p-3 bg-[#FAF9F6] border border-[#F0EAE1] rounded-none relative group hover:border-[#C5A880] transition-all"
-                    >
-                      <img
-                        src={item?.product?.image}
-                        alt={item?.product?.name || "Product"}
-                        className="w-16 h-20 object-cover rounded-none bg-[#FAF8F5] border"
-                        referrerPolicy="no-referrer"
-                      />
+                  {cart.map((item) => {
+                    const itemKey = item?.id || item?.variantId || `${item?.product?.id}-${item?.selectedColor?.name || "default"}`;
+                    const variantText = item?.variantTitle || (item?.selectedOptions && item.selectedOptions.length > 0 && !item.selectedOptions.every(o => o.name?.toLowerCase() === 'title' && o.value === 'Default Title')
+                      ? item.selectedOptions.map(o => `${o.name}: ${o.value}`).join(' | ')
+                      : null);
 
-                      <div className="flex-1 min-w-0 text-left">
-                        <span className="text-[9px] font-poppins text-[#C5A880] tracking-widest font-semibold block uppercase">
-                          {(item?.product?.category || "Standard").toUpperCase()} COLLECTION
-                        </span>
+                    return (
+                      <div
+                        key={itemKey}
+                        className="flex items-start gap-4 p-3 bg-[#FAF9F6] border border-[#F0EAE1] rounded-none relative group hover:border-[#C5A880] transition-all"
+                      >
+                        <img
+                          src={item?.product?.image}
+                          alt={item?.product?.name || "Product"}
+                          className="w-16 h-20 object-cover rounded-none bg-[#FAF8F5] border"
+                          referrerPolicy="no-referrer"
+                        />
 
-                        <h4 className="font-poppins text-sm font-medium text-[#1C1B19] leading-tight truncate pr-6 mt-0.5">
-                          {item?.product?.name || "Premium Item"}
-                        </h4>
+                        <div className="flex-1 min-w-0 text-left">
+                          <span className="text-[9px] font-poppins text-[#C5A880] tracking-widest font-semibold block uppercase">
+                            {(item?.product?.category || "Standard").toUpperCase()} COLLECTION
+                          </span>
 
-                        <p className="text-[10px] text-[#8A847A] font-poppins mt-1 flex items-center gap-1">
-                          <span
-                            className="w-2.5 h-2.5 rounded-full inline-block border border-stone-300"
-                            style={{ backgroundColor: item?.selectedColor?.hex || "#CCCCCC" }}
-                          ></span>
-                          <span>Color: {item?.selectedColor?.name || "Default"}</span>
-                        </p>
+                          <h4 className="font-poppins text-sm font-medium text-[#1C1B19] leading-tight truncate pr-6 mt-0.5">
+                            {item?.product?.name || "Premium Item"}
+                          </h4>
 
-                        <p className="text-xs font-poppins font-bold text-[#1C1B19] mt-2">
-                          Rs. {(item?.product?.price || 0).toLocaleString()}
-                        </p>
+                          {variantText && (
+                            <p className="text-[10px] text-[#8A847A] font-poppins font-medium mt-1">
+                              {variantText}
+                            </p>
+                          )}
 
-                        <div className="flex items-center justify-between mt-3">
-                          <div className="flex items-center border border-[#DDD2BE] rounded bg-white">
-                            <button
-                              onClick={() => onUpdateQuantity(item?.product?.id, Math.max(1, (item?.quantity || 1) - 1), item?.selectedColor?.name)}
-                              className="px-2 py-1 text-[#8A847A] hover:text-[#1C1B19] font-poppins text-xs focus:outline-none cursor-pointer"
-                              aria-label={`Decrease quantity of ${item?.product?.name}`}
-                            >
-                              <Minus className="w-3 h-3" />
-                            </button>
-                            <span className="px-3 font-poppins text-xs font-semibold text-stone-900 leading-none">
-                              {item?.quantity || 1}
-                            </span>
-                            <button
-                              onClick={() => onUpdateQuantity(item?.product?.id, (item?.quantity || 1) + 1, item?.selectedColor?.name)}
-                              className="px-2 py-1 text-[#8A847A] hover:text-[#1C1B19] font-poppins text-xs focus:outline-none cursor-pointer"
-                              aria-label={`Increase quantity of ${item?.product?.name}`}
-                            >
-                              <Plus className="w-3 h-3" />
-                            </button>
-                          </div>
+                          {item?.selectedColor && item.selectedColor.name !== "Default" && !variantText?.includes(item.selectedColor.name) && (
+                            <p className="text-[10px] text-[#8A847A] font-poppins mt-1 flex items-center gap-1">
+                              <span
+                                className="w-2.5 h-2.5 rounded-full inline-block border border-stone-300"
+                                style={{ backgroundColor: item?.selectedColor?.hex || "#CCCCCC" }}
+                              ></span>
+                              <span>Color: {item?.selectedColor?.name}</span>
+                            </p>
+                          )}
 
-                          <div className="text-xs font-poppins text-stone-500">
-                            Sub: Rs. {((item?.product?.price || 0) * (item?.quantity || 1)).toLocaleString()}
+                          <p className="text-xs font-poppins font-bold text-[#1C1B19] mt-2">
+                            Rs. {(item?.product?.price || 0).toLocaleString()}
+                          </p>
+
+                          <div className="flex items-center justify-between mt-3">
+                            <div className="flex items-center border border-[#DDD2BE] rounded bg-white">
+                              <button
+                                onClick={() => onUpdateQuantity(item?.variantId || item?.product?.id, Math.max(1, (item?.quantity || 1) - 1), item?.selectedColor?.name)}
+                                className="px-2 py-1 text-[#8A847A] hover:text-[#1C1B19] font-poppins text-xs focus:outline-none cursor-pointer"
+                                aria-label={`Decrease quantity of ${item?.product?.name}`}
+                              >
+                                <Minus className="w-3 h-3" />
+                              </button>
+                              <span className="px-3 font-poppins text-xs font-semibold text-stone-900 leading-none">
+                                {item?.quantity || 1}
+                              </span>
+                              <button
+                                onClick={() => onUpdateQuantity(item?.variantId || item?.product?.id, (item?.quantity || 1) + 1, item?.selectedColor?.name)}
+                                className="px-2 py-1 text-[#8A847A] hover:text-[#1C1B19] font-poppins text-xs focus:outline-none cursor-pointer"
+                                aria-label={`Increase quantity of ${item?.product?.name}`}
+                              >
+                                <Plus className="w-3 h-3" />
+                              </button>
+                            </div>
+
+                            <div className="text-xs font-poppins text-stone-500">
+                              Sub: Rs. {((item?.product?.price || 0) * (item?.quantity || 1)).toLocaleString()}
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <button
-                        onClick={() => onRemoveItem(item?.product?.id, item?.selectedColor?.name)}
-                        className="absolute top-3 right-3 text-[#8A847A] hover:text-red-600 transition-colors cursor-pointer"
-                        title="Remove specimen"
-                        aria-label={`Remove ${item?.product?.name} from cart`}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ))}
+                        <button
+                          onClick={() => onRemoveItem(item?.variantId || item?.product?.id, item?.selectedColor?.name)}
+                          className="absolute top-3 right-3 text-[#8A847A] hover:text-red-600 transition-colors cursor-pointer"
+                          title="Remove specimen"
+                          aria-label={`Remove ${item?.product?.name} from cart`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    );
+                  })}
 
                   {/* Promo vouchers apply segment */}
                   <div className="mt-4 border-t border-dashed border-[#DDD2BE] pt-4 text-left">

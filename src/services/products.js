@@ -73,19 +73,39 @@ export const transformShopifyProduct = (node) => {
 
   const videoItem = mediaList.find(m => m.type === 'video' || m.type === 'external_video') || null;
 
-  // Dynamic Options extraction
+  const SIZE_ORDER = ["xs", "s", "m", "l", "xl", "2xl", "xxl", "3xl", "xxxl", "4xl", "xxxxl"];
+  const sortOptionValues = (optName, values) => {
+    if (!Array.isArray(values)) return [];
+    const nameLow = (optName || "").toLowerCase();
+    const isClothingSize = nameLow === "size" && values.some(v => SIZE_ORDER.includes(String(v).toLowerCase().trim()));
+    if (isClothingSize) {
+      return [...values].sort((a, b) => {
+        const idxA = SIZE_ORDER.indexOf(String(a).toLowerCase().trim());
+        const idxB = SIZE_ORDER.indexOf(String(b).toLowerCase().trim());
+        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+        if (idxA !== -1) return -1;
+        if (idxB !== -1) return 1;
+        return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+      });
+    }
+    return [...values].sort((a, b) =>
+      String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' })
+    );
+  };
+
+  // Dynamic Options extraction with sorted values
   const rawOptions = node.options || [];
   const options = rawOptions
     .filter(opt => opt && opt.name && !(opt.name.toLowerCase() === 'title' && opt.values?.[0] === 'Default Title'))
     .map(opt => ({
       id: opt.id,
       name: opt.name,
-      values: opt.values || [],
+      values: sortOptionValues(opt.name, opt.values),
       optionValues: opt.optionValues || []
     }));
 
-  // Dynamic Variants extraction
-  const variants = node.variants?.edges?.map(edge => {
+  // Dynamic Variants extraction sorted by title sequence
+  const variants = (node.variants?.edges?.map(edge => {
     const v = edge.node;
     const vPrice = v.price?.amount ? parseFloat(v.price.amount) : price;
     const vComparePrice = v.compareAtPrice?.amount ? parseFloat(v.compareAtPrice.amount) : undefined;
@@ -98,7 +118,9 @@ export const transformShopifyProduct = (node) => {
       selectedOptions: v.selectedOptions || [],
       image: v.image?.url || null
     };
-  }) || [];
+  }) || []).sort((a, b) =>
+    (a.title || "").localeCompare(b.title || "", undefined, { numeric: true, sensitivity: 'base' })
+  );
 
   // 1. Dynamic Extraction from Shopify Category Metafields (shopify.color-pattern)
   const categorySwatches = [];
