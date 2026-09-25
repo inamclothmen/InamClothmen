@@ -171,7 +171,7 @@ export const useCart = (customerId = null) => {
     };
   }, [cart.id, getCartKey]);
 
-  const handleAddToCart = async (product, quantity, color) => {
+  const handleAddToCart = async (product, quantity, color, customAttributes = null) => {
     try {
       setLoading(true);
       const variantId = product.selectedVariantId || product.variantId || product.variants?.[0]?.id;
@@ -180,10 +180,28 @@ export const useCart = (customerId = null) => {
       const cartKey = getCartKey();
       let cartId = cart.id || localStorage.getItem(cartKey);
 
+      // Build custom attributes if meter selling or passed
+      let attributes = customAttributes || [];
+      if (!customAttributes && (product.isMeterSelling || product.meterLength)) {
+        const meter = product.meterLength || quantity;
+        attributes = [
+          { key: "Length", value: `${meter} Meter` },
+          { key: "Rate", value: `₹${product.price} / Meter` },
+          { key: "Total", value: `₹${(product.price * meter).toFixed(2)}` },
+          { key: "isMeterSelling", value: "true" }
+        ];
+      }
+
+      const lineQty = typeof quantity === "number" && Number.isInteger(quantity) && quantity > 0 ? quantity : 1;
+
       if (!cartId) {
         const token = localStorage.getItem("inam_shopify_customer_token");
         const savedDiscount = localStorage.getItem("shopify_discount_code");
-        const initialLines = [{ merchandiseId: variantId, quantity: quantity || 1 }];
+        const initialLines = [{ 
+          merchandiseId: variantId, 
+          quantity: lineQty,
+          attributes: attributes.length > 0 ? attributes : undefined
+        }];
         const newCart = await createCart(
           token, 
           initialLines, 
@@ -196,7 +214,7 @@ export const useCart = (customerId = null) => {
         return;
       }
 
-      const updatedCart = await addToCart(cartId, variantId, quantity);
+      const updatedCart = await addToCart(cartId, variantId, lineQty, attributes);
       setCart(updatedCart);
     } catch (err) {
       throw err;

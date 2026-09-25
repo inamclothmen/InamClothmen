@@ -364,11 +364,11 @@ const ProductCard = memo(({
           {/* Left: Price */}
           <div className="flex items-baseline gap-1.5 flex-wrap">
             <span className="text-[12px] md:text-[13px] font-poppins font-bold text-[#1C1B19] leading-tight">
-              Rs. {product.price.toLocaleString()}
+              Rs. {product.price.toLocaleString()}{product.isMeterSelling ? <span className="text-[10px] font-normal text-stone-500"> / Meter</span> : ""}
             </span>
             {product.originalPrice && (
               <span className="text-[9.5px] md:text-[10px] font-poppins text-stone-400 line-through leading-none">
-                Rs. {product.originalPrice.toLocaleString()}
+                Rs. {product.originalPrice.toLocaleString()}{product.isMeterSelling ? " / Meter" : ""}
               </span>
             )}
           </div>

@@ -47,15 +47,34 @@ export const getCollectionByHandle = async (handle, first = 250) => {
   if (lookupHandle === "sale-discount" || collection.handle === "sale") standardizedHandle = "sale-discount";
   if (lookupHandle === "jj-caps" || collection.handle === "koofi-caps" || collection.handle === "jj-caps") standardizedHandle = lookupHandle === "jj-caps" ? "jj-caps" : collection.handle;
 
+  const collIsMeterSelling = collection.metafield_meter_wise?.value === "true" || collection.metafield_meter_wise?.value === true;
+  const collMinMeter = collection.metafield_min_meter?.value ? parseFloat(collection.metafield_min_meter.value) : undefined;
+  const collMeterStep = collection.metafield_meter_step?.value ? parseFloat(collection.metafield_meter_step.value) : undefined;
+  const collMaxMeter = (collection.metafield_max_meter?.value || collection.metafield_inventory?.value)
+    ? parseFloat(collection.metafield_max_meter?.value || collection.metafield_inventory?.value)
+    : undefined;
+
   const result = {
     id: collection.id,
     handle: standardizedHandle,
     title: collection.title,
     description: collection.description,
     image: collection.image?.url || null,
+    isMeterSelling: collIsMeterSelling,
+    minimumMeter: collMinMeter || 1.6,
+    meterStep: collMeterStep || 0.5,
+    maximumMeter: collMaxMeter,
     products: collection.products?.edges?.map(edge => {
       const p = transformShopifyProduct(edge.node);
-      return { ...p, _collectionHandle: standardizedHandle };
+      const isMeter = p.isMeterSelling || collIsMeterSelling;
+      return { 
+        ...p, 
+        _collectionHandle: standardizedHandle,
+        isMeterSelling: isMeter,
+        minimumMeter: p.minimumMeter || collMinMeter || 1.6,
+        meterStep: p.meterStep || collMeterStep || 0.5,
+        maximumMeter: p.maximumMeter || collMaxMeter
+      };
     }) || []
   };
 

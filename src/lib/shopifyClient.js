@@ -58,12 +58,12 @@ export async function shopifyFetch({ query, variables = {}, bypassCache = false 
         throw new Error(`Network error ${response.status}: ${text}`);
       }
       const json = await response.json();
-      if (json.errors) {
+      if (json.errors && !json.data) {
         throw new Error("Shopify GraphQL Errors: " + json.errors.map((e) => e.message).join(", "));
       }
       
       // Store in persistent session cache
-      if (shouldCache) {
+      if (shouldCache && json.data) {
         cacheMap.set(requestKey, json.data);
       }
       

@@ -527,7 +527,9 @@ export default function ProductDetailPage({
 
   const displayPrice = currentVariant?.price ?? product.price;
   const displayOriginalPrice = currentVariant?.originalPrice ?? product.originalPrice;
-  const isAvailable = currentVariant?.availableForSale ?? true;
+  const isAvailable = (currentVariant?.availableForSale ?? product.availableForSale ?? true) && (
+    typeof currentVariant?.quantityAvailable === "number" ? currentVariant.quantityAvailable > 0 : true
+  );
 
   // GA4 Product View Tracking
   useEffect(() => {
@@ -597,6 +599,76 @@ export default function ProductDetailPage({
 
     return isStitched || isCap;
   }, [product]);
+
+  // ─── Dynamic Meter-Wise Fabric Selling Detection & Config ─────────────────
+  const isMeterSelling = React.useMemo(() => {
+    if (product.isMeterSelling !== undefined) return Boolean(product.isMeterSelling);
+    const rawCollections = product.collections || [];
+    for (const coll of rawCollections) {
+      const val = typeof coll === "object" ? coll?.metafield_meter_wise?.value : null;
+      if (val === "true" || val === true) return true;
+    }
+    return false;
+  }, [product]);
+
+  const minimumMeter = Number(product.minimumMeter || 1.6);
+  const meterStep = Number(product.meterStep || 0.5);
+
+  // Maximum selectable length strictly from Shopify Live Inventory
+  const availableInventory = React.useMemo(() => {
+    if (!isAvailable) return 0;
+    if (typeof currentVariant?.quantityAvailable === "number") {
+      return currentVariant.quantityAvailable;
+    }
+    if (typeof product.quantityAvailable === "number") {
+      return product.quantityAvailable;
+    }
+    if (typeof product.maximumMeter === "number" && product.maximumMeter > 0) {
+      return product.maximumMeter;
+    }
+    return 0;
+  }, [currentVariant, product, isAvailable]);
+
+  const maxMeter = Math.max(minimumMeter, availableInventory);
+
+  const meterLengths = React.useMemo(() => {
+    if (!isMeterSelling || !isAvailable || availableInventory <= 0) return [];
+    const lengths = [];
+    let current = parseFloat(Number(minimumMeter).toFixed(2));
+    const max = parseFloat(Number(maxMeter).toFixed(2));
+    const stepVal = parseFloat(Number(meterStep).toFixed(2)) || 0.5;
+
+    if (isNaN(current) || current <= 0) current = 1.6;
+    if (isNaN(max) || max < current) return [current];
+
+    lengths.push(current);
+
+    let next = Math.ceil((current + 0.001) / stepVal) * stepVal;
+    if (next <= current + 0.05) {
+      next += stepVal;
+    }
+    next = parseFloat(next.toFixed(2));
+
+    while (next <= max + 0.001) {
+      lengths.push(parseFloat(next.toFixed(2)));
+      next = parseFloat((next + stepVal).toFixed(2));
+    }
+
+    return lengths;
+  }, [isMeterSelling, isAvailable, availableInventory, minimumMeter, meterStep, maxMeter]);
+
+  const [selectedMeter, setSelectedMeter] = useState(minimumMeter);
+
+  useEffect(() => {
+    if (isMeterSelling) {
+      setSelectedMeter(minimumMeter);
+    }
+  }, [product.id, isMeterSelling, minimumMeter]);
+
+  const totalMeterPrice = isMeterSelling ? displayPrice * selectedMeter : displayPrice * orderQty;
+  const totalMeterOriginalPrice = displayOriginalPrice
+    ? (isMeterSelling ? displayOriginalPrice * selectedMeter : displayOriginalPrice * orderQty)
+    : null;
 
   const handleOptionChange = (optionName, optionValue) => {
     setSelectedOptionsMap((prev) => ({
@@ -724,6 +796,8 @@ export default function ProductDetailPage({
     soldOutSizes = ["XXL"];
   } else if (product.category === "fragrances") {
     sizeOptions = ["12 ML"];
+  } else if (isMeterSelling) {
+    sizeOptions = [];
   } else {
     sizeOptions = ["Standard 4.5m Cut"];
   }
@@ -733,13 +807,21 @@ export default function ProductDetailPage({
       ...product,
       selectedVariantId: currentVariant?.id || product.variants?.[0]?.id,
       variantId: currentVariant?.id || product.variants?.[0]?.id,
-      variantTitle: currentVariant?.title && currentVariant.title !== "Default Title" ? currentVariant.title : "",
+      variantTitle: currentVariant?.title && currentVariant.title !== "Default Title" 
+        ? currentVariant.title 
+        : (isMeterSelling ? `${selectedMeter} Meter` : ""),
       price: displayPrice,
       originalPrice: displayOriginalPrice,
       image: currentVariant?.image || product.image || product.images?.[0],
-      selectedOptions: selectedOptionsMap,
+      selectedOptions: isMeterSelling 
+        ? { ...selectedOptionsMap, Length: `${selectedMeter} Meter` } 
+        : selectedOptionsMap,
+      isMeterSelling: isMeterSelling,
+      meterLength: isMeterSelling ? selectedMeter : null,
+      pricePerMeter: isMeterSelling ? displayPrice : null,
+      totalPrice: isMeterSelling ? (displayPrice * selectedMeter) : (displayPrice * orderQty),
     };
-    onAddToCart(itemToAdd, orderQty, selectedCol, currentVariant);
+    onAddToCart(itemToAdd, isMeterSelling ? selectedMeter : orderQty, selectedCol, currentVariant);
     setAddedConfirm(true);
     setTimeout(() => {
       setAddedConfirm(false);
@@ -1265,20 +1347,49 @@ export default function ProductDetailPage({
               hidden: { opacity: 0, y: 10 },
               show: { opacity: 1, y: 0 },
             }}
-            className="flex items-baseline gap-3.5 mb-5 border-b border-[#F5EFE6] pb-4"
+            className="flex flex-col gap-2.5 mb-5 border-b border-[#F5EFE6] pb-4"
           >
-            <span className="text-2xl font-poppins font-bold text-[#1C1B19]">
-              Rs. {displayPrice.toLocaleString()}
-            </span>
-            {displayOriginalPrice && displayOriginalPrice > displayPrice && (
-              <span className="text-sm font-poppins text-red-500 line-through">
-                Rs. {displayOriginalPrice.toLocaleString()}
+            <div className="flex items-baseline gap-3.5">
+              <span className="text-2xl font-poppins font-bold text-[#1C1B19]">
+                Rs. {displayPrice.toLocaleString()}{isMeterSelling && <span className="text-xs md:text-sm font-normal text-stone-500 font-poppins"> / Meter</span>}
               </span>
-            )}
-            {!isAvailable && (
-              <span className="text-xs font-poppins text-red-600 bg-red-50 px-2.5 py-1 rounded-md border border-red-200 font-semibold uppercase tracking-wider">
-                Out of Stock
-              </span>
+              {displayOriginalPrice && displayOriginalPrice > displayPrice && (
+                <span className="text-sm font-poppins text-red-500 line-through">
+                  Rs. {displayOriginalPrice.toLocaleString()}{isMeterSelling && " / Meter"}
+                </span>
+              )}
+              {!isAvailable && (
+                <span className="text-xs font-poppins text-red-600 bg-red-50 px-2.5 py-1 rounded-md border border-red-200 font-semibold uppercase tracking-wider">
+                  Out of Stock
+                </span>
+              )}
+            </div>
+
+            {/* Live Calculated Total & Selected Length Box (for Meter-Wise Selling) */}
+            {isMeterSelling && (
+              <div className="flex items-center justify-between bg-[#FBF9F5] border border-[#EADFC7] rounded-xl px-4 py-2.5 mt-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] md:text-[11px] font-poppins font-bold text-stone-600 uppercase tracking-wider">
+                    Selected:
+                  </span>
+                  <span className="text-xs font-poppins font-bold text-[#1C1B19] bg-white px-2.5 py-0.5 rounded-md border border-stone-200 shadow-2xs">
+                    {selectedMeter} Meter
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-[10px] md:text-[11px] font-poppins text-stone-500 uppercase tracking-wider">
+                    Total:
+                  </span>
+                  <span className="text-base md:text-lg font-poppins font-black text-[#1C1B19]">
+                    Rs. {totalMeterPrice.toLocaleString()}
+                  </span>
+                  {totalMeterOriginalPrice && totalMeterOriginalPrice > totalMeterPrice && (
+                    <span className="text-xs font-poppins text-stone-400 line-through">
+                      Rs. {totalMeterOriginalPrice.toLocaleString()}
+                    </span>
+                  )}
+                </div>
+              </div>
             )}
           </motion.div>
 
@@ -1493,7 +1604,7 @@ export default function ProductDetailPage({
             </div>
           )}
 
-          {/* Quantity and Actions */}
+          {/* Quantity / Meter Length and Actions */}
           <motion.div
             variants={{
               hidden: { opacity: 0, y: 10 },
@@ -1501,55 +1612,143 @@ export default function ProductDetailPage({
             }}
             className="flex flex-col gap-3 mb-6"
           >
-            <div className="flex items-center gap-4">
-              <div className="flex flex-col">
-                <span className="text-[9px] font-poppins text-[#8A847A] tracking-wider block mb-1 uppercase">
-                  Quantity
-                </span>
-                <div className="flex items-center border border-[#DDD2BE] bg-white h-11 rounded-xl overflow-hidden shadow-sm font-poppins">
-                  <button
-                    onClick={() => setOrderQty((q) => Math.max(1, q - 1))}
-                    className="h-full px-3 text-stone-550 hover:bg-stone-50 font-poppins text-xs focus:outline-none cursor-pointer transition-colors"
-                  >
-                    -
-                  </button>
-                  <span className="px-4 font-poppins text-xs font-bold text-[#1C1B19] min-w-[30px] text-center">
-                    {orderQty}
+            {isMeterSelling ? (
+              /* METER SELLING LENGTH SELECTOR */
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-poppins tracking-widest text-[#8A847A] font-bold uppercase">
+                    Fabric Length
                   </span>
-                  <button
-                    onClick={() => setOrderQty((q) => q + 1)}
-                    className="h-full px-3 text-stone-555 hover:bg-stone-50 font-poppins text-xs focus:outline-none cursor-pointer transition-colors"
-                  >
-                    +
-                  </button>
+                  <span className={`text-[11px] font-poppins font-medium ${isAvailable ? "text-stone-600" : "text-red-500 font-semibold"}`}>
+                    {isAvailable ? `Stock: ${availableInventory} Meter Available` : "Out of Stock"}
+                  </span>
+                </div>
+
+                {/* Stepper + Add To Cart Row matching uploaded design */}
+                <div className="flex items-center gap-4 mt-1">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-xs font-poppins font-semibold text-[#1C1B19] whitespace-nowrap">
+                      Quantity:
+                    </span>
+                    <div className="flex items-center border border-[#DDD2BE] bg-white h-11 px-2 rounded-xl shadow-sm font-poppins gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedMeter((prev) => {
+                            const val = parseFloat((prev - meterStep).toFixed(2));
+                            return Math.max(minimumMeter, val);
+                          });
+                        }}
+                        disabled={!isAvailable || selectedMeter <= minimumMeter}
+                        className="w-7 h-7 flex items-center justify-center text-stone-600 hover:text-black hover:bg-stone-100 rounded-lg text-base font-bold disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                        aria-label="Decrease meter length"
+                      >
+                        –
+                      </button>
+                      <div className="border border-stone-200 rounded-lg px-2.5 py-1 min-w-[76px] text-center bg-stone-50/70">
+                        <span className="text-xs font-poppins font-bold text-[#1C1B19]">
+                          {selectedMeter} <span className="text-[11px] font-normal text-stone-500">meter</span>
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedMeter((prev) => {
+                            const val = parseFloat((prev + meterStep).toFixed(2));
+                            return Math.min(maxMeter, val);
+                          });
+                        }}
+                        disabled={!isAvailable || selectedMeter >= maxMeter}
+                        className="w-7 h-7 flex items-center justify-center text-stone-600 hover:text-black hover:bg-stone-100 rounded-lg text-base font-bold disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                        aria-label="Increase meter length"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Add to Cart button */}
+                  <div className="flex-1 flex flex-col justify-end h-11">
+                    <motion.button
+                      whileHover={isAvailable ? { scale: 1.02 } : {}}
+                      whileTap={isAvailable ? { scale: 0.98 } : {}}
+                      onClick={isAvailable ? triggerAddToCart : undefined}
+                      disabled={!isAvailable}
+                      className={`group/btn btn-liquid ${
+                        !isAvailable
+                          ? "bg-stone-200 text-stone-400 border-transparent cursor-not-allowed"
+                          : addedConfirm
+                          ? "bg-green-600 text-white border-transparent"
+                          : "btn-liquid-white bg-[#1C1B19] text-[#FAF8F5] border-transparent cursor-pointer"
+                      } w-full h-full font-poppins text-xs font-bold tracking-widest flex items-center justify-center gap-2 border transition-all rounded-full shadow-sm hover:shadow-md outline-none`}
+                    >
+                      <ShoppingBag className="w-4 h-4 relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]" />
+                      <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]">
+                        {!isAvailable ? "OUT OF STOCK" : addedConfirm ? "ADDED TO BAG" : "ADD TO CART"}
+                      </span>
+                    </motion.button>
+                  </div>
                 </div>
               </div>
-
-              {/* Add to Cart button */}
-              <div className="flex-1 flex flex-col justify-end h-11 mt-4">
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={triggerAddToCart}
-                  className={`group/btn btn-liquid ${
-                    addedConfirm
-                      ? "bg-green-600 text-white border-transparent"
-                      : "btn-liquid-white bg-[#1C1B19] text-[#FAF8F5] border-transparent"
-                  } w-full h-full font-poppins text-xs font-bold tracking-widest flex items-center justify-center gap-2 border cursor-pointer transition-all rounded-full shadow-sm hover:shadow-md outline-none`}
-                >
-                  <ShoppingBag className="w-4 h-4 relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]" />
-                  <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]">
-                    {addedConfirm ? "ADDED TO BAG" : "ADD TO CART"}
+            ) : (
+              /* STANDARD QUANTITY SELECTOR */
+              <div className="flex items-center gap-4">
+                <div className="flex flex-col">
+                  <span className="text-[9px] font-poppins text-[#8A847A] tracking-wider block mb-1 uppercase">
+                    Quantity
                   </span>
-                </motion.button>
+                  <div className="flex items-center border border-[#DDD2BE] bg-white h-11 rounded-xl overflow-hidden shadow-sm font-poppins">
+                    <button
+                      onClick={() => setOrderQty((q) => Math.max(1, q - 1))}
+                      disabled={!isAvailable}
+                      className="h-full px-3 text-stone-550 hover:bg-stone-50 font-poppins text-xs focus:outline-none cursor-pointer transition-colors disabled:opacity-40"
+                    >
+                      -
+                    </button>
+                    <span className="px-4 font-poppins text-xs font-bold text-[#1C1B19] min-w-[30px] text-center">
+                      {orderQty}
+                    </span>
+                    <button
+                      onClick={() => setOrderQty((q) => q + 1)}
+                      disabled={!isAvailable}
+                      className="h-full px-3 text-stone-555 hover:bg-stone-50 font-poppins text-xs focus:outline-none cursor-pointer transition-colors disabled:opacity-40"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                {/* Add to Cart button */}
+                <div className="flex-1 flex flex-col justify-end h-11 mt-4">
+                  <motion.button
+                    whileHover={isAvailable ? { scale: 1.02 } : {}}
+                    whileTap={isAvailable ? { scale: 0.98 } : {}}
+                    onClick={isAvailable ? triggerAddToCart : undefined}
+                    disabled={!isAvailable}
+                    className={`group/btn btn-liquid ${
+                      !isAvailable
+                        ? "bg-stone-200 text-stone-400 border-transparent cursor-not-allowed"
+                        : addedConfirm
+                        ? "bg-green-600 text-white border-transparent"
+                        : "btn-liquid-white bg-[#1C1B19] text-[#FAF8F5] border-transparent cursor-pointer"
+                    } w-full h-full font-poppins text-xs font-bold tracking-widest flex items-center justify-center gap-2 border transition-all rounded-full shadow-sm hover:shadow-md outline-none`}
+                  >
+                    <ShoppingBag className="w-4 h-4 relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]" />
+                    <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]">
+                      {!isAvailable ? "OUT OF STOCK" : addedConfirm ? "ADDED TO BAG" : "ADD TO CART"}
+                    </span>
+                  </motion.button>
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Buy Now button */}
             <motion.button
-              whileHover={{ scale: 1.01 }}
-              whileTap={{ scale: 0.99 }}
+              whileHover={isAvailable ? { scale: 1.01 } : {}}
+              whileTap={isAvailable ? { scale: 0.99 } : {}}
+              disabled={!isAvailable}
               onClick={() => {
+                if (!isAvailable) return;
                 if (onBuyNow) {
                   const itemToBuy = {
                     ...product,
@@ -1560,27 +1759,39 @@ export default function ProductDetailPage({
                     variantTitle:
                       currentVariant?.title && currentVariant.title !== "Default Title"
                         ? currentVariant.title
-                        : "",
+                        : (isMeterSelling ? `${selectedMeter} Meter` : ""),
                     price: displayPrice,
                     originalPrice: displayOriginalPrice,
                     image: currentVariant?.image || product.image || product.images?.[0],
-                    selectedOptions: selectedOptionsMap,
+                    selectedOptions: isMeterSelling
+                      ? { ...selectedOptionsMap, Length: `${selectedMeter} Meter` }
+                      : selectedOptionsMap,
+                    isMeterSelling: isMeterSelling,
+                    meterLength: isMeterSelling ? selectedMeter : null,
+                    pricePerMeter: isMeterSelling ? displayPrice : null,
+                    totalPrice: isMeterSelling ? (displayPrice * selectedMeter) : (displayPrice * orderQty),
                   };
                   onBuyNow(
                     itemToBuy,
-                    orderQty,
+                    isMeterSelling ? selectedMeter : orderQty,
                     selectedCol,
-                    currentVariant?.title && currentVariant.title !== "Default Title"
-                      ? currentVariant.title
-                      : selectedSize || Object.values(selectedOptionsMap).join(" / "),
+                    isMeterSelling 
+                      ? `${selectedMeter} Meter` 
+                      : (currentVariant?.title && currentVariant.title !== "Default Title"
+                          ? currentVariant.title
+                          : selectedSize || Object.values(selectedOptionsMap).join(" / ")),
                     currentVariant
                   );
                 }
               }}
-              className="group/btn btn-liquid btn-liquid-black w-full py-3.5 bg-white text-[#1C1B19] border border-[#1C1B19] font-poppins text-xs font-bold tracking-widest rounded-full shadow-sm hover:shadow-md outline-none cursor-pointer"
+              className={`group/btn btn-liquid btn-liquid-black w-full py-3.5 ${
+                !isAvailable
+                  ? "bg-stone-100 text-stone-400 border-stone-300 cursor-not-allowed"
+                  : "bg-white text-[#1C1B19] border border-[#1C1B19] cursor-pointer"
+              } font-poppins text-xs font-bold tracking-widest rounded-full shadow-sm hover:shadow-md outline-none`}
             >
-              <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-white">
-                BUY IT NOW
+              <span className={`relative z-10 transition-colors duration-500 ${isAvailable ? "group-hover/btn:text-white" : ""}`}>
+                {!isAvailable ? "OUT OF STOCK" : "BUY IT NOW"}
               </span>
             </motion.button>
           </motion.div>

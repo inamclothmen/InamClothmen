@@ -45,7 +45,8 @@ export default function CartDrawer({
   // Managed gracefully inside Framer Motion AnimatePresence below
 
   const FREE_SHIPPING_LIMIT = 5000;
-  const subtotal = cart.reduce((acc, item) => acc + (item?.product?.price || 0) * (item?.quantity || 1), 0);
+  const getItemUnits = (item) => (item?.meterLength && item.meterLength > 0 ? item.meterLength : (item?.quantity || 1));
+  const subtotal = cart.reduce((acc, item) => acc + (item?.product?.price || 0) * getItemUnits(item), 0);
   const shippingFee = subtotal >= FREE_SHIPPING_LIMIT ? 0 : 250;
   const promoDiscount = promoApplied ? subtotal * 0.1 : 0; // 10% off
   const grandTotal = subtotal + shippingFee - promoDiscount;
@@ -232,6 +233,11 @@ export default function CartDrawer({
                       ? item.selectedOptions.map(o => `${o.name}: ${o.value}`).join(' | ')
                       : null);
 
+                    const isMeter = Boolean(item?.isMeterSelling || item?.meterLength || item?.lengthDisplay);
+                    const meterLength = item?.meterLength || (isMeter ? item?.quantity : null);
+                    const lineUnits = isMeter && meterLength ? meterLength : (item?.quantity || 1);
+                    const lineTotal = (item?.product?.price || 0) * lineUnits;
+
                     return (
                       <div
                         key={itemKey}
@@ -253,10 +259,23 @@ export default function CartDrawer({
                             {item?.product?.name || "Premium Item"}
                           </h4>
 
-                          {variantText && (
-                            <p className="text-[10px] text-[#8A847A] font-poppins font-medium mt-1">
-                              {variantText}
-                            </p>
+                          {isMeter && meterLength ? (
+                            <div className="flex items-center gap-1.5 flex-wrap mt-1">
+                              <span className="bg-[#1C1B19] text-white px-2 py-0.5 rounded-full text-[10px] font-medium font-poppins">
+                                Length: {meterLength} Meter
+                              </span>
+                              <span className="bg-white text-stone-700 px-2 py-0.5 rounded-full border border-stone-200 text-[10px] font-medium font-poppins">
+                                Rate: Rs. {(item?.product?.price || 0).toLocaleString()} / Meter
+                              </span>
+                            </div>
+                          ) : (
+                            <>
+                              {variantText && (
+                                <p className="text-[10px] text-[#8A847A] font-poppins font-medium mt-1">
+                                  {variantText}
+                                </p>
+                              )}
+                            </>
                           )}
 
                           {item?.selectedColor && item.selectedColor.name !== "Default" && !variantText?.includes(item.selectedColor.name) && (
@@ -270,32 +289,40 @@ export default function CartDrawer({
                           )}
 
                           <p className="text-xs font-poppins font-bold text-[#1C1B19] mt-2">
-                            Rs. {(item?.product?.price || 0).toLocaleString()}
+                            Rs. {(item?.product?.price || 0).toLocaleString()}{isMeter ? " / Meter" : ""}
                           </p>
 
                           <div className="flex items-center justify-between mt-3">
                             <div className="flex items-center border border-[#DDD2BE] rounded bg-white">
-                              <button
-                                onClick={() => onUpdateQuantity(item?.variantId || item?.product?.id, Math.max(1, (item?.quantity || 1) - 1), item?.selectedColor?.name)}
-                                className="px-2 py-1 text-[#8A847A] hover:text-[#1C1B19] font-poppins text-xs focus:outline-none cursor-pointer"
-                                aria-label={`Decrease quantity of ${item?.product?.name}`}
-                              >
-                                <Minus className="w-3 h-3" />
-                              </button>
-                              <span className="px-3 font-poppins text-xs font-semibold text-stone-900 leading-none">
-                                {item?.quantity || 1}
-                              </span>
-                              <button
-                                onClick={() => onUpdateQuantity(item?.variantId || item?.product?.id, (item?.quantity || 1) + 1, item?.selectedColor?.name)}
-                                className="px-2 py-1 text-[#8A847A] hover:text-[#1C1B19] font-poppins text-xs focus:outline-none cursor-pointer"
-                                aria-label={`Increase quantity of ${item?.product?.name}`}
-                              >
-                                <Plus className="w-3 h-3" />
-                              </button>
+                              {isMeter ? (
+                                <span className="px-2.5 py-1 font-poppins text-xs font-bold text-stone-900 leading-none">
+                                  {meterLength}m
+                                </span>
+                              ) : (
+                                <>
+                                  <button
+                                    onClick={() => onUpdateQuantity(item?.variantId || item?.product?.id, Math.max(1, (item?.quantity || 1) - 1), item?.selectedColor?.name)}
+                                    className="px-2 py-1 text-[#8A847A] hover:text-[#1C1B19] font-poppins text-xs focus:outline-none cursor-pointer"
+                                    aria-label={`Decrease quantity of ${item?.product?.name}`}
+                                  >
+                                    <Minus className="w-3 h-3" />
+                                  </button>
+                                  <span className="px-3 font-poppins text-xs font-semibold text-stone-900 leading-none">
+                                    {item?.quantity || 1}
+                                  </span>
+                                  <button
+                                    onClick={() => onUpdateQuantity(item?.variantId || item?.product?.id, (item?.quantity || 1) + 1, item?.selectedColor?.name)}
+                                    className="px-2 py-1 text-[#8A847A] hover:text-[#1C1B19] font-poppins text-xs focus:outline-none cursor-pointer"
+                                    aria-label={`Increase quantity of ${item?.product?.name}`}
+                                  >
+                                    <Plus className="w-3 h-3" />
+                                  </button>
+                                </>
+                              )}
                             </div>
 
                             <div className="text-xs font-poppins text-stone-500">
-                              Sub: Rs. {((item?.product?.price || 0) * (item?.quantity || 1)).toLocaleString()}
+                              Sub: Rs. {lineTotal.toLocaleString()}
                             </div>
                           </div>
                         </div>

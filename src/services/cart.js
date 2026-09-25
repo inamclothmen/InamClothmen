@@ -28,6 +28,15 @@ export const transformShopifyCart = (shopifyCart) => {
       const colorOption = merch.selectedOptions?.find(o => o.name.toLowerCase() === "color" || o.name.toLowerCase() === "colour");
       const isDefaultTitle = !merch.title || merch.title === "Default Title";
       
+      const attributes = node.attributes || [];
+      const lengthAttr = attributes.find(a => a.key?.toLowerCase() === "length")?.value;
+      const rateAttr = attributes.find(a => a.key?.toLowerCase() === "rate")?.value;
+      const parsedMeter = lengthAttr ? parseFloat(lengthAttr) : null;
+      const isMeterSelling = Boolean(
+        lengthAttr || 
+        attributes.some(a => a.key === "isMeterSelling" && a.value === "true")
+      );
+
       return {
         id: node.id,
         quantity: node.quantity,
@@ -35,6 +44,11 @@ export const transformShopifyCart = (shopifyCart) => {
         variantTitle: isDefaultTitle ? "" : merch.title,
         selectedOptions: merch.selectedOptions || [],
         selectedColor: colorOption ? { name: colorOption.value, hex: "#000000" } : { name: "Default", hex: "#000000" },
+        attributes: attributes,
+        meterLength: !isNaN(parsedMeter) && parsedMeter > 0 ? parsedMeter : null,
+        isMeterSelling: isMeterSelling,
+        lengthDisplay: lengthAttr || null,
+        rateDisplay: rateAttr || null,
         discountAllocations: node.discountAllocations || [],
         product: {
           id: product.id,
@@ -166,12 +180,19 @@ export const getCart = async (cartId) => {
   return transformShopifyCart(data?.cart);
 };
 
-export const addToCart = async (cartId, variantId, quantity) => {
+export const addToCart = async (cartId, variantId, quantity, customAttributes = []) => {
+  const lineInput = { 
+    merchandiseId: variantId, 
+    quantity: typeof quantity === "number" && Number.isInteger(quantity) && quantity > 0 ? quantity : 1 
+  };
+  if (customAttributes && customAttributes.length > 0) {
+    lineInput.attributes = customAttributes;
+  }
   const data = await shopifyFetch({
     query: ADD_TO_CART,
     variables: {
       cartId,
-      lines: [{ merchandiseId: variantId, quantity }]
+      lines: [lineInput]
     }
   });
   return transformShopifyCart(data?.cartLinesAdd?.cart);

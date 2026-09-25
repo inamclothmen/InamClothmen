@@ -61,7 +61,9 @@ export const useAppHandlers = ({
       await addToCart(product, quantity, color);
       trackAddToCart(product, quantity, color);
       const variantName = product.variantTitle || (typeof color === 'string' ? color : color?.name) || 'Default';
-      triggerToast(`✓ Added ${quantity} unstitched ${product.name || product.title} suit (${variantName}) to your cart!`);
+      const isMeter = product.isMeterSelling || product.meterLength;
+      const qtyText = isMeter ? `${product.meterLength || quantity} Meter` : `${quantity} unstitched`;
+      triggerToast(`✓ Added ${qtyText} ${product.name || product.title} (${variantName}) to your cart!`);
       handleSelectCategory("cart");
     } catch(err) {
       triggerToast(`✕ Failed to add ${product?.name || product?.title || 'item'} to cart.`);

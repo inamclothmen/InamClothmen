@@ -9,6 +9,26 @@ export const PRODUCT_FRAGMENT = `
     vendor
     productType
     tags
+    metafield_meter_wise: metafield(namespace: "custom", key: "meter_wise_selling") {
+      value
+      type
+    }
+    metafield_min_meter: metafield(namespace: "custom", key: "minimum_meter") {
+      value
+      type
+    }
+    metafield_meter_step: metafield(namespace: "custom", key: "meter_step") {
+      value
+      type
+    }
+    metafield_max_meter: metafield(namespace: "custom", key: "maximum_meter") {
+      value
+      type
+    }
+    metafield_inventory: metafield(namespace: "custom", key: "inventory") {
+      value
+      type
+    }
     metafield_fabric: metafield(namespace: "custom", key: "fabric") {
       value
     }
@@ -110,6 +130,7 @@ export const PRODUCT_FRAGMENT = `
           id
           title
           availableForSale
+          quantityAvailable
           price {
             amount
             currencyCode
@@ -147,12 +168,32 @@ export const PRODUCT_FRAGMENT = `
         }
       }
     }
-    collections(first: 5) {
+    collections(first: 10) {
       edges {
         node {
           id
           title
           handle
+          metafield_meter_wise: metafield(namespace: "custom", key: "meter_wise_selling") {
+            value
+            type
+          }
+          metafield_min_meter: metafield(namespace: "custom", key: "minimum_meter") {
+            value
+            type
+          }
+          metafield_meter_step: metafield(namespace: "custom", key: "meter_step") {
+            value
+            type
+          }
+          metafield_max_meter: metafield(namespace: "custom", key: "maximum_meter") {
+            value
+            type
+          }
+          metafield_inventory: metafield(namespace: "custom", key: "inventory") {
+            value
+            type
+          }
         }
       }
     }
@@ -210,6 +251,26 @@ export const GET_COLLECTION_BY_HANDLE = `
       handle
       title
       description
+      metafield_meter_wise: metafield(namespace: "custom", key: "meter_wise_selling") {
+        value
+        type
+      }
+      metafield_min_meter: metafield(namespace: "custom", key: "minimum_meter") {
+        value
+        type
+      }
+      metafield_meter_step: metafield(namespace: "custom", key: "meter_step") {
+        value
+        type
+      }
+      metafield_max_meter: metafield(namespace: "custom", key: "maximum_meter") {
+        value
+        type
+      }
+      metafield_inventory: metafield(namespace: "custom", key: "inventory") {
+        value
+        type
+      }
       image {
         url
         altText
@@ -288,6 +349,10 @@ export const CART_FRAGMENT = `
         node {
           id
           quantity
+          attributes {
+            key
+            value
+          }
           discountAllocations {
             discountedAmount {
               amount

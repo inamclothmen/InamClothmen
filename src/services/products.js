@@ -109,10 +109,12 @@ export const transformShopifyProduct = (node) => {
     const v = edge.node;
     const vPrice = v.price?.amount ? parseFloat(v.price.amount) : price;
     const vComparePrice = v.compareAtPrice?.amount ? parseFloat(v.compareAtPrice.amount) : undefined;
+    const vQty = typeof v.quantityAvailable === "number" ? v.quantityAvailable : (v.quantityAvailable != null ? Number(v.quantityAvailable) : null);
     return {
       id: v.id,
       title: v.title,
       availableForSale: v.availableForSale ?? true,
+      quantityAvailable: vQty,
       price: vPrice,
       originalPrice: vComparePrice && vComparePrice > vPrice ? vComparePrice : undefined,
       selectedOptions: v.selectedOptions || [],
@@ -219,6 +221,50 @@ export const transformShopifyProduct = (node) => {
   const rawCollections = node.collections?.edges?.map(e => e.node) || [];
   const primaryCollection = rawCollections.find(c => c.handle !== 'frontpage' && c.handle !== 'all') || rawCollections[0];
 
+  // Dynamic Meter-wise Selling Detection
+  let isMeterSelling = false;
+  let minimumMeter = 1.6;
+  let meterStep = 0.5;
+  let maximumMeter = undefined;
+
+  // 1. Check all attached collections
+  for (const coll of rawCollections) {
+    const val = coll?.metafield_meter_wise?.value;
+    if (val === "true" || val === true) {
+      isMeterSelling = true;
+      if (coll.metafield_min_meter?.value) {
+        const pMin = parseFloat(coll.metafield_min_meter.value);
+        if (!isNaN(pMin) && pMin > 0) minimumMeter = pMin;
+      }
+      if (coll.metafield_meter_step?.value) {
+        const pStep = parseFloat(coll.metafield_meter_step.value);
+        if (!isNaN(pStep) && pStep > 0) meterStep = pStep;
+      }
+      if (coll.metafield_max_meter?.value || coll.metafield_inventory?.value) {
+        const pMax = parseFloat(coll.metafield_max_meter?.value || coll.metafield_inventory?.value);
+        if (!isNaN(pMax) && pMax > 0) maximumMeter = pMax;
+      }
+      break;
+    }
+  }
+
+  // 2. Check product-level metafield
+  if (node.metafield_meter_wise?.value === "true" || node.metafield_meter_wise?.value === true) {
+    isMeterSelling = true;
+    if (node.metafield_min_meter?.value) {
+      const pMin = parseFloat(node.metafield_min_meter.value);
+      if (!isNaN(pMin) && pMin > 0) minimumMeter = pMin;
+    }
+    if (node.metafield_meter_step?.value) {
+      const pStep = parseFloat(node.metafield_meter_step.value);
+      if (!isNaN(pStep) && pStep > 0) meterStep = pStep;
+    }
+    if (node.metafield_max_meter?.value || node.metafield_inventory?.value) {
+      const pMax = parseFloat(node.metafield_max_meter?.value || node.metafield_inventory?.value);
+      if (!isNaN(pMax) && pMax > 0) maximumMeter = pMax;
+    }
+  }
+
   return {
     id: node.id,
     handle: node.handle,
@@ -259,7 +305,11 @@ export const transformShopifyProduct = (node) => {
     collectionTitle: primaryCollection?.title || null,
     collectionHandle: primaryCollection?.handle || null,
     _collectionTitle: primaryCollection?.title || null,
-    _collectionHandle: primaryCollection?.handle || null
+    _collectionHandle: primaryCollection?.handle || null,
+    isMeterSelling,
+    minimumMeter,
+    meterStep,
+    maximumMeter
   };
 };
 

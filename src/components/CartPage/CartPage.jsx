@@ -43,13 +43,15 @@ export default function CartPage({
   const [isApplying, setIsApplying] = useState(false);
   const [couponStatus, setCouponStatus] = useState({ type: "", message: "" });
 
+  const getItemUnits = (item) => (item.meterLength && item.meterLength > 0 ? item.meterLength : item.quantity);
+
   // 1. Raw Cart Items Subtotal (Sum of product item prices in bag)
-  const bagSubtotal = cart.reduce((acc, item) => acc + (item.product.price * item.quantity), 0);
+  const bagSubtotal = cart.reduce((acc, item) => acc + (item.product.price * getItemUnits(item)), 0);
 
   // 2. Catalog compareAt savings (if originalPrice > price)
   const originalCompareTotal = cart.reduce((acc, item) => {
     const orig = item.product.originalPrice || item.product.price;
-    return acc + (orig * item.quantity);
+    return acc + (orig * getItemUnits(item));
   }, 0);
   const catalogSavings = originalCompareTotal > bagSubtotal ? originalCompareTotal - bagSubtotal : 0;
 
@@ -232,6 +234,13 @@ export default function CartPage({
                   const origPrice = prod.originalPrice || prod.price;
                   const hasDiscount = origPrice > prod.price;
                   const discountPercent = hasDiscount ? Math.round(((origPrice - prod.price) / origPrice) * 100) : 0;
+                  
+                  const isMeter = Boolean(item.isMeterSelling || item.meterLength || item.lengthDisplay);
+                  const meterLength = item.meterLength || (isMeter ? item.quantity : null);
+                  const lineUnits = isMeter && meterLength ? meterLength : item.quantity;
+                  const lineTotal = prod.price * lineUnits;
+                  const origLineTotal = origPrice * lineUnits;
+
                   const variantText = item?.variantTitle || (item?.selectedOptions && item.selectedOptions.length > 0 && !item.selectedOptions.every(o => o.name?.toLowerCase() === 'title' && o.value === 'Default Title')
                     ? item.selectedOptions.map(o => `${o.name}: ${o.value}`).join(' | ')
                     : null);
@@ -269,13 +278,32 @@ export default function CartPage({
                             {prod.name}
                           </h3>
 
-                          {/* Color & Spec Badges */}
+                          {/* Color, Length & Spec Badges */}
                           <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-stone-500">
-                            {variantText && (
-                              <span className="bg-[#FAF9F6] px-2.5 py-1 rounded-full border border-stone-200 text-[11px] font-medium text-stone-800">
-                                {variantText}
-                              </span>
+                            {isMeter && meterLength ? (
+                              <>
+                                <span className="bg-[#1C1B19] text-white px-2.5 py-0.5 rounded-full text-[11px] font-medium font-poppins shadow-2xs">
+                                  Length: {meterLength} Meter
+                                </span>
+                                <span className="bg-[#FAF9F6] text-stone-700 px-2.5 py-0.5 rounded-full border border-stone-200 text-[11px] font-medium font-poppins">
+                                  Rate: Rs. {prod.price.toLocaleString()} / Meter
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                {variantText && (
+                                  <span className="bg-[#FAF9F6] px-2.5 py-1 rounded-full border border-stone-200 text-[11px] font-medium text-stone-800">
+                                    {variantText}
+                                  </span>
+                                )}
+                                {!variantText && (
+                                  <span className="bg-[#FAF9F6] px-2.5 py-1 rounded-full border border-stone-200 text-[11px]">
+                                    Standard 4.5m Cut
+                                  </span>
+                                )}
+                              </>
                             )}
+
                             {item.selectedColor && item.selectedColor.name !== "Default" && !variantText?.includes(item.selectedColor.name) && (
                               <div className="flex items-center gap-1.5 bg-[#FAF9F6] px-2.5 py-1 rounded-full border border-stone-200 text-[11px]">
                                 <span
@@ -285,21 +313,16 @@ export default function CartPage({
                                 <span>{item.selectedColor.name}</span>
                               </div>
                             )}
-                            {!variantText && (
-                              <span className="bg-[#FAF9F6] px-2.5 py-1 rounded-full border border-stone-200 text-[11px]">
-                                Standard 4.5m Cut
-                              </span>
-                            )}
                           </div>
 
                           {/* Price breakdown for mobile */}
                           <div className="flex items-baseline gap-2 mt-3 sm:hidden">
                             <span className="text-sm font-bold text-[#1C1B19]">
-                              Rs. {(prod.price * item.quantity).toLocaleString()}
+                              Rs. {lineTotal.toLocaleString()}
                             </span>
                             {hasDiscount && (
                               <span className="text-xs text-stone-400 line-through">
-                                Rs. {(origPrice * item.quantity).toLocaleString()}
+                                Rs. {origLineTotal.toLocaleString()}
                               </span>
                             )}
                           </div>
@@ -308,36 +331,44 @@ export default function CartPage({
 
                       {/* Quantity & Desktop Price & Remove */}
                       <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-0 border-stone-100">
-                        {/* Quantity Selector */}
+                        {/* Quantity Selector (or Meter Length indicator) */}
                         <div className="flex items-center border border-stone-200 rounded-full py-1.5 px-3 bg-[#FAF9F6]">
-                          <button
-                            onClick={() => onUpdateQuantity(item.variantId || prod.id, item.quantity - 1, item.selectedColor?.name)}
-                            className="w-6 h-6 flex items-center justify-center text-stone-600 hover:text-black transition-colors cursor-pointer"
-                            aria-label="Decrease quantity"
-                          >
-                            <Minus size={12} />
-                          </button>
-                          <span className="px-3 font-bold text-xs min-w-[24px] text-center">
-                            {item.quantity}
-                          </span>
-                          <button
-                            onClick={() => onUpdateQuantity(item.variantId || prod.id, item.quantity + 1, item.selectedColor?.name)}
-                            className="w-6 h-6 flex items-center justify-center text-stone-600 hover:text-black transition-colors cursor-pointer"
-                            aria-label="Increase quantity"
-                          >
-                            <Plus size={12} />
-                          </button>
+                          {isMeter ? (
+                            <span className="px-2 font-bold text-xs text-[#1C1B19]">
+                              {meterLength}m
+                            </span>
+                          ) : (
+                            <>
+                              <button
+                                onClick={() => onUpdateQuantity(item.variantId || prod.id, item.quantity - 1, item.selectedColor?.name)}
+                                className="w-6 h-6 flex items-center justify-center text-stone-600 hover:text-black transition-colors cursor-pointer"
+                                aria-label="Decrease quantity"
+                              >
+                                <Minus size={12} />
+                              </button>
+                              <span className="px-3 font-bold text-xs min-w-[24px] text-center">
+                                {item.quantity}
+                              </span>
+                              <button
+                                onClick={() => onUpdateQuantity(item.variantId || prod.id, item.quantity + 1, item.selectedColor?.name)}
+                                className="w-6 h-6 flex items-center justify-center text-stone-600 hover:text-black transition-colors cursor-pointer"
+                                aria-label="Increase quantity"
+                              >
+                                <Plus size={12} />
+                              </button>
+                            </>
+                          )}
                         </div>
 
                         {/* Desktop Price */}
                         <div className="hidden sm:flex flex-col items-end min-w-[100px]">
                           <span className="text-base font-bold text-[#1C1B19]">
-                            Rs. {(prod.price * item.quantity).toLocaleString()}
+                            Rs. {lineTotal.toLocaleString()}
                           </span>
                           {hasDiscount && (
                             <div className="flex items-center gap-1.5">
                               <span className="text-xs text-red-400 line-through">
-                                Rs. {(origPrice * item.quantity).toLocaleString()}
+                                Rs. {origLineTotal.toLocaleString()}
                               </span>
                               <span className="text-[9px] bg-red-50 text-red-600 font-bold px-1.5 py-0.5 rounded">
                                 -{discountPercent}%
