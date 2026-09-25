@@ -660,26 +660,24 @@ export default function ProductDetailPage({
     const lengths = [];
     let current = parseFloat(Number(minimumMeter).toFixed(2));
     const max = parseFloat(Number(maxMeter).toFixed(2));
-    const stepVal = parseFloat(Number(meterStep).toFixed(2)) || 0.5;
 
     if (isNaN(current) || current <= 0) current = 1.6;
     if (isNaN(max) || max < current) return [current];
 
     lengths.push(current);
 
-    let next = Math.ceil((current + 0.001) / stepVal) * stepVal;
-    if (next <= current + 0.05) {
-      next += stepVal;
+    let next = 2.0;
+    if (current >= 2.0) {
+      next = parseFloat((Math.floor(current / 0.5) * 0.5 + 0.5).toFixed(1));
     }
-    next = parseFloat(next.toFixed(2));
 
     while (next <= max + 0.001) {
-      lengths.push(parseFloat(next.toFixed(2)));
-      next = parseFloat((next + stepVal).toFixed(2));
+      lengths.push(parseFloat(next.toFixed(1)));
+      next = parseFloat((next + 0.5).toFixed(1));
     }
 
     return lengths;
-  }, [isMeterSelling, isAvailable, availableInventory, minimumMeter, meterStep, maxMeter]);
+  }, [isMeterSelling, isAvailable, availableInventory, minimumMeter, maxMeter]);
 
   const [selectedMeter, setSelectedMeter] = useState(minimumMeter);
 
@@ -1659,8 +1657,16 @@ export default function ProductDetailPage({
                         type="button"
                         onClick={() => {
                           setSelectedMeter((prev) => {
-                            const val = parseFloat((prev - meterStep).toFixed(2));
-                            return Math.max(minimumMeter, val);
+                            let nextVal;
+                            if (prev <= 2.0) {
+                              nextVal = minimumMeter;
+                            } else {
+                              nextVal = parseFloat((prev - 0.5).toFixed(1));
+                              if (nextVal < 2.0) {
+                                nextVal = minimumMeter;
+                              }
+                            }
+                            return Math.max(minimumMeter, nextVal);
                           });
                         }}
                         disabled={!isAvailable || selectedMeter <= minimumMeter}
@@ -1678,8 +1684,13 @@ export default function ProductDetailPage({
                         type="button"
                         onClick={() => {
                           setSelectedMeter((prev) => {
-                            const val = parseFloat((prev + meterStep).toFixed(2));
-                            return Math.min(maxMeter, val);
+                            let nextVal;
+                            if (prev < 2.0) {
+                              nextVal = 2.0;
+                            } else {
+                              nextVal = parseFloat((prev + 0.5).toFixed(1));
+                            }
+                            return Math.min(maxMeter, nextVal);
                           });
                         }}
                         disabled={!isAvailable || selectedMeter >= maxMeter}
