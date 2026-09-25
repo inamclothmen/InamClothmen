@@ -180,19 +180,34 @@ export const useCart = (customerId = null) => {
       const cartKey = getCartKey();
       let cartId = cart.id || localStorage.getItem(cartKey);
 
+      const isMeter = Boolean(
+        product.isMeterSelling ||
+        product.meterLength ||
+        (customAttributes && customAttributes.some(a => a.key === "isMeterSelling" && a.value === "true"))
+      );
+
+      const meterVal = isMeter
+        ? parseFloat(product.meterLength || quantity || 1)
+        : null;
+
       // Build custom attributes if meter selling or passed
-      let attributes = customAttributes || [];
-      if (!customAttributes && (product.isMeterSelling || product.meterLength)) {
-        const meter = product.meterLength || quantity;
-        attributes = [
-          { key: "Length", value: `${meter} Meter` },
-          { key: "Rate", value: `₹${product.price} / Meter` },
-          { key: "Total", value: `₹${(product.price * meter).toFixed(2)}` },
-          { key: "isMeterSelling", value: "true" }
-        ];
+      let attributes = customAttributes ? [...customAttributes] : [];
+      if (isMeter && meterVal) {
+        const hasLength = attributes.some(a => a.key === "Length" || a.key === "Fabric Length");
+        if (!hasLength) {
+          attributes.unshift(
+            { key: "Length", value: `${meterVal} Meter` },
+            { key: "Fabric Length", value: `${meterVal} Meter` },
+            { key: "Rate", value: `₹${product.price} / Meter` },
+            { key: "Total Price", value: `₹${(product.price * meterVal).toFixed(2)}` },
+            { key: "isMeterSelling", value: "true" }
+          );
+        }
       }
 
-      const lineQty = typeof quantity === "number" && Number.isInteger(quantity) && quantity > 0 ? quantity : 1;
+      const lineQty = isMeter
+        ? (Number.isInteger(meterVal) ? meterVal : Math.round(meterVal))
+        : (typeof quantity === "number" && Number.isInteger(quantity) && quantity > 0 ? quantity : 1);
 
       if (!cartId) {
         const token = localStorage.getItem("inam_shopify_customer_token");

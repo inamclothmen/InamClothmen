@@ -29,7 +29,7 @@ export const transformShopifyCart = (shopifyCart) => {
       const isDefaultTitle = !merch.title || merch.title === "Default Title";
       
       const attributes = node.attributes || [];
-      const lengthAttr = attributes.find(a => a.key?.toLowerCase() === "length")?.value;
+      const lengthAttr = attributes.find(a => a.key?.toLowerCase() === "length" || a.key?.toLowerCase() === "fabric length")?.value;
       const rateAttr = attributes.find(a => a.key?.toLowerCase() === "rate")?.value;
       const parsedMeter = lengthAttr ? parseFloat(lengthAttr) : null;
       const isMeterSelling = Boolean(

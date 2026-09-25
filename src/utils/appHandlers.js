@@ -134,8 +134,20 @@ export const useAppHandlers = ({
         return;
       }
       
+      const isMeter = Boolean(
+        product.isMeterSelling ||
+        product.meterLength ||
+        (typeof size === "string" && size.toLowerCase().includes("meter"))
+      );
+
+      const rawMeter = product.meterLength || quantity || (typeof size === "string" ? parseFloat(size) : null);
+      const meterVal = isMeter && rawMeter ? parseFloat(Number(rawMeter).toFixed(2)) : null;
+
       const parsedQty = parseInt(quantity, 10);
       const validQty = (!isNaN(parsedQty) && parsedQty > 0) ? parsedQty : 1;
+      const lineQty = isMeter 
+        ? (Number.isInteger(meterVal) ? meterVal : Math.round(meterVal))
+        : validQty;
 
       let variantId = product.selectedVariantId || product.variantId;
       let selectedVariantObj = null;
@@ -189,6 +201,23 @@ export const useAppHandlers = ({
         return;
       }
 
+      // Build custom line attributes for GoKwik / Shopify
+      let lineAttributes = [];
+      if (isMeter && meterVal) {
+        lineAttributes = [
+          { key: "Length", value: `${meterVal} Meter` },
+          { key: "Fabric Length", value: `${meterVal} Meter` },
+          { key: "Rate", value: `₹${product.price} / Meter` },
+          { key: "Total Price", value: `₹${(product.price * meterVal).toFixed(2)}` },
+          { key: "isMeterSelling", value: "true" }
+        ];
+      } else if (size && size !== "Default") {
+        lineAttributes.push({ key: "Size", value: size });
+      }
+      if (color && (color.name || typeof color === "string") && (color.name !== "Default" && color !== "Default")) {
+        lineAttributes.push({ key: "Color", value: typeof color === "string" ? color : color.name });
+      }
+
       triggerToast("Opening GoKwik Fast Checkout...", { duration: 2000 });
 
       // Save exact Buy Now payload
@@ -196,14 +225,21 @@ export const useAppHandlers = ({
         product: {
           id: product.id,
           variantId: variantId,
-          variantTitle: selectedVariantObj?.title || product.variantTitle || "",
+          variantTitle: isMeter 
+            ? `${meterVal} Meter` 
+            : (selectedVariantObj?.title && selectedVariantObj.title !== "Default Title" ? selectedVariantObj.title : (product.variantTitle || "")),
           title: product.name || product.title,
           price: selectedVariantObj?.price ? parseFloat(selectedVariantObj.price.amount || selectedVariantObj.price) : product.price,
-          image: selectedVariantObj?.image || product.images?.[0] || product.image || ""
+          image: selectedVariantObj?.image || product.images?.[0] || product.image || "",
+          isMeterSelling: isMeter,
+          meterLength: meterVal,
+          pricePerMeter: isMeter ? product.price : null,
+          totalPrice: isMeter ? (product.price * meterVal) : ((product.price || 0) * validQty)
         },
-        quantity: validQty,
+        quantity: isMeter ? meterVal : validQty,
         color: color || { name: "Default" },
-        size: size || selectedVariantObj?.title || "Default"
+        size: isMeter ? `${meterVal} Meter` : (size || selectedVariantObj?.title || "Default"),
+        attributes: lineAttributes
       };
       sessionStorage.setItem("inam_checkout_source", "buy_now");
       sessionStorage.setItem("inam_buy_now_item", JSON.stringify(buyNowPayload));
@@ -211,10 +247,10 @@ export const useAppHandlers = ({
       localStorage.setItem("inam_buy_now_item", JSON.stringify(buyNowPayload));
 
       // GA4 Tracking for Buy Now
-      trackAddToCart(product, validQty, color, size);
+      trackAddToCart(product, isMeter ? meterVal : validQty, color, size);
       trackBeginCheckout(
-        [{ product, quantity: validQty }],
-        (product.price || 0) * validQty
+        [{ product, quantity: isMeter ? meterVal : validQty, meterLength: meterVal, isMeterSelling: isMeter }],
+        isMeter ? (product.price * meterVal) : ((product.price || 0) * validQty)
       );
 
       // Attempt GoKwik Instant 1-Click Checkout
@@ -223,7 +259,8 @@ export const useAppHandlers = ({
         const singleItemCart = await createCart(customerToken, [
           {
             merchandiseId: variantId,
-            quantity: validQty
+            quantity: lineQty,
+            attributes: lineAttributes.length > 0 ? lineAttributes : undefined
           }
         ]);
 
@@ -239,7 +276,7 @@ export const useAppHandlers = ({
 
       // Add to main cart and route to /cart, NEVER /checkout
       try {
-        await addToCart(product, validQty, color);
+        await addToCart(product, isMeter ? meterVal : validQty, color, lineAttributes);
       } catch (e) {}
       handleSelectCategory("cart");
     } catch(err) {
