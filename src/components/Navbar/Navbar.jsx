@@ -543,11 +543,13 @@ const Navbar = React.memo(function Navbar({
     };
   }, [isAdminRoute]);
 
-  const { navItems, fetchNavigation } = useNavigationStore();
+  const { navItems, fetchNavigation, hasFetched } = useNavigationStore();
 
   useEffect(() => {
     fetchNavigation();
   }, [fetchNavigation]);
+
+  const isNavReady = hasFetched || (navItems && navItems.length > 0);
 
   const dynamicNavStructure = React.useMemo(() => {
     // 1. Always start with Home
@@ -600,6 +602,37 @@ const Navbar = React.memo(function Navbar({
     
     return finalNav;
   }, [isAdmin, selectedCategory, navItems]);
+
+  // Compute the single active nav item id to prevent duplicate active state / white-text clashes
+  const activeNavId = React.useMemo(() => {
+    if (!selectedCategory || selectedCategory === "all") return "all";
+
+    // 1. Direct match on top-level item id
+    const directMatch = dynamicNavStructure.find(
+      (item) => item.id === selectedCategory
+    );
+    if (directMatch) return directMatch.id;
+
+    // 2. Match within child collections of a specific parent (excluding generic 'shop_by_collection')
+    const specificParent = dynamicNavStructure.find(
+      (item) =>
+        item.id !== "shop_by_collection" &&
+        item.childHandles &&
+        item.childHandles.includes(selectedCategory)
+    );
+    if (specificParent) return specificParent.id;
+
+    // 3. Fallback: match shop_by_collection child handles if no specific parent matched
+    const shopByCollectionMatch = dynamicNavStructure.find(
+      (item) =>
+        item.id === "shop_by_collection" &&
+        item.childHandles &&
+        item.childHandles.includes(selectedCategory)
+    );
+    if (shopByCollectionMatch) return shopByCollectionMatch.id;
+
+    return null;
+  }, [dynamicNavStructure, selectedCategory]);
 
   // Local static search suggestion logic
   const searchResults = React.useMemo(() => {
@@ -1063,26 +1096,34 @@ const Navbar = React.memo(function Navbar({
           </div>
         </div>
 
-        <div className="hidden lg:block w-full border-t border-neutral-100/90 pt-2 mt-0.5">
-          <motion.nav
-            initial="hidden"
-            animate="visible"
-            variants={{
-              visible: {
-                transition: { staggerChildren: 0.05, delayChildren: 0.1 },
-              },
-              hidden: {},
-            }}
-            className="max-w-[1400px] mx-auto px-8 flex flex-wrap justify-center items-center gap-x-1 gap-y-2 relative"
-          >
+        <div className="hidden lg:block w-full border-t border-neutral-100/90 pt-2 mt-0.5 min-h-[44px]">
+          {!isNavReady ? (
+            <div className="max-w-[1400px] mx-auto px-8 flex justify-center items-center gap-3 py-1.5 opacity-50">
+              <div className="h-6 w-14 bg-stone-100 rounded-full animate-pulse" />
+              <div className="h-6 w-32 bg-stone-100 rounded-full animate-pulse" />
+              <div className="h-6 w-24 bg-stone-100 rounded-full animate-pulse" />
+              <div className="h-6 w-20 bg-stone-100 rounded-full animate-pulse" />
+              <div className="h-6 w-20 bg-stone-100 rounded-full animate-pulse" />
+              <div className="h-6 w-16 bg-stone-100 rounded-full animate-pulse" />
+            </div>
+          ) : (
+            <motion.nav
+              key="desktop-nav-loaded"
+              initial="hidden"
+              animate="visible"
+              variants={{
+                visible: {
+                  transition: { staggerChildren: 0.04, delayChildren: 0.05 },
+                },
+                hidden: {},
+              }}
+              className="max-w-[1400px] mx-auto px-8 flex flex-wrap justify-center items-center gap-x-1 gap-y-2 relative"
+            >
             {dynamicNavStructure.map((item) => {
               const hasChildren = item.hasChildren;
               const isHovered = hoveredId === item.id;
               const isOpen = dropdownOpenId === item.id;
-              const isActive =
-                (item.id === "all" && selectedCategory === "all") ||
-                item.id === selectedCategory ||
-                (item.childHandles && item.childHandles.includes(selectedCategory));
+              const isActive = activeNavId === item.id;
               const isSale = item.id === "sale-discount";
 
               return (
@@ -1296,8 +1337,9 @@ const Navbar = React.memo(function Navbar({
               );
             })}
           </motion.nav>
-        </div>
+        )}
       </div>
+    </div>
 
       {/* ==================================================== */}
       {/* 3. TABLET SIDE DRAWER (Opens from LEFT) */}
@@ -1379,10 +1421,7 @@ const Navbar = React.memo(function Navbar({
                         }}
                         hasSub={item.hasChildren}
                         isExpanded={activeMobileSubMenu === item.id}
-                        isActive={
-                          selectedCategory === item.id ||
-                          (item.childHandles && item.childHandles.includes(selectedCategory))
-                        }
+                        isActive={activeNavId === item.id}
                       />
                       {item.hasChildren && activeMobileSubMenu === item.id && item.columns && (
                         <div className="bg-stone-50/70 border-y border-stone-100 pl-8 pr-4 py-2 flex flex-col gap-3 my-1 rounded-md">
@@ -1549,10 +1588,7 @@ const Navbar = React.memo(function Navbar({
                           }}
                           hasSub={item.hasChildren}
                           isExpanded={activeMobileSubMenu === item.id}
-                          isActive={
-                            selectedCategory === item.id ||
-                            (item.childHandles && item.childHandles.includes(selectedCategory))
-                          }
+                          isActive={activeNavId === item.id}
                         />
                         {item.hasChildren && activeMobileSubMenu === item.id && item.columns && (
                           <div className="bg-stone-50/70 border-y border-stone-100 pl-8 pr-4 py-2 flex flex-col gap-3 my-1 rounded-md">

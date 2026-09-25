@@ -235,7 +235,7 @@ export const fetchNavigationTree = async (forceRefresh = false) => {
       isShopByCollection: true,
       columns: shopByCollectionColumns,
       navOrder: -1, // Always placed right after Home
-      childHandles: shopByCollectionChildHandles,
+      childHandles: [],
     };
 
     // ── Step 6: Merge everything, sort by navOrder ──

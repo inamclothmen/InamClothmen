@@ -486,20 +486,44 @@ export default function ProductDetailPage({
       const stored = JSON.parse(
         localStorage.getItem("inam_recent_products") || "[]",
       );
-      const updated = [
-        product.id,
-        ...stored.filter((id) => id !== product.id),
-      ].slice(0, 8);
+      const productSnapshot = {
+        id: product.id,
+        handle: product.handle,
+        name: product.name,
+        title: product.title || product.name,
+        price: product.price,
+        originalPrice: product.originalPrice,
+        image: product.image || product.images?.[0] || "",
+        images: product.images || (product.image ? [product.image] : []),
+        category: product.category || "Fabrics",
+        isMeterSelling: product.isMeterSelling,
+        minimumMeter: product.minimumMeter,
+        meterStep: product.meterStep,
+        colors: product.colors || [],
+        availableForSale: product.availableForSale ?? true,
+      };
+
+      const filtered = stored.filter(
+        (item) => (typeof item === "object" ? item.id !== product.id : item !== product.id)
+      );
+      const updated = [productSnapshot, ...filtered].slice(0, 10);
       localStorage.setItem("inam_recent_products", JSON.stringify(updated));
 
       const recent = updated
-        .filter((id) => id !== product.id)
-        .map((id) => products.find((p) => p.id === id))
+        .filter((item) => (typeof item === "object" ? item.id !== product.id : item !== product.id))
+        .map((item) => {
+          if (typeof item === "object") {
+            const found = products.find((p) => p.id === item.id || p.handle === item.handle);
+            return found || item;
+          }
+          return products.find((p) => p.id === item);
+        })
         .filter(Boolean)
         .slice(0, 4);
+
       setRecentlyViewed(recent);
     } catch (e) {}
-  }, [product, displayOptions]);
+  }, [product, displayOptions, products]);
 
   // Find exact matching variant based on user-selected options
   const currentVariant = React.useMemo(() => {
@@ -2088,57 +2112,59 @@ export default function ProductDetailPage({
         </motion.div>
       )}
       {/* SECTION 4.5: RECENTLY VIEWED PRODUCTS */}
-      {/* {recentlyViewed.length > 0 && (
-        <div className="border-t border-[#F0EAE1] bg-[#FAF9F6] py-12 md:py-16">
-          <div className="max-w-[1400px] mx-auto px-4 md:px-10">
-            <h3 className="font-poppins text-lg md:text-xl font-bold text-stone-900 mb-6 tracking-tight uppercase text-center">
-              Recently Viewed
-            </h3>
-            
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-              {recentlyViewed.map((p) => {
-                const discount = p.originalPrice
-                  ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100)
-                  : 0;
+      {recentlyViewed.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="border-t border-[#F0EAE1] bg-[#FAF9F6] py-12 md:py-16"
+        >
+          <div className="max-w-[1440px] mx-auto px-4 md:px-10">
+            <div className="flex flex-col items-center mb-8 md:mb-10 text-center">
+              <span className="text-[10px] md:text-xs font-poppins tracking-[0.25em] text-[#C5A880] uppercase font-bold mb-1">
+                Your Browsing History
+              </span>
+              <h3 className="font-poppins text-xl md:text-2xl font-bold text-[#1C1B19] tracking-tight uppercase">
+                Recently Viewed
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
+              {recentlyViewed.map((p, index) => {
+                const isWishlisted = wishlist.includes(p.id);
                 return (
-                  <div
-                    key={p.id}
-                    onClick={() => {
-                      onSelectProduct(p);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
+                  <motion.div
+                    key={p.id || index}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{
+                      duration: 0.4,
+                      delay: index * 0.06,
+                      ease: "easeOut",
                     }}
-                    className="group relative flex flex-col bg-white border border-[#F0EAE1] hover:border-[#1C1B19] p-2 transition-all duration-300 cursor-pointer"
+                    className="w-full"
                   >
-                    <div className="relative aspect-[3/4] bg-[#FAF8F5] overflow-hidden mb-3">
-                      <img
-                        src={p.image}
-                        alt={p.name}
-                        className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-103"
-                        referrerPolicy="no-referrer"
-                      />
-                      {discount > 0 && (
-                        <span className="absolute top-2 left-2 bg-red-650 text-white text-[8px] font-poppins tracking-widest px-2 py-0.5 font-bold uppercase">
-                          {discount}% OFF
-                        </span>
-                      )}
-                    </div>
-                    
-                    <span className="text-[8px] font-poppins text-[#C5A880] tracking-wider uppercase mb-1">
-                      {p.category}
-                    </span>
-                    <h4 className="font-poppins text-xs md:text-sm text-[#1C1B19] font-bold line-clamp-1 group-hover:text-[#C5A880] transition-colors mb-1">
-                      {p.name}
-                    </h4>
-                    <span className="text-xs font-poppins font-bold text-[#1C1B19]">
-                      Rs. {p.price.toLocaleString()}
-                    </span>
-                  </div>
+                    <ProductCard
+                      product={p}
+                      isWishlisted={isWishlisted}
+                      selectedColor={p.colors?.[0]}
+                      onProductClick={(clickedProduct) => {
+                        handleNavigateProduct(clickedProduct);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      onAddToCart={onAddToCart}
+                      onBuyNow={onBuyNow}
+                      onToggleWishlist={onToggleWishlist}
+                    />
+                  </motion.div>
                 );
               })}
             </div>
           </div>
-        </div>
-      )} */}
+        </motion.div>
+      )}
       {/* SECTION 5: FAQs ACCORDIONS */}
       <div className="border-t border-[#F0EAE1] py-12 md:py-16 bg-[#FAF9F6]">
         <div className="max-w-[800px] mx-auto px-4">
