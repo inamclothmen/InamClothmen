@@ -7,8 +7,6 @@ import HomePage from "../../components/HomePage/HomePage";
 const ProductDetailPage = React.lazy(() => import("../../components/ProductDetailPage"));
 const ContactPage = React.lazy(() => import("../../components/ContactPage"));
 const Catalog = React.lazy(() => import("../../components/Catalog"));
-const AdminReviewsPage = React.lazy(() => import("../../components/Reviews/AdminReviewsPage"));
-const AdminLogin = React.lazy(() => import("../../components/Reviews/AdminLogin"));
 const LegalPage = React.lazy(() => import("../../components/Legal/LegalPage"));
 const CartPage = React.lazy(() => import("../../components/CartPage/CartPage"));
 
@@ -107,32 +105,6 @@ export default function MainContentRouter({
         >
           <React.Suspense fallback={<div className="min-h-screen bg-white"></div>}>
             <LegalPage policyType={selectedCategory} onSelectCategory={handleSelectCategory} />
-          </React.Suspense>
-          <Footer onSelectCategory={handleSelectCategory} />
-        </motion.div>
-      ) : selectedCategory === "admin" ? (
-        <motion.div
-          key="admin-login-page"
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -15 }}
-          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-        >
-          <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading Admin Login...</div>}>
-            <AdminLogin />
-          </React.Suspense>
-          <Footer onSelectCategory={handleSelectCategory} />
-        </motion.div>
-      ) : selectedCategory === "admin-reviews" ? (
-        <motion.div
-          key="admin-reviews-page"
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -15 }}
-          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-        >
-          <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading Dashboard...</div>}>
-            <AdminReviewsPage />
           </React.Suspense>
           <Footer onSelectCategory={handleSelectCategory} />
         </motion.div>

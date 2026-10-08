@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Banner Mapper Utility for Shopify Metaobjects
  * Metaobject Type: homepage_banner
  *
@@ -118,7 +118,14 @@ export const mapMetaobjectToBanner = (node) => {
 
   const fields = node.fields;
 
-  // 1. Extract Banner_Name
+  // Extract collection reference if present
+  const collectionField = fields.find((f) => {
+    const k = f?.key?.toLowerCase().replace(/[^a-z0-9]/g, "");
+    return k === "collection" || k === "addcollection" || k === "redirectcollection";
+  });
+  const collectionRef = collectionField?.reference;
+
+  // 1. Extract Banner_Name / Title
   const title =
     getMetafieldValue(
       fields,
@@ -127,15 +134,17 @@ export const mapMetaobjectToBanner = (node) => {
       "bannerName",
       "Banner Name",
       "title",
-      "name"
+      "name",
+      "display_name"
     ) ||
+    collectionRef?.title ||
     node.handle ||
     "Inam Cloth Men";
 
   const { main, sub } = parseTitleTypography(title);
 
-  // 2. Extract Banner_Url (Image source)
-  const image = getMetafieldValue(
+  // 2. Extract Banner Image (Direct Image URL or Collection Reference Image)
+  let image = getMetafieldValue(
     fields,
     "Banner_Url",
     "banner_url",
@@ -145,10 +154,17 @@ export const mapMetaobjectToBanner = (node) => {
     "bannerLink",
     "Banner Link",
     "image",
+    "banner_image",
+    "image_banner",
     "url"
   );
 
-  // Skip entries without valid banner URL
+  // If no direct image URL was provided, extract the image from the referenced collection!
+  if (!image && collectionRef?.image?.url) {
+    image = collectionRef.image.url;
+  }
+
+  // Skip entries without valid banner image URL
   if (!image || !isValidUrl(image)) {
     return null;
   }
@@ -160,13 +176,14 @@ export const mapMetaobjectToBanner = (node) => {
     "Order",
     "sort_order",
     "sortOrder",
-    "Sort Order"
+    "Sort Order",
+    "display_order"
   );
   const parsedOrder = parseInt(rawOrder, 10);
   const sortOrder = !isNaN(parsedOrder) ? parsedOrder : 999;
 
-  // 4. Extract Redirect_Collection (destination)
-  const rawRedirect = getMetafieldValue(
+  // 4. Extract Redirect URL (from explicit redirect field or referenced collection handle)
+  let rawRedirect = getMetafieldValue(
     fields,
     "Redirect_Collection",
     "redirect_collection",
@@ -176,13 +193,16 @@ export const mapMetaobjectToBanner = (node) => {
     "redirect",
     "banner_redirect_url",
     "redirect_url",
-    "redirectUrl",
-    "collection",
-    "collection_handle"
+    "redirectUrl"
   );
-  const redirectUrl = normalizeRedirectUrl(rawRedirect);
 
-  // 5. Extract Button name from Shopify field (Fallback: "EXPLORE COLLECTION")
+  if (!rawRedirect && collectionRef?.handle) {
+    rawRedirect = `/collection/${collectionRef.handle}`;
+  }
+
+  const redirectUrl = normalizeRedirectUrl(rawRedirect || "/");
+
+  // 5. Extract Button name from Shopify field (Fallback: "Explore <Title>")
   const rawButtonName = getMetafieldValue(
     fields,
     "Button name",
@@ -198,11 +218,11 @@ export const mapMetaobjectToBanner = (node) => {
   const cta =
     rawButtonName && typeof rawButtonName === "string" && rawButtonName.trim() !== ""
       ? rawButtonName.trim()
-      : "EXPLORE COLLECTION";
+      : `Explore ${title}`;
 
   return {
     id: node.id || node.handle || `banner-${Math.random()}`,
-    handle: node.handle || "",
+    handle: collectionRef?.handle || node.handle || "",
     title,
     main,
     sub,

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import ProductCard from "../Cards/ProductCard";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
+import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
+import { motion } from "motion/react";
 import { getCollectionByHandle } from "../../services/collections";
 
 export default function BestSellerSection({
@@ -9,98 +9,56 @@ export default function BestSellerSection({
   onAddToCart,
   onBuyNow,
   onToggleWishlist,
-  onProductClick
+  onProductClick,
+  onSelectCategory
 }) {
-  const [activeTab, setActiveTab] = useState("Unstitched");
-  const carouselRef = useRef(null);
-
-  // Reset scroll position on tab change
-  useEffect(() => {
-    if (carouselRef.current) {
-      carouselRef.current.scrollLeft = 0;
-    }
-  }, [activeTab]);
-
-  const [collectionsData, setCollectionsData] = useState({
-    unstitched: [],
-    stitched: [],
-    ihrams: []
-  });
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [colorOverrides, setColorOverrides] = useState({});
-
-  const TABS = ["Unstitched", "Stitched", "Ihrams"];
+  const carouselRef = useRef(null);
 
   useEffect(() => {
-    const fetchCollections = async () => {
+    let isMounted = true;
+    const fetchInstagramSellProducts = async () => {
       setLoading(true);
       try {
-        const stitchedHandles = ["stitched", "kurta-pajama", "kurta-shalwar", "waistcoat"];
-        const unstitchedHandles = [
-          "cotton-plain",
-          "cotton-embroidered",
-          "plain-boski",
-          "boski-embroidered",
-          "plain-wash-wear",
-          "embroidered-wash-wear"
-        ];
-
-        // Execute all collection queries in a single parallel batch
-        const [ihramsColl, stitchedResults, unstitchedResults] = await Promise.all([
-          getCollectionByHandle("ihrams"),
-          Promise.all(stitchedHandles.map(handle => getCollectionByHandle(handle, 10))),
-          Promise.all(unstitchedHandles.map(handle => getCollectionByHandle(handle, 1)))
-        ]);
-
-        const ihrams = ihramsColl?.products?.slice(0, 5) || [];
-
-        const rawStitched = [];
-        stitchedResults.forEach(coll => {
+        const coll = await getCollectionByHandle("instagram-sell", 50);
+        if (isMounted) {
           if (coll && coll.products && coll.products.length > 0) {
-            rawStitched.push(...coll.products);
+            setProducts(coll.products);
+          } else {
+            // Fallback to all products or cotton if collection is empty
+            const fallback = await getCollectionByHandle("cotton-plain", 20);
+            setProducts(fallback?.products || []);
           }
-        });
-
-        // Prevent duplicate products from appearing
-        const seenStitchedIds = new Set();
-        const stitched = rawStitched.filter(p => {
-          if (!p || !p.id || seenStitchedIds.has(p.id)) return false;
-          seenStitchedIds.add(p.id);
-          return true;
-        });
-
-        const unstitched = [];
-        unstitchedResults.forEach(coll => {
-          if (coll && coll.products && coll.products.length > 0) {
-            unstitched.push(coll.products[0]);
-          }
-        });
-
-        setCollectionsData({
-          unstitched,
-          stitched,
-          ihrams
-        });
-      } catch (err) {      } finally {
-        setLoading(false);
+        }
+      } catch (err) {
+        console.warn("[InstagramSell] Failed to load collection products:", err);
+      } finally {
+        if (isMounted) setLoading(false);
       }
     };
-    fetchCollections();
+
+    fetchInstagramSellProducts();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
-  // Filter products by category tab
-  const filteredProducts = activeTab === "Unstitched"
-    ? collectionsData.unstitched
-    : activeTab === "Stitched"
-    ? collectionsData.stitched
-    : activeTab === "Ihrams"
-    ? collectionsData.ihrams
-    : [];
+  const handleViewAll = () => {
+    if (onSelectCategory) {
+      onSelectCategory("instagramsell");
+    } else {
+      window.history.pushState(null, "", "/instagramsell");
+      window.dispatchEvent(new Event("popstate"));
+      window.scrollTo(0, 0);
+    }
+  };
 
   // Smooth scroll logic for the horizontal carousel
   const scroll = (direction) => {
     if (carouselRef.current) {
-      const cardWidth = 320; // estimate of a single card width + gap
+      const cardWidth = 300;
       const scrollAmount = direction === "left" ? -cardWidth * 2 : cardWidth * 2;
       carouselRef.current.scrollBy({
         left: scrollAmount,
@@ -110,22 +68,29 @@ export default function BestSellerSection({
   };
 
   return (
-    <section className="py-14 md:py-16 px-4 md:px-8 bg-[#FAF9F6]" id="homepage-bestsellers-area">
+    <section className="pt-3 md:pt-4 pb-10 md:pb-14 px-4 md:px-8 bg-[#FAF9F6] border-b border-stone-200" id="homepage-instagram-sell-area">
       <div className="max-w-7xl mx-auto">
         
-        {/* Section Heading Titles & Scroll buttons */}
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-8 pb-4 border-b border-stone-200">
-          <div>
-            <h2 className="font-poppins text-3xl md:text-4xl text-[#1C1B19] tracking-tight font-medium uppercase">
-              Best Sellers
+        {/* Section Heading & View All (Left) + Carousel Controls (Right) */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8 pb-4 border-b border-stone-200">
+          <div className="flex items-center gap-4 md:gap-6 flex-wrap">
+            <h2 className="font-poppins text-2xl md:text-3xl lg:text-4xl text-[#1C1B19] tracking-tight font-medium">
+              Instagram Sell
             </h2>
+            <button
+              onClick={handleViewAll}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-stone-300 hover:border-black bg-white hover:bg-[#1C1B19] text-[#1C1B19] hover:text-white transition-all duration-300 font-poppins text-xs font-medium tracking-wide cursor-pointer group shadow-xs hover:shadow-md"
+            >
+              <span>View All</span>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+            </button>
           </div>
 
-          {/* Slider Navigation Buttons (Top-Right) */}
-          <div className="flex items-center gap-3 mt-4 sm:mt-0 select-none">
+          {/* Slider Navigation Buttons (Top-Right, Hidden on Mobile) */}
+          <div className="hidden sm:flex items-center gap-2.5 select-none">
             <button
               onClick={() => scroll("left")}
-              className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-stone-200 hover:border-[#1C1B19] flex items-center justify-center text-stone-700 hover:text-[#1C1B19] bg-white shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-105 active:scale-95 cursor-pointer outline-none"
+              className="w-10 h-10 md:w-11 md:h-11 rounded-full border border-stone-200 hover:border-[#1C1B19] flex items-center justify-center text-stone-700 hover:text-[#1C1B19] bg-white shadow-xs hover:shadow-md transition-all duration-300 transform hover:scale-105 active:scale-95 cursor-pointer outline-none"
               title="Scroll left"
               id="slider-nav-left"
             >
@@ -133,7 +98,7 @@ export default function BestSellerSection({
             </button>
             <button
               onClick={() => scroll("right")}
-              className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-stone-200 hover:border-[#1C1B19] flex items-center justify-center text-stone-700 hover:text-[#1C1B19] bg-white shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-105 active:scale-95 cursor-pointer outline-none"
+              className="w-10 h-10 md:w-11 md:h-11 rounded-full border border-stone-200 hover:border-[#1C1B19] flex items-center justify-center text-stone-700 hover:text-[#1C1B19] bg-white shadow-xs hover:shadow-md transition-all duration-300 transform hover:scale-105 active:scale-95 cursor-pointer outline-none"
               title="Scroll right"
               id="slider-nav-right"
             >
@@ -142,79 +107,52 @@ export default function BestSellerSection({
           </div>
         </div>
 
-        {/* Category Tabs */}
-        <div className="flex items-center gap-2 md:gap-3 mb-10 overflow-x-auto no-scrollbar py-1" id="bestseller-category-tabs">
-          {TABS.map((tab) => {
-            const isActive = activeTab === tab;
-            return (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`px-5 py-2.5 rounded-full text-xs font-poppins font-bold tracking-[0.2em] uppercase transition-all duration-300 cursor-pointer outline-none select-none border ${
-                  isActive
-                    ? "bg-[#1C1B19] text-white border-transparent shadow-md"
-                    : "bg-transparent text-stone-600 hover:text-black border-stone-200 hover:border-black"
-                }`}
-              >
-                {tab}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Product Container */}
+        {/* Product Carousel Container */}
         <div className="relative w-full overflow-hidden" id="horizontal-carousel-wrapper">
           <div
             ref={carouselRef}
-            className="md:flex md:gap-6 md:overflow-x-auto md:scroll-smooth md:no-scrollbar md:select-none py-4 px-1"
+            className="flex gap-4 md:gap-6 overflow-x-auto scroll-smooth no-scrollbar py-2 px-1 select-none"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeTab}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.3 }}
-                className="grid grid-cols-2 gap-3 md:flex md:gap-6 w-full"
-              >
-                {filteredProducts.map((product, idx) => {
-                  const isWishlisted = wishlist.includes(product.id);
-                  const activeColor = colorOverrides[product.id] || product.colors?.[0];
-
-                  return (
-                    <motion.div
-                      key={product.id}
-                      initial={{ opacity: 0, y: 15 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.4, delay: idx * 0.05 }}
-                      className="w-full md:flex-shrink-0 md:w-[230px] lg:w-[260px]"
-                    >
-                      <ProductCard
-                        product={product}
-                        isWishlisted={isWishlisted}
-                        selectedColor={activeColor}
-                        onColorPick={(prodId, color) => {
-                          setColorOverrides((prev) => ({
-                            ...prev,
-                            [prodId]: color
-                          }));
-                        }}
-                        onProductClick={onProductClick}
-                        onAddToCart={onAddToCart}
-                        onBuyNow={onBuyNow}
-                        onToggleWishlist={onToggleWishlist}
-                      />
-                    </motion.div>
-                  );
-                })}
-              </motion.div>
-            </AnimatePresence>
-            
-            {filteredProducts.length === 0 && (
+            {loading ? (
+              [1, 2, 3, 4].map((n) => (
+                <div
+                  key={n}
+                  className="w-[240px] sm:w-[260px] md:w-[280px] h-[380px] md:h-[420px] rounded-2xl bg-stone-200/70 animate-pulse shrink-0"
+                />
+              ))
+            ) : products.length === 0 ? (
               <div className="w-full text-center py-12 text-stone-500 font-sans">
-                No items are available in this collection at the moment.
+                No items available in Instagram Sell at the moment.
               </div>
+            ) : (
+              products.map((product, idx) => {
+                const isWishlisted = wishlist.includes(product.id);
+                const activeColor = colorOverrides[product.id] || product.colors?.[0];
+
+                return (
+                  <div
+                    key={product.id || idx}
+                    className="w-[240px] sm:w-[260px] md:w-[280px] shrink-0"
+                  >
+                    <ProductCard
+                      product={product}
+                      isWishlisted={isWishlisted}
+                      selectedColor={activeColor}
+                      onColorPick={(prodId, color) => {
+                        setColorOverrides((prev) => ({
+                          ...prev,
+                          [prodId]: color
+                        }));
+                      }}
+                      onProductClick={onProductClick}
+                      onAddToCart={onAddToCart}
+                      onBuyNow={onBuyNow}
+                      onToggleWishlist={onToggleWishlist}
+                    />
+                  </div>
+                );
+              })
             )}
           </div>
         </div>

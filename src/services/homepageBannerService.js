@@ -8,16 +8,28 @@ import { mapShopifyBanners } from "../utils/bannerMapper.js";
  */
 export const DEFAULT_HOMEPAGE_BANNERS = [
   {
-    id: "col_white",
-    handle: "white-collection",
-    title: "White Collection",
-    main: "White",
-    sub: "Collection",
+    id: "col_armani",
+    handle: "armani-embroidery",
+    title: "Armani Embroidery",
+    main: "Armani",
+    sub: "Embroidery",
     image:
-      "https://cdn.shopify.com/s/files/1/0982/9436/6578/collections/White_Collection_Home_result.webp?v=1784108233&width=800&format=webp",
+      "https://cdn.shopify.com/s/files/1/0982/9436/6578/collections/ChatGPT_Image_Sep_30_2026_09_07_32_PM.png?v=1791288095",
     sortOrder: 1,
-    redirectUrl: "/collection/white-collection",
-    cta: "Explore White Collection",
+    redirectUrl: "/collection/armani-embroidery",
+    cta: "Explore Armani Embroidery",
+  },
+  {
+    id: "col_mtj",
+    handle: "mtj-premium-wash-wear-fabric",
+    title: "MTJ",
+    main: "MTJ",
+    sub: "",
+    image:
+      "https://cdn.shopify.com/s/files/1/0982/9436/6578/collections/ChatGPT_Image_Sep_1_2026_07_47_24_PM.png?v=1791286916",
+    sortOrder: 3,
+    redirectUrl: "/collection/mtj-premium-wash-wear-fabric",
+    cta: "Explore MTJ",
   },
   {
     id: "col_jj_caps",
@@ -27,35 +39,43 @@ export const DEFAULT_HOMEPAGE_BANNERS = [
     sub: "Caps",
     image:
       "https://cdn.shopify.com/s/files/1/0982/9436/6578/collections/ChatGPT_Image_Aug_19_2026_02_56_48_PM.png?v=1787131764",
-    sortOrder: 2,
+    sortOrder: 4,
     redirectUrl: "/collection/koofi-caps",
-    cta: "Shop JJ Caps",
+    cta: "Explore JJ Caps",
   },
   {
     id: "col_riwaz",
     handle: "riwaz-embroidery",
-    title: "Riwaz Embroidery",
-    main: "Riwaz",
-    sub: "Embroidery",
+    title: "Riwaj",
+    main: "Riwaj",
+    sub: "",
     image:
       "https://cdn.shopify.com/s/files/1/0982/9436/6578/collections/Riwaj_Mizaaj_Catalogue.pdf.png?v=1784808711",
-    sortOrder: 3,
+    sortOrder: 5,
     redirectUrl: "/collection/riwaz-embroidery",
-    cta: "Explore Riwaz Embroidery",
-  },
-  {
-    id: "col_ihrams",
-    handle: "ihrams",
-    title: "Ihrams",
-    main: "Ihrams",
-    sub: "Sacred Suiting",
-    image:
-      "https://cdn.shopify.com/s/files/1/0982/9436/6578/collections/Ihrams_Banner_result.webp?v=1784110963",
-    sortOrder: 4,
-    redirectUrl: "/collection/ihrams",
-    cta: "Explore Ihrams",
+    cta: "Explore Riwaj",
   },
 ];
+
+/**
+ * Returns currently cached banners synchronously from memory or sessionStorage
+ */
+export function getCachedBanners() {
+  if (cachedBanners && cachedBanners.length > 0) return cachedBanners;
+  try {
+    if (typeof window !== "undefined" && window.sessionStorage) {
+      const stored = window.sessionStorage.getItem("inam_cached_banners");
+      if (stored && stored !== "undefined" && stored !== "null") {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          cachedBanners = parsed;
+          return parsed;
+        }
+      }
+    }
+  } catch (e) {}
+  return DEFAULT_HOMEPAGE_BANNERS;
+}
 
 /**
  * GraphQL Query for Shopify Metaobjects of type "homepage_banner"
@@ -79,6 +99,18 @@ export const GET_HOMEPAGE_BANNERS_QUERY = `
             value
             type
             reference {
+              ... on Collection {
+                id
+                title
+                handle
+                description
+                image {
+                  url
+                  altText
+                  width
+                  height
+                }
+              }
               ... on MediaImage {
                 image {
                   url
@@ -106,9 +138,7 @@ let inFlightPromise = null;
 
 /**
  * Merges live Shopify metaobject banners with baseline default banners.
- * If a banner is defined in Shopify Metaobjects, Shopify's version is used.
- * If any of the 4 requested banners are not yet active in Shopify,
- * their defaults are preserved so all 4 always appear.
+ * If live banners are returned from Shopify Metaobjects, they are sorted and used.
  */
 export const mergeBanners = (liveBanners, defaultBanners = DEFAULT_HOMEPAGE_BANNERS) => {
   if (!Array.isArray(liveBanners) || liveBanners.length === 0) {
@@ -116,28 +146,7 @@ export const mergeBanners = (liveBanners, defaultBanners = DEFAULT_HOMEPAGE_BANN
   }
 
   const result = [...liveBanners];
-
-  const getNormId = (b) => {
-    const raw = `${b.handle || ""} ${b.title || ""}`.toLowerCase().replace(/[^a-z0-9]/g, "");
-    return raw;
-  };
-
-  const liveNormIds = liveBanners.map(getNormId);
-
-  // If any default banner is not matched in liveBanners, keep it as fallback
-  for (const def of defaultBanners) {
-    const defNorm = getNormId(def);
-    const alreadyPresent = liveNormIds.some(
-      (liveId) => liveId.includes(defNorm) || defNorm.includes(liveId)
-    );
-    if (!alreadyPresent) {
-      result.push(def);
-    }
-  }
-
-  // Sort ASC by sortOrder (1, 2, 3, 4...)
   result.sort((a, b) => (a.sortOrder || 999) - (b.sortOrder || 999));
-
   return result;
 };
 
@@ -199,6 +208,11 @@ export async function fetchHomepageBanners(forceRefresh = false) {
       if (merged && merged.length > 0) {
         cachedBanners = merged;
         lastFetchTime = Date.now();
+        try {
+          if (typeof window !== "undefined" && window.sessionStorage) {
+            window.sessionStorage.setItem("inam_cached_banners", JSON.stringify(merged));
+          }
+        } catch (e) {}
         return merged;
       }
 

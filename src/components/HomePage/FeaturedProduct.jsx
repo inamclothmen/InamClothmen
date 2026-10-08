@@ -112,10 +112,10 @@ export default function FeaturedProduct({ onAddToCart, onToggleWishlist, wishlis
         
         {/* Section Title Heading */}
         <div className="flex flex-col items-center text-center mb-12">
-          <span className="text-[10px] font-poppins tracking-[0.35em] text-[#C5A880] uppercase font-bold mb-2 block">
-            FEATURED SPECIMEN
+          <span className="text-xs font-poppins tracking-[0.2em] text-[#C5A880] font-medium mb-2 block">
+            Featured Specimen
           </span>
-          <h2 className="font-poppins text-3xl sm:text-4xl md:text-[2.5rem] text-[#1C1B19] tracking-tight font-medium uppercase leading-tight">
+          <h2 className="font-poppins text-3xl sm:text-4xl md:text-[2.5rem] text-[#1C1B19] tracking-tight font-medium leading-tight">
             Signature Artifact of the Season
           </h2>
           <div className="w-16 h-[2px] bg-[#C5A880] mt-3.5"></div>
@@ -180,8 +180,8 @@ export default function FeaturedProduct({ onAddToCart, onToggleWishlist, wishlis
                   </AnimatePresence>
 
                   {/* Prestige badge tag */}
-                  <div className="absolute top-3.5 left-3.5 bg-[#1C1B19] text-white text-[8.5px] font-poppins tracking-[0.25em] px-3.5 py-1.5 uppercase font-semibold shadow-md rounded-sm border-l-2 border-[#C5A880]">
-                    100% SUPREME GIZA
+                  <div className="absolute top-3.5 left-3.5 bg-[#1C1B19] text-white text-[9px] font-poppins tracking-wider px-3.5 py-1.5 font-medium shadow-md rounded-sm border-l-2 border-[#C5A880]">
+                    100% Supreme Giza
                   </div>
                 </div>
               </div>
@@ -193,7 +193,7 @@ export default function FeaturedProduct({ onAddToCart, onToggleWishlist, wishlis
           <div className="lg:col-span-6 flex flex-col justify-start h-full text-left">
             <div>
               {/* Collection breadcrumb */}
-              <span className="text-[10px] font-poppins text-[#C5A880] tracking-[0.3em] font-semibold uppercase block mb-3">
+              <span className="text-xs font-poppins text-[#C5A880] tracking-wide font-medium block mb-3">
                 Unstitched Egyptian Heritage
               </span>
 
@@ -235,8 +235,8 @@ export default function FeaturedProduct({ onAddToCart, onToggleWishlist, wishlis
               {/* Swatch color selection */}
               {product.colors && product.colors.length > 0 && (
                 <div className="mb-6">
-                  <span className="text-[10px] font-poppins text-[#C5A880] tracking-[0.2em] font-semibold uppercase block mb-3">
-                    SELECT FABRIC TINT: <span className="text-stone-900 font-bold">{activeColor?.name}</span>
+                  <span className="text-xs font-poppins text-[#C5A880] tracking-wide font-medium block mb-3">
+                    Select Fabric Tint: <span className="text-stone-900 font-semibold">{activeColor?.name}</span>
                   </span>
                   <div className="flex items-center gap-3">
                     {product.colors.map((color) => {
@@ -303,10 +303,10 @@ export default function FeaturedProduct({ onAddToCart, onToggleWishlist, wishlis
               {/* Master Add-To-Cart Button with Premium Liquid Fill Animation */}
               <button
                 onClick={handleAddToCart}
-                className="group/btn btn-liquid btn-liquid-white flex-1 py-4 bg-[#1C1B19] text-white rounded-full font-poppins text-xs font-bold tracking-[0.25em] flex items-center justify-center gap-2 cursor-pointer shadow-xl outline-none"
+                className="group/btn btn-liquid btn-liquid-white flex-1 py-4 bg-[#1C1B19] text-white rounded-full font-poppins text-xs font-medium tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-xl outline-none"
               >
                 <ShoppingCart className="w-4 h-4 relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]" />
-                <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]">ADD TO CART</span>
+                <span className="relative z-10 transition-colors duration-500 group-hover/btn:text-[#1C1B19]">Add To Cart</span>
               </button>
 
               {/* Wishlist Button */}
@@ -326,14 +326,14 @@ export default function FeaturedProduct({ onAddToCart, onToggleWishlist, wishlis
             {/* Mobile-only secondary floating actions layout compatibility */}
             <button
               onClick={handleToggleWishlist}
-              className={`w-full py-3 mt-3.5 border rounded-full font-poppins text-[9px] font-bold tracking-[0.2em] sm:hidden flex items-center justify-center gap-2 outline-none transition-all duration-300 ${
+              className={`w-full py-3 mt-3.5 border rounded-full font-poppins text-xs font-medium tracking-wide sm:hidden flex items-center justify-center gap-2 outline-none transition-all duration-300 ${
                 isWishlisted
                   ? "bg-stone-100 border-transparent text-[#1C1B19]"
                   : "border-stone-200 text-stone-700 hover:border-black"
               }`}
             >
               <Heart className={`w-3.5 h-3.5 ${isWishlisted ? "fill-red-500 text-red-500" : ""}`} />
-              <span>{isWishlisted ? "WISHED IN COLLECTION" : "ADD TO WISHLIST"}</span>
+              <span>{isWishlisted ? "Wished In Collection" : "Add To Wishlist"}</span>
             </button>
 
           </div>

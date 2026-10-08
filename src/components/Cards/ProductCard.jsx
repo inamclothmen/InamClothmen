@@ -174,16 +174,9 @@ const ProductCard = memo(({
   }, [handleTouchMove]);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-8% 0px" }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      whileHover={{
-        y: -4,
-      }}
+    <div
       onClick={() => onProductClick(product)}
-      className="group relative flex flex-col bg-transparent transition-all duration-300 ease-out cursor-pointer text-left font-poppins w-full mx-auto md:max-w-[270px]"
+      className="group relative flex flex-col bg-transparent cursor-pointer text-left font-poppins w-full mx-auto md:max-w-[270px]"
       title={`View details of ${product.name}`}
     >
       {/* ── IMAGE ZONE (Side-by-side contiguous sliding strip) ─────────────── */}
@@ -413,7 +406,7 @@ const ProductCard = memo(({
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 });
 

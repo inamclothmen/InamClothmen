@@ -14,7 +14,7 @@ export function WishlistProvider({ children }) {
       const currentKey = getWishlistKey(activeCustomerId);
       let customerItems = [];
       const cachedCustomer = localStorage.getItem(currentKey);
-      if (cachedCustomer) {
+      if (cachedCustomer && cachedCustomer !== "undefined" && cachedCustomer !== "null") {
         customerItems = JSON.parse(cachedCustomer);
       }
 
@@ -22,7 +22,7 @@ export function WishlistProvider({ children }) {
       if (activeCustomerId !== "guest") {
         const guestKey = getWishlistKey("guest");
         const cachedGuest = localStorage.getItem(guestKey);
-        if (cachedGuest) {
+        if (cachedGuest && cachedGuest !== "undefined" && cachedGuest !== "null") {
           const guestItems = JSON.parse(cachedGuest);
           if (Array.isArray(guestItems) && guestItems.length > 0) {
             // Merge unique items

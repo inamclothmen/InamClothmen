@@ -726,3 +726,79 @@ export const GET_ALL_COLLECTIONS_NAVIGATION = `
     }
   }
 `;
+
+export const GET_SHOP_BY_COLLECTION_METAOBJECTS = `
+  query getShopByCollectionMetaobjects($type: String = "shop_by_collection", $first: Int = 50) {
+    metaobjects(type: $type, first: $first) {
+      edges {
+        node {
+          id
+          handle
+          type
+          fields {
+            key
+            value
+            type
+            reference {
+              ... on Collection {
+                id
+                title
+                handle
+                description
+                image {
+                  url
+                  altText
+                }
+              }
+              ... on MediaImage {
+                image {
+                  url
+                  altText
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+export const GET_BEST_COLLECTION_METAOBJECTS = `
+  query getBestCollectionMetaobjects($type: String = "best_collection", $first: Int = 50) {
+    metaobjects(type: $type, first: $first) {
+      edges {
+        node {
+          id
+          handle
+          type
+          fields {
+            key
+            value
+            type
+            reference {
+              ... on Collection {
+                id
+                title
+                handle
+                description
+                image {
+                  url
+                  altText
+                }
+              }
+              ... on MediaImage {
+                image {
+                  url
+                  altText
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+

@@ -1,11 +1,12 @@
 import { shopifyFetch } from "../lib/shopifyClient";
-import { GET_COLLECTION_BY_HANDLE, GET_COLLECTION_IMAGES } from "../lib/graphql";
+import { GET_COLLECTION_BY_HANDLE, GET_COLLECTION_IMAGES, GET_SHOP_BY_COLLECTION_METAOBJECTS, GET_BEST_COLLECTION_METAOBJECTS } from "../lib/graphql";
 import { transformShopifyProduct } from "./products";
 
 const collectionCache = new Map();
 
 export const getCollectionByHandle = async (handle, first = 250) => {
-  const lookupHandle = handle === "all-season-fabric" ? "all-season-fabrics" : handle;
+  let lookupHandle = handle === "all-season-fabric" ? "all-season-fabrics" : handle;
+  if (lookupHandle === "instagramsell") lookupHandle = "instagram-sell";
   const cacheKey = `${lookupHandle}_${first}`;
   if (collectionCache.has(cacheKey)) {
     return collectionCache.get(cacheKey);
@@ -15,6 +16,13 @@ export const getCollectionByHandle = async (handle, first = 250) => {
     query: GET_COLLECTION_BY_HANDLE,
     variables: { handle: lookupHandle, first }
   });
+
+  if (!data?.collection && lookupHandle === "instagram-sell") {
+    data = await shopifyFetch({
+      query: GET_COLLECTION_BY_HANDLE,
+      variables: { handle: "instagramsell", first }
+    });
+  }
 
   if (!data?.collection && lookupHandle === "all-season-fabrics") {
     data = await shopifyFetch({
@@ -45,6 +53,7 @@ export const getCollectionByHandle = async (handle, first = 250) => {
   let standardizedHandle = collection.handle;
   if (lookupHandle === "all-season-fabrics" || collection.handle === "all-season-fabric") standardizedHandle = "all-season-fabrics";
   if (lookupHandle === "sale-discount" || collection.handle === "sale") standardizedHandle = "sale-discount";
+  if (lookupHandle === "instagram-sell" || lookupHandle === "instagramsell" || collection.handle === "instagram-sell" || collection.handle === "instagramsell") standardizedHandle = "instagram-sell";
   if (lookupHandle === "jj-caps" || collection.handle === "koofi-caps" || collection.handle === "jj-caps") standardizedHandle = lookupHandle === "jj-caps" ? "jj-caps" : collection.handle;
 
   const collIsMeterSelling = collection.metafield_meter_wise?.value === "true" || collection.metafield_meter_wise?.value === true;
@@ -106,3 +115,128 @@ export const getCollectionImages = async (first = 10) => {
   collectionCache.set(cacheKey, mappedCollections);
   return mappedCollections;
 };
+
+export const fetchShopByCollectionMetaobjects = async () => {
+  const cacheKey = "shop_by_collection_metaobjects";
+  if (collectionCache.has(cacheKey)) {
+    return collectionCache.get(cacheKey);
+  }
+
+  // Check sessionStorage for instant first render
+  if (typeof window !== "undefined") {
+    try {
+      const cached = sessionStorage.getItem("cached_shop_by_collection");
+      if (cached && cached !== "undefined" && cached !== "null") {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          collectionCache.set(cacheKey, parsed);
+        }
+      }
+    } catch (_) {}
+  }
+
+  try {
+    const data = await shopifyFetch({
+      query: GET_SHOP_BY_COLLECTION_METAOBJECTS,
+      variables: { type: "shop_by_collection", first: 50 }
+    });
+
+    const edges = data?.metaobjects?.edges || [];
+    const items = [];
+
+    for (const { node } of edges) {
+      const collField = node.fields?.find(f => f.key === "collection");
+      const imgField = node.fields?.find(f => f.key === "image" || f.key === "collection_image" || f.key === "banner");
+      const orderField = node.fields?.find(f => f.key === "order" || f.key === "display_order");
+      const titleField = node.fields?.find(f => f.key === "heading" || f.key === "title" || f.key === "name");
+      const subHeadingField = node.fields?.find(f => f.key === "sub_heading" || f.key === "subheading" || f.key === "subtitle" || f.key === "sub_title");
+
+      const collRef = collField?.reference;
+      const mediaImgRef = imgField?.reference?.image?.url;
+      const directImg = imgField?.value?.startsWith("http") ? imgField.value : null;
+
+      const title = titleField?.value || collRef?.title || node.handle || "Collection";
+      const subHeading = subHeadingField?.value || collRef?.description || "";
+      const handle = collRef?.handle || node.handle || "all";
+      const image = mediaImgRef || directImg || collRef?.image?.url || "";
+      const order = orderField?.value ? parseInt(orderField.value, 10) : 999;
+      const description = collRef?.description || "";
+
+      items.push({
+        id: node.id,
+        handle,
+        title: title.trim(),
+        subHeading: subHeading.trim(),
+        image,
+        order,
+        description
+      });
+    }
+
+    items.sort((a, b) => a.order - b.order);
+    collectionCache.set(cacheKey, items);
+
+    if (typeof window !== "undefined" && items.length > 0) {
+      try {
+        sessionStorage.setItem("cached_shop_by_collection", JSON.stringify(items));
+      } catch (_) {}
+    }
+
+    return items;
+  } catch (err) {
+    console.warn("[ShopByCollection] Metaobject query failed:", err);
+    return collectionCache.get(cacheKey) || [];
+  }
+};
+
+export const fetchBestCollectionMetaobjects = async () => {
+  const cacheKey = "best_collection_metaobjects";
+  if (collectionCache.has(cacheKey)) {
+    return collectionCache.get(cacheKey);
+  }
+
+  try {
+    const data = await shopifyFetch({
+      query: GET_BEST_COLLECTION_METAOBJECTS,
+      variables: { type: "best_collection", first: 50 }
+    });
+
+    const edges = data?.metaobjects?.edges || [];
+    const items = [];
+
+    for (const { node } of edges) {
+      const collField = node.fields?.find(f => f.key === "add_collection" || f.key === "collection");
+      const imgField = node.fields?.find(f => f.key === "image_banner" || f.key === "image" || f.key === "banner");
+      const orderField = node.fields?.find(f => f.key === "order" || f.key === "display_order");
+      const titleField = node.fields?.find(f => f.key === "name" || f.key === "display_name" || f.key === "title" || f.key === "heading");
+
+      const collRef = collField?.reference;
+      const mediaImgRef = imgField?.reference?.image?.url;
+      const directImg = imgField?.value?.startsWith("http") ? imgField.value : null;
+
+      const title = titleField?.value || collRef?.title || node.handle || "Collection";
+      const handle = collRef?.handle || node.handle || "all";
+      const image = mediaImgRef || directImg || collRef?.image?.url || "";
+      const order = orderField?.value ? parseInt(orderField.value, 10) : 999;
+      const description = collRef?.description || "";
+
+      items.push({
+        id: node.id,
+        handle,
+        title,
+        image,
+        order,
+        description
+      });
+    }
+
+    items.sort((a, b) => a.order - b.order);
+    collectionCache.set(cacheKey, items);
+    return items;
+  } catch (err) {
+    console.warn("[BestCollection] Metaobject query failed:", err);
+    return [];
+  }
+};
+
+

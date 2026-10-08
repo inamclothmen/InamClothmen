@@ -27,6 +27,12 @@ export const useAppHandlers = ({
       }
     }
     cat = cat === "all-season-fabric" ? "all-season-fabrics" : cat;
+    if (cat === "shop_by_collection" || cat === "shop-by-collection") {
+      cat = "shopbycollection";
+    }
+    if (cat === "instagramsell") {
+      cat = "instagram-sell";
+    }
     if (cat === "wishlist") {
       setIsWishlistModalOpen(true);
       return;
@@ -47,10 +53,16 @@ export const useAppHandlers = ({
     setActiveProductHandle(null);
     setSelectedCategory(cat);
     const exactRoutes = [
-      "contact", "cart",
+      "contact", "cart", "shopbycollection", "instagramsell",
       "privacy-policy", "terms-and-conditions", "shipping-policy", "return-refund-policy", "cancellation-policy"
     ];
-    const targetPath = cat === "all" ? "/" : exactRoutes.includes(cat) ? `/${cat}` : `/collection/${cat}`;
+    const targetPath = cat === "all"
+      ? "/"
+      : cat === "instagram-sell" || cat === "instagramsell"
+      ? "/instagramsell"
+      : exactRoutes.includes(cat)
+      ? `/${cat}`
+      : `/collection/${cat}`;
     window.history.pushState(null, "", targetPath);
     window.dispatchEvent(new Event("popstate"));
     window.scrollTo(0, 0);

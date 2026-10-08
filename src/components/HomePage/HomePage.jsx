@@ -1,10 +1,9 @@
 import React, { useEffect } from "react";
 import SEO from "../SEO";
 import HomeHeroSection from "./HomeHeroSection";
-import CategoryShowcaseGrid from "./CategoryShowcaseGrid";
+import BestCollectionBanners from "./BestCollectionBanners";
 import BestSellerSection from "./BestSellerSection";
-const FeaturedProduct = React.lazy(() => import("./FeaturedProduct"));
-const StyleInMotionSection = React.lazy(() => import("./StyleInMotionSection"));
+import ShopByCollectionSection from "./ShopByCollectionSection";
 const TrustedBrandsSection = React.lazy(() => import("./TrustedBrandsSection"));
 
 export default function HomePage({
@@ -38,29 +37,21 @@ export default function HomePage({
         {/* Section 1: Hero Campaign Banners Board */}
         <HomeHeroSection onSelectCategory={onSelectCategory} />
 
-        {/* Section 2: Category Showcase Grid */}
-        <CategoryShowcaseGrid onSelectCategory={onSelectCategory} />
+        {/* Section 2: Best Collection Banners (Shopify Metaobjects) */}
+        <BestCollectionBanners onSelectCategory={onSelectCategory} />
 
+        {/* Section 3: Instagram Sell (formerly Best Sellers) */}
         <BestSellerSection
           wishlist={wishlist}
           onAddToCart={onAddToCart}
           onBuyNow={onBuyNow}
           onToggleWishlist={onToggleWishlist}
           onProductClick={onProductClick}
+          onSelectCategory={onSelectCategory}
         />
 
-        <React.Suspense fallback={<div className="h-40"></div>}>
-          <FeaturedProduct
-            onAddToCart={onAddToCart}
-            onToggleWishlist={onToggleWishlist}
-            wishlist={wishlist}
-          />
-        </React.Suspense>
-
-        {/* Style In Motion Video Showcase Section */}
-        <React.Suspense fallback={<div className="h-40"></div>}>
-          <StyleInMotionSection />
-        </React.Suspense>
+        {/* Section 4: Shop By Collection (Metaobjects Powered) */}
+        <ShopByCollectionSection onSelectCategory={onSelectCategory} />
 
         {/* Trusted Fabric Partners Section (Directly Above Footer) */}
         <React.Suspense fallback={<div className="h-40"></div>}>

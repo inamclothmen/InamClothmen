@@ -515,34 +515,7 @@ const Navbar = React.memo(function Navbar({
   onOpenLogin,
 }) {
   const isUserLoggedIn = !!customer;
-  const { products } = useProducts();
-  const [isAdmin, setIsAdmin] = React.useState(false);
-  const isAdminRoute = selectedCategory === "admin" || selectedCategory === "admin-reviews";
-
-  React.useEffect(() => {
-    if (!isAdminRoute) return;
-    let isMounted = true;
-    import("../../lib/supabaseClient").then(({ supabase }) => {
-      if (!supabase || !isMounted) return;
-      supabase.auth.getSession().then(async ({ data }) => {
-        const session = data?.session;
-        if (session?.user && isMounted) {
-          const { data: roleData } = await supabase
-            .from("user_roles")
-            .select("role")
-            .eq("user_id", session.user.id)
-            .single();
-          if (roleData?.role === "admin" && isMounted) {
-            setIsAdmin(true);
-          }
-        }
-      });
-    });
-    return () => {
-      isMounted = false;
-    };
-  }, [isAdminRoute]);
-
+  const { products = [] } = useProducts();
   const { navItems, fetchNavigation, hasFetched } = useNavigationStore();
 
   useEffect(() => {
@@ -579,29 +552,8 @@ const Navbar = React.memo(function Navbar({
         uniqueNav.push(item);
       }
     }
-    let finalNav = uniqueNav;
-
-    // 2. Apply Admin logic if applicable
-    const isAdminRoute = selectedCategory === "admin" || selectedCategory === "admin-reviews";
-    if (isAdmin && isAdminRoute) {
-      const contactIndex = finalNav.findIndex((item) => item.id === "contact");
-      if (contactIndex !== -1) {
-        const updatedNav = [...finalNav];
-        updatedNav.splice(contactIndex + 1, 0, {
-          label: "Reviews",
-          id: "admin-reviews",
-          hasChildren: false,
-        });
-        return updatedNav;
-      }
-      return [
-        ...finalNav,
-        { label: "Reviews", id: "admin-reviews", hasChildren: false },
-      ];
-    }
-    
-    return finalNav;
-  }, [isAdmin, selectedCategory, navItems]);
+    return uniqueNav;
+  }, [navItems]);
 
   // Compute the single active nav item id to prevent duplicate active state / white-text clashes
   const activeNavId = React.useMemo(() => {
@@ -1153,11 +1105,6 @@ const Navbar = React.memo(function Navbar({
                   )}
                   <button
                     onClick={() => {
-                      if (item.id === "admin-reviews") {
-                        window.history.pushState({}, "", "/admin/reviews");
-                        window.dispatchEvent(new PopStateEvent("popstate"));
-                        return;
-                      }
                       if (item.id === "contact") {
                         handleCategoryNav("contact");
                       } else if (!hasChildren) {
@@ -1411,10 +1358,6 @@ const Navbar = React.memo(function Navbar({
                             setActiveMobileSubMenu(
                               activeMobileSubMenu === item.id ? null : item.id
                             );
-                          } else if (item.id === "admin-reviews") {
-                            setIsSideDrawerOpen(false);
-                            window.history.pushState({}, "", "/admin/reviews");
-                            window.dispatchEvent(new PopStateEvent("popstate"));
                           } else {
                             handleCategoryNav(item.id);
                           }
@@ -1578,10 +1521,6 @@ const Navbar = React.memo(function Navbar({
                               setActiveMobileSubMenu(
                                 activeMobileSubMenu === item.id ? null : item.id
                               );
-                            } else if (item.id === "admin-reviews") {
-                              setIsBottomSheetOpen(false);
-                              window.history.pushState({}, "", "/admin/reviews");
-                              window.dispatchEvent(new PopStateEvent("popstate"));
                             } else {
                               handleCategoryNav(item.id);
                             }

@@ -25,6 +25,16 @@ export const useCollections = (categoryKey) => {
             title: "All Products",
             products: allProds
           };
+        } else if (categoryKey === "shopbycollection" || categoryKey === "shop_by_collection") {
+          data = await getCollectionByHandle("shopbycollection");
+          if (!data || !data.products || data.products.length === 0) {
+            const allProds = await getAllProducts();
+            data = {
+              title: "Shop By Collection",
+              description: "Explore all premier collections and luxury fabrics.",
+              products: allProds
+            };
+          }
         } else {
           data = await getCollectionByHandle(categoryKey);
         }

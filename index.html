@@ -36,15 +36,22 @@
   <!-- Microsoft Clarity Analytics -->
   <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
+        if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") return;
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
         t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        t.onerror=function(){};
+        y=l.getElementsByTagName(r)[0];if(y&&y.parentNode){y.parentNode.insertBefore(t,y);}
     })(window, document, "clarity", "script", "yhopzjgf2z");
   </script>
 
   <!-- Shopify Wappalyzer & SDK Integration -->
   <meta name="platform" content="Shopify" />
   <script>
+    // Polyfill / stub window.snowplow to prevent errors if snowplow is blocked by AdBlocker
+    window.snowplow = window.snowplow || function() {
+      (window.snowplow.q = window.snowplow.q || []).push(arguments);
+    };
+
     // Global postMessage origin wrapper: Sanitizes "https://pdp.gokwik.co/kwikpass" and cross-origin targetOrigins to "*"
     // so the browser never blocks iframe initialization payloads
     (function() {
@@ -156,7 +163,7 @@
     }
     window.openIframe = openIframe;
 
-    // Headless Cart Mock & Polyfill: Prevents 405 / 404 errors when kp-merchant calls /cart endpoints or telemetry
+    // Headless Cart Mock & Polyfill: Prevents 405 / 404 / 403 errors when kp-merchant calls /cart endpoints, fp controls or telemetry
     (function() {
       var cartToken = (function() {
         try {
@@ -217,7 +224,6 @@
       try {
         localStorage.setItem("KP_MERCHANT_CONFIG", initialConfigStr);
         localStorage.setItem("KP_API_KEY", "1983dibvcu8t");
-        // da() in kp-merchant reads from document.cookie, so write cookie immediately
         document.cookie = "KP_MERCHANT_CONFIG=" + initialConfigStr + "; path=/;";
         document.cookie = "KP_API_KEY=1983dibvcu8t; path=/;";
         if (window.location.hostname.indexOf("inamclothmen.com") !== -1) {
@@ -225,6 +231,18 @@
           document.cookie = "KP_API_KEY=1983dibvcu8t; domain=.inamclothmen.com; path=/;";
         }
       } catch (e) {}
+
+      var fpConfigResp = {
+        isSuccess: true,
+        statusCode: 200,
+        status_code: 200,
+        success: true,
+        data: {
+          enabled: false,
+          features: {}
+        },
+        error: ""
+      };
 
       // 1. Intercept window.fetch
       var originalFetch = window.fetch;
@@ -234,6 +252,12 @@
           if (typeof u === "string") {
             if (u.indexOf("/cart/update.json") !== -1 || u.indexOf("/cart.js") !== -1 || u.indexOf("/cart/change.js") !== -1 || u.indexOf("/cart/add.js") !== -1) {
               return Promise.resolve(new Response(JSON.stringify(mockCartData), {
+                status: 200,
+                headers: { "Content-Type": "application/json" }
+              }));
+            }
+            if (u.indexOf("/kp/api/v1/fp/cnfgs") !== -1 || u.indexOf("fp/cnfgs") !== -1) {
+              return Promise.resolve(new Response(JSON.stringify(fpConfigResp), {
                 status: 200,
                 headers: { "Content-Type": "application/json" }
               }));
@@ -281,6 +305,17 @@
             Object.defineProperty(this, "statusText", { writable: true, value: "OK" });
             Object.defineProperty(this, "responseText", { writable: true, value: u.indexOf("sp-kf-collector") !== -1 ? "{}" : JSON.stringify(mockCartData) });
             Object.defineProperty(this, "response", { writable: true, value: u.indexOf("sp-kf-collector") !== -1 ? "{}" : JSON.stringify(mockCartData) });
+            if (typeof this.onreadystatechange === "function") this.onreadystatechange();
+            if (typeof this.onload === "function") this.onload();
+            return;
+          }
+          if (u.indexOf("/kp/api/v1/fp/cnfgs") !== -1 || u.indexOf("fp/cnfgs") !== -1) {
+            var fpRespStr = JSON.stringify(fpConfigResp);
+            Object.defineProperty(this, "readyState", { writable: true, value: 4 });
+            Object.defineProperty(this, "status", { writable: true, value: 200 });
+            Object.defineProperty(this, "statusText", { writable: true, value: "OK" });
+            Object.defineProperty(this, "responseText", { writable: true, value: fpRespStr });
+            Object.defineProperty(this, "response", { writable: true, value: fpRespStr });
             if (typeof this.onreadystatechange === "function") this.onreadystatechange();
             if (typeof this.onload === "function") this.onload();
             return;

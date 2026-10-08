@@ -26,7 +26,6 @@ import {
 import { createPortal } from "react-dom";
 import Footer from "./Footer/Footer";
 import { motion, AnimatePresence } from "motion/react";
-import ReviewList from "./Reviews/ReviewList";
 import ProductCard from "./Cards/ProductCard";
 import { useProducts } from "../hooks/useProducts";
 import { getCollectionByHandle } from "../services/collections";
@@ -483,9 +482,8 @@ export default function ProductDetailPage({
 
     // Handle Recently Viewed in localStorage
     try {
-      const stored = JSON.parse(
-        localStorage.getItem("inam_recent_products") || "[]",
-      );
+      const rawStored = localStorage.getItem("inam_recent_products");
+      const stored = (rawStored && rawStored !== "undefined" && rawStored !== "null") ? JSON.parse(rawStored) : [];
       const productSnapshot = {
         id: product.id,
         handle: product.handle,
@@ -2235,17 +2233,6 @@ export default function ProductDetailPage({
               </div>
             ))}
           </div>
-        </div>
-      </div>
-      {/* SECTION 5.5: REVIEWS */}
-      <div className="py-12 md:py-16 bg-white border-t border-[#F0EAE1]">
-        <div className="max-w-5xl mx-auto px-4 md:px-10">
-          <ReviewList
-            productId={product.id}
-            productHandle={product.handle}
-            user={user}
-            onAuthRequired={onAuthRequired}
-          />
         </div>
       </div>
       {/* SECTION 6: FOOTER */}

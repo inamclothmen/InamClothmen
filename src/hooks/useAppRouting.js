@@ -71,17 +71,19 @@ export const useAppRouting = () => {
       } else if (path.startsWith("/product/")) {
         const handle = path.replace("/product/", "");
         setActiveProductHandle(handle);
-      } else if (path === "/admin/reviews") {
-        setSelectedCategory("admin-reviews");
+      } else if (path === "/shopbycollection" || path === "/shop-by-collection" || exactRoute === "shopbycollection" || exactRoute === "shop-by-collection") {
+        setSelectedCategory("shopbycollection");
         setActiveProductHandle(null);
-      } else if (path === "/admin") {
-        setSelectedCategory("admin");
+      } else if (path === "/instagramsell" || path === "/instagram-sell" || exactRoute === "instagramsell" || exactRoute === "instagram-sell") {
+        setSelectedCategory("instagram-sell");
         setActiveProductHandle(null);
       } else if (path.startsWith("/collection/")) {
         let cat = path.replace("/collection/", "");
         if (cat === "all-season-fabric") {
           cat = "all-season-fabrics";
           window.history.replaceState(null, "", "/collection/all-season-fabrics");
+        } else if (cat === "instagramsell") {
+          cat = "instagram-sell";
         }
         setSelectedCategory(cat);
         setActiveProductHandle(null);

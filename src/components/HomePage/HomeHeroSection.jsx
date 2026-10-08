@@ -1,20 +1,33 @@
 import React, { useState, useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
-import { fetchHomepageBanners } from "../../services/homepageBannerService";
+import { motion } from "motion/react";
+import { fetchHomepageBanners, getCachedBanners } from "../../services/homepageBannerService";
 
-// Resilient default fallback in case Shopify API is offline or unreachable
+// Resilient default fallback matching live Shopify Metaobjects
 const FALLBACK_BANNERS = [
   {
-    id: "col_white",
-    handle: "white-collection",
-    title: "White Collection",
-    main: "White",
-    sub: "Collection",
+    id: "col_armani",
+    handle: "armani-embroidery",
+    title: "Armani Embroidery",
+    main: "Armani",
+    sub: "Embroidery",
     image:
-      "https://cdn.shopify.com/s/files/1/0982/9436/6578/collections/White_Collection_Home_result.webp?v=1784108233&width=800&format=webp",
+      "https://cdn.shopify.com/s/files/1/0982/9436/6578/collections/ChatGPT_Image_Sep_30_2026_09_07_32_PM.png?v=1791288095",
     sortOrder: 1,
-    redirectUrl: "/collection/white-collection",
-    cta: "Explore White Collection",
+    redirectUrl: "/collection/armani-embroidery",
+    cta: "Explore Armani Embroidery",
+  },
+  {
+    id: "col_mtj",
+    handle: "mtj-premium-wash-wear-fabric",
+    title: "MTJ",
+    main: "MTJ",
+    sub: "",
+    image:
+      "https://cdn.shopify.com/s/files/1/0982/9436/6578/collections/ChatGPT_Image_Sep_1_2026_07_47_24_PM.png?v=1791286916",
+    sortOrder: 3,
+    redirectUrl: "/collection/mtj-premium-wash-wear-fabric",
+    cta: "Explore MTJ",
   },
   {
     id: "col_jj_caps",
@@ -24,38 +37,26 @@ const FALLBACK_BANNERS = [
     sub: "Caps",
     image:
       "https://cdn.shopify.com/s/files/1/0982/9436/6578/collections/ChatGPT_Image_Aug_19_2026_02_56_48_PM.png?v=1787131764",
-    sortOrder: 2,
+    sortOrder: 4,
     redirectUrl: "/collection/koofi-caps",
-    cta: "Shop JJ Caps",
+    cta: "Explore JJ Caps",
   },
   {
     id: "col_riwaz",
     handle: "riwaz-embroidery",
-    title: "Riwaz Embroidery",
-    main: "Riwaz",
-    sub: "Embroidery",
+    title: "Riwaj",
+    main: "Riwaj",
+    sub: "",
     image:
       "https://cdn.shopify.com/s/files/1/0982/9436/6578/collections/Riwaj_Mizaaj_Catalogue.pdf.png?v=1784808711",
-    sortOrder: 3,
+    sortOrder: 5,
     redirectUrl: "/collection/riwaz-embroidery",
-    cta: "Explore Riwaz Embroidery",
-  },
-  {
-    id: "col_ihrams",
-    handle: "ihrams",
-    title: "Ihrams",
-    main: "Ihrams",
-    sub: "Sacred Suiting",
-    image:
-      "https://cdn.shopify.com/s/files/1/0982/9436/6578/collections/Ihrams_Banner_result.webp?v=1784110963",
-    sortOrder: 4,
-    redirectUrl: "/collection/ihrams",
-    cta: "Explore Ihrams",
+    cta: "Explore Riwaj",
   },
 ];
 
 export default function HomeHeroSection({ onSelectCategory }) {
-  const [banners, setBanners] = useState(FALLBACK_BANNERS);
+  const [banners, setBanners] = useState(() => getCachedBanners());
   const totalBanners = banners.length;
 
   // Infinite contiguous slider state
@@ -276,32 +277,35 @@ export default function HomeHeroSection({ onSelectCategory }) {
         {displayBanners.map((banner, i) => (
           <div
             key={`${banner.id}-${i}`}
-            className="relative w-full h-full shrink-0 overflow-hidden bg-[#FAF9F6]"
+            onClick={() => handleBannerClick(banner)}
+            className="relative w-full h-full shrink-0 overflow-hidden bg-[#FAF9F6] cursor-pointer"
           >
-            {/* Background Banner Image */}
-            <img
+            {/* Background Banner Image with ultra-smooth cinematic zoom-to-normal animation */}
+            <motion.img
               src={banner.image}
               alt={banner.title || "Homepage Banner"}
               loading={i === 1 || i === 0 ? "eager" : "lazy"}
               fetchPriority={i === 1 ? "high" : "auto"}
               decoding="async"
+              initial={{ scale: 1.20 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 2.4, ease: [0.16, 1, 0.3, 1] }}
               className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
             />
 
             {/* Banner Content (Typography & CTA Button) */}
             <div className="absolute inset-0 z-10 max-w-[1600px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 h-full pointer-events-none">
               {/* Center Text block */}
-              <div className="absolute left-7 sm:left-12 md:left-16 lg:left-24 xl:left-28 top-1/2 -translate-y-1/2">
-                <div className="flex flex-col items-start text-left">
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center w-full px-4">
+                <div className="flex flex-col items-center justify-center text-center">
                   <div className="select-none relative">
-                    <div className="hero-title-part font-poppins italic text-[32px] sm:text-4xl md:text-5xl lg:text-6xl xl:text-[90px] text-[#C0A175] opacity-95 drop-shadow-2xl tracking-widest leading-none">
+                    <div className="hero-title-part font-serif text-[32px] sm:text-4xl md:text-5xl lg:text-6xl xl:text-[80px] text-white tracking-tight leading-none drop-shadow-sm">
                       {banner.main || banner.title}
                     </div>
-                    <span className="absolute -top-3 left-0 w-2 h-10 bg-[#C5A880]/30 rounded-full hidden md:block"></span>
                   </div>
 
                   {banner.sub && (
-                    <div className="hero-title-part font-poppins text-[13px] sm:text-base md:text-xl lg:text-2xl text-[#2B2B2B] uppercase tracking-[0.35em] font-semibold mt-1 md:mt-2">
+                    <div className="hero-title-part font-poppins text-[13px] sm:text-base md:text-xl lg:text-2xl text-black uppercase tracking-[0.25em] font-semibold mt-1.5 md:mt-2.5">
                       {banner.sub}
                     </div>
                   )}
@@ -316,11 +320,13 @@ export default function HomeHeroSection({ onSelectCategory }) {
                     e.stopPropagation();
                     handleBannerClick(banner);
                   }}
-                  className="hero-button group flex items-center gap-2 px-4 py-2 md:px-7 md:py-3 bg-black text-white hover:bg-[#c0a175] hover:text-black rounded-full text-[10px] sm:text-xs md:text-sm font-semibold uppercase tracking-[0.2em] transition-all duration-300 shadow-xl hover:scale-105 cursor-pointer"
+                  className="group inline-flex items-center gap-2 text-white hover:text-white/90 font-poppins text-xs sm:text-sm font-medium uppercase tracking-[0.18em] transition-all duration-300 cursor-pointer drop-shadow-md"
                   title={`Explore ${banner.title}`}
                 >
-                  <span>{banner.cta || "EXPLORE COLLECTION"}</span>
-                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  <span className="relative pb-0.5 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1.5px] after:bg-white after:transition-all after:duration-300 group-hover:after:w-full">
+                    {banner.cta || "EXPLORE COLLECTION"}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
                 </button>
               </div>
             </div>
