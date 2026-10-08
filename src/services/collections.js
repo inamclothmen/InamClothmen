@@ -189,10 +189,60 @@ export const fetchShopByCollectionMetaobjects = async () => {
   }
 };
 
+export const FALLBACK_BEST_COLLECTIONS = [
+  {
+    id: "fallback_armani",
+    handle: "armani-embroidery",
+    title: "Armani Embroidery",
+    image: "https://cdn.shopify.com/s/files/1/0982/9436/6578/files/Luxury_Embroidered_Textile_Layers.png?v=1791282135",
+    order: 1
+  },
+  {
+    id: "fallback_giza",
+    handle: "giza-cotton",
+    title: "Giza Cotton",
+    image: "https://cdn.shopify.com/s/files/1/0982/9436/6578/files/Luxurious_Pastel_Fabric_Collection.png?v=1791282135",
+    order: 2
+  }
+];
+
+export const getCachedBestCollections = () => {
+  const cacheKey = "best_collection_metaobjects";
+  if (collectionCache.has(cacheKey)) {
+    return collectionCache.get(cacheKey);
+  }
+  if (typeof window !== "undefined") {
+    try {
+      const cached = sessionStorage.getItem("cached_best_collection");
+      if (cached && cached !== "undefined" && cached !== "null") {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          collectionCache.set(cacheKey, parsed);
+          return parsed;
+        }
+      }
+    } catch (_) {}
+  }
+  return FALLBACK_BEST_COLLECTIONS;
+};
+
 export const fetchBestCollectionMetaobjects = async () => {
   const cacheKey = "best_collection_metaobjects";
   if (collectionCache.has(cacheKey)) {
     return collectionCache.get(cacheKey);
+  }
+
+  // Check sessionStorage for instant first render
+  if (typeof window !== "undefined") {
+    try {
+      const cached = sessionStorage.getItem("cached_best_collection");
+      if (cached && cached !== "undefined" && cached !== "null") {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          collectionCache.set(cacheKey, parsed);
+        }
+      }
+    } catch (_) {}
   }
 
   try {
@@ -232,10 +282,17 @@ export const fetchBestCollectionMetaobjects = async () => {
 
     items.sort((a, b) => a.order - b.order);
     collectionCache.set(cacheKey, items);
+
+    if (typeof window !== "undefined" && items.length > 0) {
+      try {
+        sessionStorage.setItem("cached_best_collection", JSON.stringify(items));
+      } catch (_) {}
+    }
+
     return items;
   } catch (err) {
     console.warn("[BestCollection] Metaobject query failed:", err);
-    return [];
+    return collectionCache.get(cacheKey) || FALLBACK_BEST_COLLECTIONS;
   }
 };
 

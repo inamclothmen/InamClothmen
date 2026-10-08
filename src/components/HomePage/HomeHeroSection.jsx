@@ -260,7 +260,7 @@ export default function HomeHeroSection({ onSelectCategory }) {
       ref={containerRef}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative w-full h-[260px] sm:h-[280px] md:h-[320px] lg:h-[500px] xl:h-[600px] overflow-hidden bg-[#FAF9F6] select-none group"
+      className="relative w-full h-[260px] sm:h-[280px] md:h-[320px] lg:h-[500px] xl:h-[600px] overflow-hidden bg-transparent select-none group"
       id="home-hero-stacked-banners"
     >
       {/* ── Contiguous Horizontal Sliding Ribbon (Touching side-by-side, ZERO black screen gap) ── */}
@@ -278,14 +278,14 @@ export default function HomeHeroSection({ onSelectCategory }) {
           <div
             key={`${banner.id}-${i}`}
             onClick={() => handleBannerClick(banner)}
-            className="relative w-full h-full shrink-0 overflow-hidden bg-[#FAF9F6] cursor-pointer"
+            className="relative w-full h-full shrink-0 overflow-hidden bg-transparent cursor-pointer"
           >
             {/* Background Banner Image with ultra-smooth cinematic zoom-to-normal animation */}
             <motion.img
               src={banner.image}
               alt={banner.title || "Homepage Banner"}
               loading={i === 1 || i === 0 ? "eager" : "lazy"}
-              fetchPriority={i === 1 ? "high" : "auto"}
+              fetchPriority={i === 1 || i === 0 ? "high" : "auto"}
               decoding="async"
               initial={{ scale: 1.20 }}
               animate={{ scale: 1 }}

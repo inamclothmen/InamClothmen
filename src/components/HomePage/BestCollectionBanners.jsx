@@ -1,29 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
-import { fetchBestCollectionMetaobjects } from "../../services/collections";
-
-// High-quality fallback items matching the Shopify admin entries in Image 1
-const FALLBACK_BEST_COLLECTIONS = [
-  {
-    id: "fallback_armani",
-    handle: "armani-embroidery",
-    title: "Armani Embroidery",
-    image: "https://cdn.shopify.com/s/files/1/0982/9436/6578/files/Luxury_Embroidered_Textile_Layers.png?v=1791282135",
-    order: 1
-  },
-  {
-    id: "fallback_giza",
-    handle: "giza-cotton",
-    title: "Giza Cotton",
-    image: "https://cdn.shopify.com/s/files/1/0982/9436/6578/files/Luxurious_Pastel_Fabric_Collection.png?v=1791282135",
-    order: 2
-  }
-];
+import { fetchBestCollectionMetaobjects, getCachedBestCollections, FALLBACK_BEST_COLLECTIONS } from "../../services/collections";
 
 export default function BestCollectionBanners({ onSelectCategory }) {
-  const [collections, setCollections] = useState(FALLBACK_BEST_COLLECTIONS);
-  const [loading, setLoading] = useState(true);
+  const [collections, setCollections] = useState(() => getCachedBestCollections());
 
   useEffect(() => {
     let isMounted = true;
@@ -31,25 +12,18 @@ export default function BestCollectionBanners({ onSelectCategory }) {
     async function loadBestCollections() {
       try {
         const metaItems = await fetchBestCollectionMetaobjects();
-        if (isMounted) {
-          if (metaItems && metaItems.length > 0) {
-            const combined = [...metaItems];
-            FALLBACK_BEST_COLLECTIONS.forEach(fb => {
-              if (!combined.some(c => c.handle === fb.handle || c.title?.toLowerCase() === fb.title?.toLowerCase() || c.order === fb.order)) {
-                combined.push(fb);
-              }
-            });
-            combined.sort((a, b) => (a.order || 99) - (b.order || 99));
-            setCollections(combined);
-          } else {
-            setCollections(FALLBACK_BEST_COLLECTIONS);
-          }
+        if (isMounted && metaItems && metaItems.length > 0) {
+          const combined = [...metaItems];
+          FALLBACK_BEST_COLLECTIONS.forEach(fb => {
+            if (!combined.some(c => c.handle === fb.handle || c.title?.toLowerCase() === fb.title?.toLowerCase() || c.order === fb.order)) {
+              combined.push(fb);
+            }
+          });
+          combined.sort((a, b) => (a.order || 99) - (b.order || 99));
+          setCollections(combined);
         }
       } catch (err) {
         console.warn("[BestCollectionBanners] Failed to load metaobjects:", err);
-        if (isMounted) setCollections(FALLBACK_BEST_COLLECTIONS);
-      } finally {
-        if (isMounted) setLoading(false);
       }
     }
 
@@ -59,6 +33,18 @@ export default function BestCollectionBanners({ onSelectCategory }) {
       isMounted = false;
     };
   }, []);
+
+  // Preload collection images in memory
+  useEffect(() => {
+    if (collections && collections.length > 0) {
+      collections.forEach((c) => {
+        if (c.image) {
+          const img = new Image();
+          img.src = c.image;
+        }
+      });
+    }
+  }, [collections]);
 
   const handleCardClick = (handle) => {
     if (onSelectCategory) {
@@ -76,7 +62,7 @@ export default function BestCollectionBanners({ onSelectCategory }) {
 
   return (
     <section 
-      className="w-full p-0 pt-[2px] sm:pt-1 md:pt-1.5 m-0 bg-[#FAF9F6]"
+      className="w-full p-0 pt-[2px] sm:pt-1 md:pt-1.5 m-0 bg-transparent"
       id="homepage-best-collection-banners"
     >
       <div className="w-full">
@@ -90,7 +76,7 @@ export default function BestCollectionBanners({ onSelectCategory }) {
               <div
                 key={item.id || item.handle || idx}
                 onClick={() => handleCardClick(item.handle)}
-                className={`group relative overflow-hidden shadow-none transition-all duration-500 cursor-pointer select-none flex flex-col justify-end bg-stone-900 ${
+                className={`group relative overflow-hidden shadow-none transition-all duration-500 cursor-pointer select-none flex flex-col justify-end bg-stone-900/40 ${
                   isFullWidthBanner
                     ? "col-span-2 h-[260px] sm:h-[280px] md:h-[320px] lg:h-[500px] xl:h-[600px] p-6 sm:p-10 md:p-14 lg:p-20"
                     : "col-span-1 min-h-[160px] sm:min-h-[200px] md:min-h-[260px] lg:min-h-[320px] p-3.5 sm:p-5 md:p-8"
@@ -101,7 +87,9 @@ export default function BestCollectionBanners({ onSelectCategory }) {
                   <motion.img
                     src={item.image}
                     alt={item.title}
-                    loading="lazy"
+                    loading="eager"
+                    fetchPriority={idx < 2 ? "high" : "auto"}
+                    decoding="async"
                     initial={{ scale: 1.20 }}
                     whileInView={{ scale: 1 }}
                     viewport={{ once: true, amount: 0.15 }}

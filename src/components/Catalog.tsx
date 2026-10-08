@@ -224,12 +224,17 @@ export default function Catalog({
   }, [onProductClick, selectedCategory]);
 
   const activeCatHandle = selectedCategory === "all-season-fabric" ? "all-season-fabrics" : selectedCategory;
+  const isInstagramSell =
+    selectedCategory === "instagram-sell" ||
+    selectedCategory === "instagramsell" ||
+    activeCatHandle === "instagram-sell" ||
+    activeCatHandle === "instagramsell";
 
   const { getCollectionByHandle } = useCollectionImagesStore();
   const shopifyImage = getCollectionByHandle(activeCatHandle)?.imageUrl;
 
   const currentHero = {
-    title: collection?.title || "Collection",
+    title: isInstagramSell ? "Instagram Sell" : (collection?.title || "Collection"),
     desc: collection?.description || "",
     image:
       collection?.image ||
@@ -270,7 +275,7 @@ export default function Catalog({
         collection={collection}
       />
       {/* 1. HERO BANNER */}
-      {!(searchTerm && searchTerm.trim() !== "") && (
+      {!isInstagramSell && !(searchTerm && searchTerm.trim() !== "") && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -345,7 +350,7 @@ export default function Catalog({
       )}
 
       <section
-        className="py-6 md:py-12 px-4 md:px-6 bg-white border-t border-[#F5EFE6]"
+        className={`px-4 md:px-6 bg-white ${isInstagramSell ? "pt-4 md:pt-6 pb-6 md:pb-12 border-t-0" : "py-6 md:py-12 border-t border-[#F5EFE6]"}`}
         id="inam-shop-section"
       >
         <div className="max-w-6xl mx-auto">
