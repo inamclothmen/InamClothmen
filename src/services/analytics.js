@@ -1,10 +1,13 @@
-﻿/**
- * Google Analytics 4 (GA4) Integration & Ecommerce Tracking
+/**
+ * Analytics Integration (GA4 & Meta Pixel)
  * Measurement ID: G-Y6F9CYTWQ1
+ * Meta Pixel ID: 1030096286449502
  */
 
 export const GA_MEASUREMENT_ID =
   import.meta.env.VITE_GA_MEASUREMENT_ID || "G-Y6F9CYTWQ1";
+
+export const META_PIXEL_ID = "1030096286449502";
 
 let isInitialized = false;
 let lastTrackedPath = "";
@@ -81,13 +84,20 @@ export function trackPageView(path, title) {
       send_to: GA_MEASUREMENT_ID,
     });
   }
+
+  // Meta Pixel PageView
+  if (window.fbq) {
+    try {
+      window.fbq("track", "PageView");
+    } catch (e) {}
+  }
 }
 
 /**
  * Track Collection Views (view_item_list)
  */
 export function trackViewItemList(categoryName, items = []) {
-  if (typeof window === "undefined" || !window.gtag) return;
+  if (typeof window === "undefined") return;
 
   try {
     const formattedItems = (items || []).slice(0, 30).map((item, index) => ({
@@ -99,11 +109,20 @@ export function trackViewItemList(categoryName, items = []) {
       index: index + 1,
     }));
 
-    window.gtag("event", "view_item_list", {
-      item_list_id: categoryName || "collection",
-      item_list_name: categoryName || "Collection",
-      items: formattedItems,
-    });
+    if (window.gtag) {
+      window.gtag("event", "view_item_list", {
+        item_list_id: categoryName || "collection",
+        item_list_name: categoryName || "Collection",
+        items: formattedItems,
+      });
+    }
+
+    if (window.fbq) {
+      window.fbq("trackCustom", "ViewCategory", {
+        content_category: categoryName || "Collection",
+        content_name: categoryName || "Collection",
+      });
+    }
   } catch (err) {
     console.warn("[Analytics] trackViewItemList error:", err);
   }
@@ -113,7 +132,7 @@ export function trackViewItemList(categoryName, items = []) {
  * Track Product Detail View (view_item)
  */
 export function trackViewItem(product, selectedVariant = null) {
-  if (typeof window === "undefined" || !window.gtag || !product) return;
+  if (typeof window === "undefined" || !product) return;
 
   try {
     const price = parseFloat(selectedVariant?.price ?? product.price) || 0;
@@ -123,21 +142,34 @@ export function trackViewItem(product, selectedVariant = null) {
       selectedVariant?.selectedOptions?.map((o) => o.value).join(" / ") ||
       undefined;
 
-    window.gtag("event", "view_item", {
-      currency: "INR",
-      value: price,
-      items: [
-        {
-          item_id: String(product.id || product.handle),
-          item_name: product.name || product.title || "Product",
-          item_brand: "Inam Cloth Men",
-          item_category: product.category || "Menswear",
-          item_variant: variantName,
-          price: price,
-          quantity: 1,
-        },
-      ],
-    });
+    if (window.gtag) {
+      window.gtag("event", "view_item", {
+        currency: "INR",
+        value: price,
+        items: [
+          {
+            item_id: String(product.id || product.handle),
+            item_name: product.name || product.title || "Product",
+            item_brand: "Inam Cloth Men",
+            item_category: product.category || "Menswear",
+            item_variant: variantName,
+            price: price,
+            quantity: 1,
+          },
+        ],
+      });
+    }
+
+    if (window.fbq) {
+      window.fbq("track", "ViewContent", {
+        content_ids: [String(product.id || product.handle)],
+        content_name: product.name || product.title || "Product",
+        content_type: "product",
+        content_category: product.category || "Menswear",
+        value: price,
+        currency: "INR",
+      });
+    }
   } catch (err) {
     console.warn("[Analytics] trackViewItem error:", err);
   }
@@ -152,7 +184,7 @@ export function trackAddToCart(
   selectedColor = null,
   selectedSize = null
 ) {
-  if (typeof window === "undefined" || !window.gtag || !product) return;
+  if (typeof window === "undefined" || !product) return;
 
   try {
     const qty = parseInt(quantity, 10) || 1;
@@ -161,21 +193,33 @@ export function trackAddToCart(
     const itemVariant =
       variantParts.length > 0 ? variantParts.join(" / ") : undefined;
 
-    window.gtag("event", "add_to_cart", {
-      currency: "INR",
-      value: price * qty,
-      items: [
-        {
-          item_id: String(product.id || product.handle),
-          item_name: product.name || product.title || "Product",
-          item_brand: "Inam Cloth Men",
-          item_category: product.category || "Menswear",
-          item_variant: itemVariant,
-          price: price,
-          quantity: qty,
-        },
-      ],
-    });
+    if (window.gtag) {
+      window.gtag("event", "add_to_cart", {
+        currency: "INR",
+        value: price * qty,
+        items: [
+          {
+            item_id: String(product.id || product.handle),
+            item_name: product.name || product.title || "Product",
+            item_brand: "Inam Cloth Men",
+            item_category: product.category || "Menswear",
+            item_variant: itemVariant,
+            price: price,
+            quantity: qty,
+          },
+        ],
+      });
+    }
+
+    if (window.fbq) {
+      window.fbq("track", "AddToCart", {
+        content_ids: [String(product.id || product.handle)],
+        content_name: product.name || product.title || "Product",
+        content_type: "product",
+        value: price * qty,
+        currency: "INR",
+      });
+    }
   } catch (err) {
     console.warn("[Analytics] trackAddToCart error:", err);
   }
@@ -185,7 +229,7 @@ export function trackAddToCart(
  * Track Begin Checkout (begin_checkout)
  */
 export function trackBeginCheckout(items = [], totalValue = 0, coupon = null) {
-  if (typeof window === "undefined" || !window.gtag) return;
+  if (typeof window === "undefined") return;
 
   try {
     const formattedItems = (items || []).map((item, index) => {
@@ -214,12 +258,23 @@ export function trackBeginCheckout(items = [], totalValue = 0, coupon = null) {
       parseFloat(totalValue) ||
       formattedItems.reduce((sum, it) => sum + it.price * it.quantity, 0);
 
-    window.gtag("event", "begin_checkout", {
-      currency: "INR",
-      value: val,
-      coupon: coupon || undefined,
-      items: formattedItems,
-    });
+    if (window.gtag) {
+      window.gtag("event", "begin_checkout", {
+        currency: "INR",
+        value: val,
+        coupon: coupon || undefined,
+        items: formattedItems,
+      });
+    }
+
+    if (window.fbq) {
+      window.fbq("track", "InitiateCheckout", {
+        content_ids: formattedItems.map((it) => it.item_id),
+        num_items: formattedItems.reduce((sum, it) => sum + it.quantity, 0),
+        value: val,
+        currency: "INR",
+      });
+    }
   } catch (err) {
     console.warn("[Analytics] trackBeginCheckout error:", err);
   }
@@ -236,7 +291,7 @@ export function trackPurchase({
   shipping = 0,
   coupon = null,
 }) {
-  if (typeof window === "undefined" || !window.gtag) return;
+  if (typeof window === "undefined") return;
 
   try {
     const formattedItems = (items || []).map((item, index) => {
@@ -275,7 +330,19 @@ export function trackPurchase({
       items: formattedItems,
     };
 
-    window.gtag("event", "purchase", payload);
+    if (window.gtag) {
+      window.gtag("event", "purchase", payload);
+    }
+
+    if (window.fbq) {
+      window.fbq("track", "Purchase", {
+        content_ids: formattedItems.map((it) => it.item_id),
+        content_type: "product",
+        value: finalVal,
+        currency: "INR",
+        num_items: formattedItems.reduce((sum, it) => sum + it.quantity, 0),
+      });
+    }
   } catch (err) {
     console.warn("[Analytics] trackPurchase error:", err);
   }
@@ -285,12 +352,20 @@ export function trackPurchase({
  * Track Search (search)
  */
 export function trackSearch(searchTerm) {
-  if (typeof window === "undefined" || !window.gtag || !searchTerm) return;
+  if (typeof window === "undefined" || !searchTerm) return;
 
   try {
-    window.gtag("event", "search", {
-      search_term: searchTerm,
-    });
+    if (window.gtag) {
+      window.gtag("event", "search", {
+        search_term: searchTerm,
+      });
+    }
+
+    if (window.fbq) {
+      window.fbq("track", "Search", {
+        search_string: searchTerm,
+      });
+    }
   } catch (err) {
     console.warn("[Analytics] trackSearch error:", err);
   }

@@ -75,7 +75,7 @@ export const openKwikPassIframeModal = () => {
           environment: KWIKPASS_CONFIG.environment,
           type: "merchantInfo",
           storeId: KWIKPASS_CONFIG.storeId,
-          fbPixel: "",
+          fbPixel: "1030096286449502",
           gkPlatform: "shopify",
           integrationType: "custom_headless"
         },
@@ -183,7 +183,7 @@ export const triggerKwikPassLogin = () => {
       environment: KWIKPASS_CONFIG.environment,
       type: "merchantInfo",
       storeId: KWIKPASS_CONFIG.storeId,
-      fbPixel: "",
+      fbPixel: "1030096286449502",
       apiKey: KWIKPASS_CONFIG.mid,
       gkPlatform: "shopify",
       platform: "shopify",

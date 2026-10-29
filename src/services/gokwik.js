@@ -12,7 +12,7 @@ export const GOKWIK_CONFIG = {
   environment: "production",
   type: "merchantInfo",
   storeId: 98294366578,
-  fbPixel: ""
+  fbPixel: "1030096286449502"
 };
 
 let gokwikLoadingPromise = null;
