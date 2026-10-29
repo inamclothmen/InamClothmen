@@ -48,10 +48,6 @@
     fbq('init', '1030096286449502');
     fbq('track', 'PageView');
   </script>
-  <noscript>
-    <img height="1" width="1" style="display:none"
-      src="https://www.facebook.com/tr?id=1030096286449502&ev=PageView&noscript=1" />
-  </noscript>
   <!-- End Meta Pixel Code -->
 
   <!-- Microsoft Clarity Analytics -->
@@ -403,6 +399,11 @@
 </head>
 
 <body>
+  <!-- Meta Pixel noscript fallback (placed in body for HTML5 / Vite build compliance) -->
+  <noscript>
+    <img height="1" width="1" style="display:none"
+      src="https://www.facebook.com/tr?id=1030096286449502&ev=PageView&noscript=1" alt="" />
+  </noscript>
   <a href="#main-content"
     class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[9999] focus:bg-black focus:text-white focus:px-4 focus:py-2 focus:rounded"
     id="skip-to-content"></a>
