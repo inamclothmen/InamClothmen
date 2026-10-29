@@ -71,6 +71,9 @@ export const useAppRouting = () => {
       } else if (path.startsWith("/product/")) {
         const handle = path.replace("/product/", "");
         setActiveProductHandle(handle);
+      } else if (path.startsWith("/products/")) {
+        const handle = path.replace("/products/", "");
+        setActiveProductHandle(handle);
       } else if (path === "/shopbycollection" || path === "/shop-by-collection" || exactRoute === "shopbycollection" || exactRoute === "shop-by-collection") {
         setSelectedCategory("shopbycollection");
         setActiveProductHandle(null);

@@ -161,8 +161,14 @@ export function trackViewItem(product, selectedVariant = null) {
     }
 
     if (window.fbq) {
+      const rawProdId = String(product.id || product.handle || "");
+      const numericProdId = rawProdId.startsWith("gid://") ? rawProdId.split("/").pop() : rawProdId;
+      const rawVariantId = selectedVariant?.id ? String(selectedVariant.id) : "";
+      const numericVariantId = rawVariantId.startsWith("gid://") ? rawVariantId.split("/").pop() : rawVariantId;
+      const resolvedContentIds = Array.from(new Set([numericVariantId, numericProdId, rawProdId, product.handle].filter(Boolean)));
+
       window.fbq("track", "ViewContent", {
-        content_ids: [String(product.id || product.handle)],
+        content_ids: resolvedContentIds,
         content_name: product.name || product.title || "Product",
         content_type: "product",
         content_category: product.category || "Menswear",
@@ -212,8 +218,12 @@ export function trackAddToCart(
     }
 
     if (window.fbq) {
+      const rawProdId = String(product.id || product.handle || "");
+      const numericProdId = rawProdId.startsWith("gid://") ? rawProdId.split("/").pop() : rawProdId;
+      const resolvedContentIds = Array.from(new Set([numericProdId, rawProdId, product.handle].filter(Boolean)));
+
       window.fbq("track", "AddToCart", {
-        content_ids: [String(product.id || product.handle)],
+        content_ids: resolvedContentIds,
         content_name: product.name || product.title || "Product",
         content_type: "product",
         value: price * qty,

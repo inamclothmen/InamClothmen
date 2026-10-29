@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/feed.xml",
+      "destination": "/api/feed"
+    },
+    {
+      "source": "/api/feed.xml",
+      "destination": "/api/feed"
+    },
+    {
       "source": "/cart/update.json",
       "destination": "/api/cart-handler"
     },
