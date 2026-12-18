@@ -261,46 +261,130 @@
         error: ""
       };
 
+      var merchantConfigResp = {
+        data: initialConfig,
+        success: true,
+        status_code: 200,
+        isSuccess: true,
+        error: ""
+      };
+
+      var popupConfigListResp = {
+        isSuccess: true,
+        statusCode: 200,
+        status_code: 200,
+        success: true,
+        data: [],
+        error: ""
+      };
+
+      var merchantComponentsResp = {
+        isSuccess: true,
+        statusCode: 200,
+        status_code: 200,
+        success: true,
+        error: "",
+        data: {
+          merchantId: "1983dibvcu8t",
+          components: {
+            LOGIN_MODAL_ASSETS: {
+              id: "20851",
+              isEnabled: true,
+              properties: {
+                carousel: {
+                  color: "#FFF",
+                  isEnabled: false,
+                  list_items: [
+                    { id: 1, text: "Customer-first", description: "Putting you in the center" },
+                    { id: 2, text: "Transparent", description: "Honest from the inside out" },
+                    { id: 3, text: "Innovative", description: "Getting the absolute best for you" }
+                  ],
+                  carousel_icon: "https://pdp.gokwik.co/kwikpass/assets/icons/carousel_icon.svg",
+                  opacity_percent: 0.1,
+                  box_shadow_opacity: 0.08,
+                  slider_border_opacity: 0.48,
+                  slider_gradient_percent: 100
+                },
+                otp_screen: {
+                  label: { text: "Verification code sent to", color: "#646262", font_size: 14, font_weight: "400" },
+                  heading: { text: "OTP Verification", color: "#000000", font_size: 18.72, font_weight: "700" },
+                  resend_otp: { text: "Resend OTP", color: "#344054" },
+                  edit_button: { text: "Edit", color: "#079455", border_color: "#079455", background_color: "#F6FEF9" },
+                  action_button: { text: "Verify", color: "#FFF", background_color: "#0b0b0b" },
+                  trouble_logging_in: { text: "Trouble logging in?", color: "#98A2B3" }
+                },
+                login_screen: {
+                  label: { color: "#667085", font_size: 14, font_weight: "400" },
+                  loader: { color: "#FA551A" },
+                  heading: { color: "#00192F", text_line1_font_size: 20, text_line2_font_size: 20, text_line1_font_weight: "700", text_line2_font_weight: "700" },
+                  placeholder: { text: "Enter Mobile Number", color: "#98A2B3", font_size: 16, font_weight: "400" },
+                  global_login: { font_size: 16, font_weight: "400", show_login_asset: false },
+                  submitButton: { text: "Submit", color: "#000000", font_size: 14, font_color: "#ffffff", font_weight: "700" },
+                  line_separator: { text: "OR", color: "#98A2B3", font_size: 12, font_weight: "400" },
+                  policy_service: { label: "I accept that I have read & understood your", privacy_policy_text: "Privacy Policy", terms_of_service_text: "and T&Cs." },
+                  whatsapp_enabled: false,
+                  marketing_checkbox: { text: "Notify me with offers & updates", color: "#98a2b3", font_size: 12, isEnabled: true, consentKey: 0, font_weight: "400" },
+                  trouble_logging_in: { color: "#98A2B3" },
+                  truecaller_enabled: false,
+                  custom_field_config: { is_active: false, field_configs: [{ is_active: true, field_name: "Email", is_mandatory: true }] }
+                },
+                coupon_screen: {
+                  cta: { show_cta: false, font_size: 14, font_weight: "700" },
+                  isEnabled: false,
+                  loader_message: { text: "Signing you in", color: "#000000", font_size: 14, font_weight: "400", loader_color: "#000000" },
+                  dismiss_timeout: 3,
+                  success_message: { color: "#000000", text_line1: "Congratulations!", text_line2: "Login successful", text_line1_font_size: 20, text_line2_font_size: 20, text_line1_font_weight: "700", text_line2_font_weight: "700" }
+                },
+                form_bg_color: "#fff",
+                kwikpass_icon: "https://assets.gokwik.co/uploads/1762870684271_kp-icon-new.png",
+                merchant_icon: "https://assets.gokwik.co/uploads/1738226771948_Default merchant logo.png",
+                promotion_text: { text: "Login now to avail best offers!", color: "#FFF", font_size: 20, font_weight: "700", mobile_font_size: 20, desktop_font_size: 20 },
+                background_color: "#ffffff",
+                background_image: "",
+                gradient_percent: 0,
+                icon_size_ratio_mobile: "1.4:0.7",
+                icon_size_ratio_desktop: "1.2:0.7"
+              }
+            }
+          }
+        }
+      };
+      window.__KP_LOGIN_MODAL_ASSETS__ = merchantComponentsResp.data.components.LOGIN_MODAL_ASSETS.properties;
+
+      function getKwikPassMockPayload(u) {
+        if (typeof u !== "string") return null;
+        if (u.indexOf("/cart/update.json") !== -1 || u.indexOf("/cart.js") !== -1 || u.indexOf("/cart/change.js") !== -1 || u.indexOf("/cart/add.js") !== -1) {
+          return JSON.stringify(mockCartData);
+        }
+        if (u.indexOf("sp-kf-collector") !== -1) {
+          return "{}";
+        }
+        if (u.indexOf("/kp/api/v1/fp/cnfgs") !== -1 || u.indexOf("fp/cnfgs") !== -1) {
+          return JSON.stringify(fpConfigResp);
+        }
+        if (u.indexOf("/kp/api/v1/configurations") !== -1 || u.indexOf("configurations/1983dibvcu8t") !== -1) {
+          return JSON.stringify(merchantConfigResp);
+        }
+        if (u.indexOf("/kp/api/v1/popup-config/list") !== -1) {
+          return JSON.stringify(popupConfigListResp);
+        }
+        if (u.indexOf("/kp/api/v1/components/merchants") !== -1) {
+          return JSON.stringify(merchantComponentsResp);
+        }
+        return null;
+      }
+
       // 1. Intercept window.fetch
       var originalFetch = window.fetch;
       if (originalFetch) {
         window.fetch = function(url, options) {
           var u = typeof url === "string" ? url : (url && url.url ? url.url : "");
-          if (typeof u === "string") {
-            if (u.indexOf("/cart/update.json") !== -1 || u.indexOf("/cart.js") !== -1 || u.indexOf("/cart/change.js") !== -1 || u.indexOf("/cart/add.js") !== -1) {
-              return Promise.resolve(new Response(JSON.stringify(mockCartData), {
-                status: 200,
-                headers: { "Content-Type": "application/json" }
-              }));
-            }
-            if (u.indexOf("/kp/api/v1/fp/cnfgs") !== -1 || u.indexOf("fp/cnfgs") !== -1) {
-              return Promise.resolve(new Response(JSON.stringify(fpConfigResp), {
-                status: 200,
-                headers: { "Content-Type": "application/json" }
-              }));
-            }
-            if (u.indexOf("/kp/api/v1/configurations") !== -1 || u.indexOf("configurations/1983dibvcu8t") !== -1) {
-              return Promise.resolve(new Response(JSON.stringify({
-                data: initialConfig,
-                success: true,
-                status_code: 200,
-                isSuccess: true,
-                error: ""
-              }), {
-                status: 200,
-                headers: { "Content-Type": "application/json" }
-              }));
-            }
-            if (u.indexOf("/kp/api/v1/components/merchants") !== -1) {
-              return Promise.resolve(new Response(JSON.stringify({
-                isSuccess: true,
-                error: "",
-                data: { components: {} }
-              }), {
-                status: 200,
-                headers: { "Content-Type": "application/json" }
-              }));
-            }
+          var mockBody = getKwikPassMockPayload(u);
+          if (mockBody !== null) {
+            return Promise.resolve(new Response(mockBody, {
+              status: 200,
+              headers: { "Content-Type": "application/json" }
+            }));
           }
           return originalFetch.apply(this, arguments);
         };
@@ -315,60 +399,16 @@
       };
       XMLHttpRequest.prototype.send = function() {
         var u = this.__interceptUrl || "";
-        if (typeof u === "string") {
-          if (u.indexOf("/cart/update.json") !== -1 || u.indexOf("/cart.js") !== -1 || u.indexOf("/cart/change.js") !== -1 || u.indexOf("sp-kf-collector") !== -1) {
-            Object.defineProperty(this, "readyState", { writable: true, value: 4 });
-            Object.defineProperty(this, "status", { writable: true, value: 200 });
-            Object.defineProperty(this, "statusText", { writable: true, value: "OK" });
-            Object.defineProperty(this, "responseText", { writable: true, value: u.indexOf("sp-kf-collector") !== -1 ? "{}" : JSON.stringify(mockCartData) });
-            Object.defineProperty(this, "response", { writable: true, value: u.indexOf("sp-kf-collector") !== -1 ? "{}" : JSON.stringify(mockCartData) });
-            if (typeof this.onreadystatechange === "function") this.onreadystatechange();
-            if (typeof this.onload === "function") this.onload();
-            return;
-          }
-          if (u.indexOf("/kp/api/v1/fp/cnfgs") !== -1 || u.indexOf("fp/cnfgs") !== -1) {
-            var fpRespStr = JSON.stringify(fpConfigResp);
-            Object.defineProperty(this, "readyState", { writable: true, value: 4 });
-            Object.defineProperty(this, "status", { writable: true, value: 200 });
-            Object.defineProperty(this, "statusText", { writable: true, value: "OK" });
-            Object.defineProperty(this, "responseText", { writable: true, value: fpRespStr });
-            Object.defineProperty(this, "response", { writable: true, value: fpRespStr });
-            if (typeof this.onreadystatechange === "function") this.onreadystatechange();
-            if (typeof this.onload === "function") this.onload();
-            return;
-          }
-          if (u.indexOf("/kp/api/v1/configurations") !== -1 || u.indexOf("configurations/1983dibvcu8t") !== -1) {
-            var configResp = JSON.stringify({
-              data: initialConfig,
-              success: true,
-              status_code: 200,
-              isSuccess: true,
-              error: ""
-            });
-            Object.defineProperty(this, "readyState", { writable: true, value: 4 });
-            Object.defineProperty(this, "status", { writable: true, value: 200 });
-            Object.defineProperty(this, "statusText", { writable: true, value: "OK" });
-            Object.defineProperty(this, "responseText", { writable: true, value: configResp });
-            Object.defineProperty(this, "response", { writable: true, value: configResp });
-            if (typeof this.onreadystatechange === "function") this.onreadystatechange();
-            if (typeof this.onload === "function") this.onload();
-            return;
-          }
-          if (u.indexOf("/kp/api/v1/components/merchants") !== -1) {
-            var compResp = JSON.stringify({
-              isSuccess: true,
-              error: "",
-              data: { components: {} }
-            });
-            Object.defineProperty(this, "readyState", { writable: true, value: 4 });
-            Object.defineProperty(this, "status", { writable: true, value: 200 });
-            Object.defineProperty(this, "statusText", { writable: true, value: "OK" });
-            Object.defineProperty(this, "responseText", { writable: true, value: compResp });
-            Object.defineProperty(this, "response", { writable: true, value: compResp });
-            if (typeof this.onreadystatechange === "function") this.onreadystatechange();
-            if (typeof this.onload === "function") this.onload();
-            return;
-          }
+        var mockBody = getKwikPassMockPayload(u);
+        if (mockBody !== null) {
+          Object.defineProperty(this, "readyState", { writable: true, value: 4 });
+          Object.defineProperty(this, "status", { writable: true, value: 200 });
+          Object.defineProperty(this, "statusText", { writable: true, value: "OK" });
+          Object.defineProperty(this, "responseText", { writable: true, value: mockBody });
+          Object.defineProperty(this, "response", { writable: true, value: mockBody });
+          if (typeof this.onreadystatechange === "function") this.onreadystatechange();
+          if (typeof this.onload === "function") this.onload();
+          return;
         }
         return origSend.apply(this, arguments);
       };

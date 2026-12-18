@@ -117,11 +117,18 @@ if (typeof window !== "undefined" && !window.__kpMessageListenerAttached) {
       event.data?.type === "kp_close_modal" ||
       event.data?.type === "close_popup"
     ) {
+      const nativeContainer = document.getElementById("gokwik-native-login-iframe-container");
+      if (nativeContainer) nativeContainer.remove();
       const iframeKp = document.getElementById("iframe-kp");
       if (iframeKp) {
         iframeKp.classList.add("hidden");
-        iframeKp.style.display = "none";
       }
+      document.body.style.overflow = "";
+      return;
+    }
+
+    if (event.data === "clearKpIframeInterval") {
+      window.__kpIframeAcked = true;
       return;
     }
 
@@ -134,6 +141,7 @@ if (typeof window !== "undefined" && !window.__kpMessageListenerAttached) {
       eventType === "kp_login_success" ||
       eventType === "login_success" ||
       eventType === "otp_verified" ||
+      (eventType === "kp_token" && event.data?.isCoreTokenValid) ||
       (eventType === "kf_token" && event.data?.isCoreTokenValid);
 
     // CRITICAL: NEVER auto-login from passive visitor/SSO events or just phone numbers!
@@ -143,14 +151,10 @@ if (typeof window !== "undefined" && !window.__kpMessageListenerAttached) {
         event.data?.token ||
         event.data?.gk_token ||
         event.data?.data?.token ||
+        event.data?.core_token ||
         event.data?.coreToken;
       if (token && typeof token === "string" && token.length > 10) {
         saveKwikPassSession(event.data);
-        const iframeKp = document.getElementById("iframe-kp");
-        if (iframeKp) {
-          iframeKp.classList.add("hidden");
-          iframeKp.style.display = "none";
-        }
       }
     }
   });
@@ -159,11 +163,6 @@ if (typeof window !== "undefined" && !window.__kpMessageListenerAttached) {
   window.addEventListener("user-loggedin", (e) => {
     if (e?.detail?.token) {
       saveKwikPassSession(e.detail);
-      const iframeKp = document.getElementById("iframe-kp");
-      if (iframeKp) {
-        iframeKp.classList.add("hidden");
-        iframeKp.style.display = "none";
-      }
     }
   });
 
@@ -191,6 +190,8 @@ export const triggerKwikPassLogin = () => {
     };
   }
 
+  window.__kpIframeAcked = false;
+
   // 2. Dispatch official GoKwik Theme event for kp-merchant.js
   window.dispatchEvent(new CustomEvent("open_login_modal", {
     bubbles: true,
@@ -205,38 +206,65 @@ export const triggerKwikPassLogin = () => {
     detail: { show: true, pageUrl: window.location.href }
   }));
 
-  // 4. Ensure #iframe-kp is unhidden and visible once Svelte creates it
-  const unhideIframe = () => {
+  const buildInitPayload = () => ({
+    merchantInfo: window.merchantInfo,
+    platform: "shopify",
+    merchantUrl: window.location.origin,
+    merchantName: "Inam Cloth Mens",
+    apiKey: KWIKPASS_CONFIG.mid,
+    integrationType: "PLUGIN",
+    showLogin: true,
+    createIframe: true,
+    showPage: 1,
+    loginModalAssets: window.__KP_LOGIN_MODAL_ASSETS__ || null,
+    triggerPage: "header",
+    fullPageUrl: window.location.href,
+    pathName: window.location.pathname,
+    pageOriginURL: window.location.origin,
+    kpRequestId: localStorage.getItem("kp-request-id") || "1e26057d-c16f-4a1f-951e-e6008bf55f42",
+    isDPDPPopup: false,
+    isLogout: false,
+    autoloadLogin: false,
+    isShopifyLoginNeeded: false
+  });
+
+  // 4. Sync #iframe-kp visibility and send full payload (including loginModalAssets & createIframe: true)
+  // kp-merchant.js omits createIframe when instantiating its iframe component, which leaves #iframe-kp hidden
+  // and causes kwikpass.html to strip .container unless createIframe: true and loginModalAssets are sent.
+  const syncIframeAndPost = () => {
     const iframeKp = document.getElementById("iframe-kp");
-    if (iframeKp) {
+    if (!iframeKp) return false;
+
+    const sendPayload = () => {
       iframeKp.classList.remove("hidden");
-      iframeKp.style.display = "block";
-      iframeKp.style.visibility = "visible";
-      iframeKp.style.opacity = "1";
-      iframeKp.style.zIndex = "100000000";
       try {
-        iframeKp.contentWindow?.postMessage({
-          merchantInfo: window.merchantInfo,
-          platform: "Shopify",
-          merchantUrl: window.location.origin,
-          showLogin: true,
-          showPage: "LOGIN_POPUP",
-          triggerPage: "header",
-          fullPageUrl: window.location.href,
-          isLogout: false
-        }, "*");
+        iframeKp.contentWindow?.postMessage(buildInitPayload(), "*");
       } catch (e) {}
-      return true;
+    };
+
+    if (!iframeKp.dataset.kpLoadBound) {
+      iframeKp.dataset.kpLoadBound = "1";
+      iframeKp.addEventListener("load", () => {
+        sendPayload();
+      });
     }
-    return false;
+
+    sendPayload();
+    return true;
   };
 
-  if (!unhideIframe()) {
-    setTimeout(unhideIframe, 50);
-    setTimeout(unhideIframe, 150);
-    setTimeout(unhideIframe, 300);
-    setTimeout(unhideIframe, 600);
-  }
+  let attempts = 0;
+  const poll = () => {
+    attempts += 1;
+    const found = syncIframeAndPost();
+    if (window.__kpIframeAcked) return;
+    if (attempts < 10) {
+      setTimeout(poll, found ? 150 : 60);
+    } else if (!found && !document.getElementById("d2c-pass")) {
+      openKwikPassIframeModal();
+    }
+  };
+  setTimeout(poll, 30);
 };
 
 /**
